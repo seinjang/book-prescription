@@ -74,6 +74,11 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .top img:last-child { margin: 40px 0 0 auto; }
 .card { margin: 0 4px; padding: 20px; background: var(--paper); box-shadow: var(--box); color: var(--ink); display: flex; flex-direction: column; gap: 16px; }
 .card h1 { font-size: 24px; line-height: 1.4; }
+.book { display: flex; gap: 14px; align-items: center; }
+.book img { flex-shrink: 0; }
+.book strong, .book span { display: block; }
+.book strong { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.book span { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #46516b; }
 .card dl { display: grid; grid-template-columns: 56px 1fr; gap: 10px 12px; line-height: 1.5; }
 .card dt { color: var(--dark); font-weight: 600; }
 .also { padding-top: 14px; border-top: 2px dashed #9aa79b; font-size: 15px; color: #46516b; }

@@ -22,9 +22,12 @@
 </div>
 <article class="card">
 <h1 class="dot">{{ s.name }}</h1>
+<div class="book">
+<img class="px" src="{{ url_for('static', path='img/book-' ~ s.slug ~ '.png') }}" alt="" width="172" height="212">
+<div><strong>{{ s.title }}</strong><span>{{ s.author }}</span></div>
+</div>
 <p>{{ s.why }}</p>
 <dl>
-<dt>처방</dt><dd><b>{{ s.title }}</b>, {{ s.author }}</dd>
 <dt>복용법</dt><dd>{{ s.dose }}</dd>
 <dt>부작용</dt><dd>{{ s.side }}</dd>
 </dl>

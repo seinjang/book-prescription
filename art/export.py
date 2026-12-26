@@ -12,6 +12,7 @@ sys.path[:0] = [str(ART), str(ROOT / "server")]
 os.chdir(tempfile.mkdtemp())  # 그림 모듈이 불러올 때 현재 폴더에 미리보기를 저장한다
 
 import brew  # noqa: E402
+import covers  # noqa: E402
 import gift  # noqa: E402
 import potion  # noqa: E402
 from app.symptoms import GROUPS, SYMPTOMS  # noqa: E402
@@ -29,6 +30,7 @@ for i, (_, image, _, _) in enumerate(gift.icons()):
 for i, symptom in enumerate(SYMPTOMS):
     bottles[i].save(IMG / f"potion-{symptom.slug}.png")
     group = GROUPS[symptom.group]
+    covers.cover(symptom.slug, group, str(fonts / "Galmuri11-Bold.ttf")).save(IMG / f"book-{symptom.slug}.png")
     small = Image.new("RGBA", (120, 63), "#191430")
     potion.glow(small, 30, 32, 28, group.base, 90)
     small.alpha_composite(bottles[i], (8, 5))
