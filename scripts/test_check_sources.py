@@ -1,6 +1,5 @@
-import pytest
-
 import check_sources as cs
+import pytest
 
 OK = {
     "isbn13": "9788900000001",

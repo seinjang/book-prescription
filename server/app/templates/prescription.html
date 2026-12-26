@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set page = url_for('prescription', slug=s.slug) %}
+{% set desc = "처방: 《" ~ s.title ~ "》. 부작용: " ~ s.side %}
+{% block title %}{{ s.name }}에 듣는 책: {{ s.title }}{% endblock %}
+{% block head %}
+<link rel="canonical" href="{{ page }}">
+<meta name="description" content="{{ desc }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ page }}">
+<meta property="og:title" content="{{ s.name }}, 지금 필요한 건 {{ g.name }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:image" content="{{ url_for('static', path='img/og-' ~ s.slug ~ '.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<script src="{{ url_for('static', path='share.js') }}" defer></script>
+{% endblock %}
+{% block main %} class="rx" style="--dark:{{ g.dark }}"{% endblock %}
+{% block body %}
+<div class="top">
+<img class="px" src="{{ url_for('static', path='img/flag-' ~ s.group ~ '.png') }}" alt="{{ g.mark }} 그림이 있는 {{ g.name }} 깃발" width="128" height="160">
+<div><p>지금 필요한 건</p><strong class="dot">{{ g.name }}</strong></div>
+<img class="px" src="{{ url_for('static', path='img/potion-' ~ s.slug ~ '.png') }}" alt="" width="88" height="96">
+</div>
+<article class="card">
+<h1 class="dot">{{ s.name }}</h1>
+<p>{{ s.why }}</p>
+<dl>
+<dt>처방</dt><dd><b>{{ s.title }}</b>, {{ s.author }}</dd>
+<dt>복용법</dt><dd>{{ s.dose }}</dd>
+<dt>부작용</dt><dd>{{ s.side }}</dd>
+</dl>
+<p class="also">함께 먹으면 좋은 책: <b>{{ s.also_title }}</b>, {{ s.also_author }} ({{ groups[s.also_group].name }})</p>
+</article>
+<div class="actions">
+{% if shared %}
+<a class="btn" href="{{ url_for('cabinet').path }}">나도 골라 보기</a>
+{% endif %}
+<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}?from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>
+{% if not shared %}
+<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 돌아가기</a>
+{% endif %}
+<p id="shared" role="status"></p>
+{% include "_notice.html" %}
+</div>
+{% endblock %}

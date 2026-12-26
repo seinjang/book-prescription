@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}없는 물약이다냥{% endblock %}
+{% block body %}
+<div class="lost">
+<img class="px" src="{{ url_for('static', path='img/potion-same-day.png') }}" alt="" width="132" height="144">
+<h1 class="dot">그런 물약은 없다냥</h1>
+<p>주소가 바뀌었거나 잘못 적힌 것 같아요.</p>
+<a class="btn" href="{{ url_for('cabinet').path }}">물약 찬장으로 가기</a>
+</div>
+{% endblock %}

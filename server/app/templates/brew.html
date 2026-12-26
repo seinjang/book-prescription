@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}물약 조제 중: {{ s.name }}{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex">
+<script src="{{ url_for('static', path='brew.js') }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="stage" id="stage" data-liquid="{{ g.liquid }}" data-static="{{ url_for('static', path='img/').path }}">
+<img class="px fill" src="{{ url_for('static', path='img/brew-scene.png') }}" alt="마녀 모자를 쓴 고양이 사서가 큰 솥에 물약을 끓이는 그림">
+<img class="px liquid" id="liquid" src="{{ url_for('static', path='img/brew-liq4.png') }}" alt="">
+<img class="px fire f0" src="{{ url_for('static', path='img/brew-fire0.png') }}" alt="">
+<img class="px fire f1" src="{{ url_for('static', path='img/brew-fire1.png') }}" alt="">
+{% for x, size, delay in [(96, 9, 0), (138, 6, -0.5), (190, 12, -1.1), (236, 6, -1.6), (290, 9, -0.8)] %}<span class="puff" style="left:{{ x }}px;width:{{ size }}px;height:{{ size }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
+<img class="px ladle while-brewing" src="{{ url_for('static', path='img/brew-ladle.png') }}" alt="">
+<img class="px drop note while-brewing" src="{{ url_for('static', path='img/brew-note.png') }}" alt="">
+<img class="px drop" id="toss" alt="" hidden>
+<div class="when-done" hidden>
+<img class="px ready" src="{{ url_for('static', path='img/potion-' ~ s.slug ~ '.png') }}" alt="완성된 {{ g.name }}의 물약">
+{% for x, y, delay in [(244, 222, 0), (376, 250, -0.3), (262, 326, -0.6), (362, 206, -0.8)] %}<span class="twinkle" style="left:{{ x }}px;top:{{ y }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
+</div>
+<div class="bubble"><p class="dot" id="say" role="status">고른 물약을 데우는 중이다냥</p></div>
+</div>
+<div class="tray">
+<div class="while-brewing">
+<h1>기다리는 동안 재료를 넣어 보세요</h1>
+<p>재미로 넣는 거라 처방은 바뀌지 않아요.</p>
+<div class="slots" id="slots"></div>
+<a class="skip" href="{{ url_for('prescription', slug=s.slug).path }}">기다리지 않고 바로 마시기</a>
+</div>
+<div class="when-done" hidden>
+<p class="recipe" id="recipe"></p>
+<a class="btn" href="{{ url_for('prescription', slug=s.slug).path }}">물약 마시기</a>
+</div>
+</div>
+{% endblock %}

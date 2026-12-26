@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+{# 도트 그림의 배율이 깨지지 않게 휴대폰에서도 시안과 같은 너비로 그린다 #}
+<meta name="viewport" content="width=390">
+<title>{% block title %}책 처방전{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', path='img/potion-sunday-sigh.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<main{% block main %}{% endblock %}>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

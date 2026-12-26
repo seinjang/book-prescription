@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["server/tests", "scripts"]
+pythonpath = ["server"]
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["art"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

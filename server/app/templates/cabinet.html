@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set desc = "일요일 저녁 급성 한숨, 퇴사 충동 재발... 내 이야기 같은 물약을 고르면 고양이 사서가 책을 처방해 줘요." %}
+{% block title %}책 처방전: 어디가 불편하냥?{% endblock %}
+{% block head %}
+<meta name="description" content="{{ desc }}">
+<meta property="og:title" content="어디가 불편하냥? 책 처방전">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:image" content="{{ url_for('static', path='img/og-sunday-sigh.png') }}">
+{% endblock %}
+{% block body %}
+<div class="shelf">
+<img class="px fill" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서가 솥 옆에 있고, 아래로 촛불이 켜진 물약 찬장이 있는 그림">
+{% for x, delay in [(48, 0), (96, -0.9), (132, -1.8)] %}<span class="puff small" style="left:{{ x }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
+<div class="hello">
+<h1 class="dot">어디가<br>불편하냥?</h1>
+<p>내 이야기 같은 물약은?</p>
+</div>
+{% for s in symptoms %}
+<a class="jar" href="{{ url_for('brew', slug=s.slug).path }}" style="left:{{ 18 + loop.index0 % 2 * 180 }}px;top:{{ 177 + loop.index0 // 2 * 192 }}px;--light:{{ groups[s.group].light }}">
+<span class="pot">
+<img class="px" src="{{ url_for('static', path='img/potion-' ~ s.slug ~ '.png') }}" alt="" width="132" height="144">
+<span class="bub" style="left:45px;top:126px;animation-delay:-{{ loop.index0 * 0.7 % 3 }}s"></span>
+<span class="bub big" style="left:84px;top:123px;animation-delay:-{{ (loop.index0 * 1.1 + 1.4) % 3 }}s"></span>
+</span>
+<span class="label">{{ s.name }}</span>
+</a>
+{% endfor %}
+</div>
+<div class="foot">{% include "_notice.html" %}</div>
+{% endblock %}
