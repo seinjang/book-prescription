@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import random
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -12,6 +13,7 @@ from .symptoms import GROUPS, SYMPTOMS, Symptom
 
 HERE = Path(__file__).parent
 BY_SLUG = {s.slug: s for s in SYMPTOMS}
+ON_SHELF = 6
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger("cabinet")
@@ -34,8 +36,12 @@ def healthz() -> dict:
 
 
 @app.get("/")
-def cabinet(request: Request):
-    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": SYMPTOMS})
+def cabinet(request: Request, seen: str = ""):
+    """물약을 무작위로 진열한다. seen에 방금 본 증상을 쉼표로 적으면 그 밖의 것부터 고른다."""
+    skip = set(seen.split(","))
+    shuffled = random.sample(SYMPTOMS, len(SYMPTOMS))
+    shelf = sorted(shuffled, key=lambda s: s.slug in skip)[:ON_SHELF]
+    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": shelf})
 
 
 @app.get("/symptoms/{slug}/brew")

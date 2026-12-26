@@ -41,6 +41,29 @@ def test_prescription_shows_book_and_help(s):
         assert expected in text
 
 
+def shelf(path):
+    return re.findall(r'href="/symptoms/([a-z-]+)/brew"', client.get(path).text)
+
+
+def test_shelf_shows_six_and_next_shelf_starts_with_unseen():
+    everything = {s.slug for s in SYMPTOMS}
+    for _ in range(50):
+        first = shelf("/")
+        assert len(set(first)) == len(first) == 6
+        link = re.search(r'href="(/\?seen=[^"]+)"', client.get("/?seen=" + ",".join(first)).text)
+        second = shelf("/?seen=" + ",".join(first))
+        assert len(set(second)) == 6
+        assert everything - set(first) <= set(second)
+        assert link
+
+
+def test_shelf_ignores_unknown_seen():
+    page = client.get("/?seen=none,<script>")
+    assert page.status_code == 200
+    assert "none,<script>" not in page.text
+    assert len(shelf("/?seen=none,<script>")) == 6
+
+
 def test_shared_visitor_is_invited_to_pick():
     assert "나도 골라 보기" in client.get("/symptoms/two-am?from=share").text
     assert "나도 골라 보기" not in client.get("/symptoms/two-am").text

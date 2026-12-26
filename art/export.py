@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 IMG = ROOT / "server/app/static/img"
 bottles = [potion.bottle(i) for i in range(10)]
-potion.scene().save(IMG / "cabinet.png")
+potion.scene(rows=3, glows=False).save(IMG / "cabinet.png")
 for name, image in brew.build().items():
     if name in {"scene", "ladle", "fire0", "fire1", "note"} or name.startswith("liq"):
         image.save(IMG / f"brew-{name}.png")

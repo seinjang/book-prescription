@@ -165,7 +165,8 @@ def web(d,x,y,s,r):
     for q in(.4,.75):
         p=[(x+s*r*q*math.cos(a),y+r*q*math.sin(a)) for a in(0,.4,.8,1.2,1.57)];d.line(p,fill=c)
 HEAD,ROW,SW=58,64,130;SHT=HEAD+ROW*5+3
-def scene():
+def scene(rows=5,glows=True):
+    SHT=HEAD+ROW*rows+3
     im=Image.new('RGBA',(SW,SHT),H('#2a2148'));d=ImageDraw.Draw(im);R=lambda a,c,o=None:d.rectangle(a,fill=H(c),outline=H(o) if o else None)
     for y in range(0,HEAD,8):                                                      # 돌벽
         for x in range(-(y//8%2)*9,SW,18):R((x,y,x+17,y+7),'#30264f','#231b3d')
@@ -184,10 +185,10 @@ def scene():
     # 찬장
     d.rectangle((0,HEAD,SW,SHT),fill=H('#191430'))
     for x in range(6,SW,17):d.line((x,HEAD,x,SHT),fill=H('#221a40'))
-    for i in range(5):
+    for i in range(rows):
         y=HEAD+i*ROW
         d.rectangle((0,y,SW,y+3),fill=H('#0f0c20'))
-        for c in(0,1):glow(im,35+c*60,y+30,27,G[GR[i*2+c]][0],62)
+        for c in(0,1) if glows else():glow(im,35+c*60,y+30,27,G[GR[i*2+c]][0],62)
         d=ImageDraw.Draw(im);p=y+48
         if i%2==0:candle(im,63,p-1,(13,0,9,0,15)[i]);d=ImageDraw.Draw(im)
         elif i==1:                                                                 # 버섯
@@ -198,7 +199,7 @@ def scene():
         for x in range(9+i*7,SW,31):d.line((x,p+2,x+7,p+2),fill=H('#5c3431'))
     for x in(0,SW-5):d.rectangle((x,HEAD,x+4,SHT),fill=H('#5c3431'),outline=H(O));d.line((x+1,HEAD,x+1,SHT),fill=H('#94604a'))
     d.rectangle((0,HEAD-3,SW,HEAD+2),fill=H('#94604a'),outline=H(O));d.line((0,HEAD-2,SW,HEAD-2),fill=H('#d9986a'))
-    web(d,SW-6,HEAD+3,-1,16);web(d,5,HEAD+3+ROW*3+3,1,13)
+    web(d,SW-6,HEAD+3,-1,16);web(d,5,HEAD+3+ROW*(rows-2)+3,1,13)
     return im
 if __name__=='__main__':
     B=[bottle(i) for i in range(10)];S=scene();S.save('potion_scene.png');P=S.copy()
