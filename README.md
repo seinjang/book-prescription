@@ -57,7 +57,7 @@ ruff check .
 ## 도서 데이터 점검
 
 1. `.env.example`을 복사해 이름을 `.env`로 바꾸고 인증키를 `=` 뒤에 붙여 넣는다. 국립중앙도서관 키는 없으면 비워 둔다.
-2. `run_check.bat`을 더블클릭한다. 터미널에서는 `python scripts/check_sources.py`를 실행한다.
+2. `scripts/run_check.bat`을 더블클릭한다. 터미널에서는 `python scripts/check_sources.py`를 실행한다.
 
 결과는 `docs/data-check-result.md`에 저장된다. 정보나루를 최대 110번쯤 호출한다. `.env`는 커밋되지 않는다. 인증키를 채팅이나 이슈에 붙여 넣지 않는다.
 
