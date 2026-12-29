@@ -8,7 +8,7 @@
 <img class="px pop" src="{{ url_for('static', path='img/potion-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
 <img class="px open" src="{{ url_for('static', path='img/open-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
 {% if slug != "from-tomorrow" %}<i class="cork"></i>{% endif %}
-{% for x, y, size, delay in [(-60, -60, 44, 0), (30, -80, 36, 0.05), (-20, -120, 56, 0.1), (60, -130, 40, 0.15), (-80, -150, 36, 0.2), (0, -190, 48, 0.25), (48, -210, 32, 0.3), (-44, -220, 32, 0.3)] %}<span style="--x:{{ x }}px;--y:{{ y }}px;width:{{ size }}px;height:{{ size }}px;animation-delay:{{ 0.5 + delay }}s"></span>{% endfor %}
+{% for x, y, size, delay in [(-60, -60, 44, 0), (30, -80, 36, 0.05), (-20, -120, 56, 0.1), (60, -130, 40, 0.15), (-80, -150, 36, 0.2), (0, -190, 48, 0.25), (48, -210, 32, 0.3), (-44, -220, 32, 0.3)] %}<span style="--x:{{ x }}px;--y:{{ y }}px;width:{{ size }}px;height:{{ size }}px;animation-delay:{{ 0.8 + delay }}s"></span>{% endfor %}
 <img class="px out" src="{{ url_for('static', path='img/book-' ~ cover ~ '.png') }}" alt="" width="172" height="212">
 </div>
 <script>
@@ -28,7 +28,7 @@
   };
   const start = () => {
     scene.classList.add("go");
-    setTimeout(end, 1900);
+    setTimeout(end, 3300);
   };
   scene.hidden = false;
   scene.addEventListener("click", end);

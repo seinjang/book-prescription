@@ -88,14 +88,14 @@ function adopt(box) {
       strokes = 0;
       spoken = Date.now();
       api.speak("아, 안 잤다냥!");
-      return play([["wow", 1500], ["blink", 200], ["idle", 600]]);
+      return play([["wow", 2600], ["blink", 200], ["idle", 600]]);
     }
     strokes += 1;
     heart();
     if (strokes % 12 === 0) {
       spoken = Date.now();
       api.speak("일은 언제 하냥... 더 하라냥");
-      return play([["sulk", 2600], ["happy", 1200]]);
+      return play([["sulk", 4000], ["happy", 1200]]);
     }
     if (Date.now() - spoken > 2600) {
       spoken = Date.now();
@@ -127,7 +127,7 @@ function adopt(box) {
   // 손이 닿는 곳을 쳐다본다
   function follow(event) {
     if (box.contains(event.target) || !box.getClientRects().length) return;
-    if (wake()) return play([["wow", 1200], ["blink", 200]]);
+    if (wake()) return play([["wow", 2200], ["blink", 200]]);
     if (busy || still) return;
     const { left, width } = box.getBoundingClientRect();
     const gap = event.clientX - left - width * 0.45;
@@ -142,12 +142,12 @@ function adopt(box) {
     moved = Date.now();
     follow(event);
   });
-  addEventListener("scroll", () => wake() && play([["wow", 1200], ["blink", 200]]), { passive: true });
+  addEventListener("scroll", () => wake() && play([["wow", 2200], ["blink", 200]]), { passive: true });
 
   if (night && "nap" in box.dataset && !still) {
     // 새벽에 온 손님에게는 졸다가 깬다
     show("sleep");
-    play([["sleep", 900], ["snore", 1100], ["sleep", 900], ["wow", 1200], ["blink", 250], ["yawn", 1500]], false);
+    play([["sleep", 900], ["snore", 1100], ["sleep", 900], ["wow", 2200], ["blink", 250], ["yawn", 1500]], false);
   } else {
     rest();
   }
