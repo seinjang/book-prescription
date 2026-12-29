@@ -64,7 +64,7 @@ function toss(position, button) {
   if (!added.includes(id)) added.push(id);
   hold = 0;
   say(reaction);
-  hold = Date.now() + 1600;
+  hold = Date.now() + 2600;
 
   const drop = $("toss");
   drop.src = img(`ing${id}`);
@@ -86,7 +86,7 @@ function toss(position, button) {
   setTimeout(() => {
     if (done) return;
     setLiquid(color);
-    kitty.look(mood, 1200);
+    kitty.look(mood, 2400);
   }, 620);
 
   slots[position] = pick(1, slots)[0];
@@ -119,7 +119,7 @@ function finish() {
 kitty.speak = (text) => {
   hold = 0;
   say(text);
-  hold = Date.now() + 1600;
+  hold = Date.now() + 2600;
 };
 // 처방전 화면이 물약 여는 장면을 한 번 보여 준다. 기다리지 않고 넘어간 사람에게는 보여 주지 않는다
 $("drink").addEventListener("click", () => {

@@ -71,12 +71,12 @@ async function send(answer = "") {
 // 쓰는 동안 고양이가 편지를 내려다보며 가끔 고개를 끄덕인다
 let written = 0;
 let pause = 0;
-box.addEventListener("focus", () => desk.look("listen", 900));
+box.addEventListener("focus", () => desk.look("listen", 1700));
 box.addEventListener("input", () => {
   desk.settle("down");
   if (Math.abs(box.value.length - written) >= 15 || /[.?!\n]$/.test(box.value)) {
     written = box.value.length;
-    desk.look("nod", 420);
+    desk.look("nod", 750);
   }
   clearTimeout(pause);
   pause = setTimeout(() => box.value.trim().length >= 10 && desk.speak("응, 잘 듣고 있다냥"), 2500);

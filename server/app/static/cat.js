@@ -8,20 +8,21 @@ function adopt(box) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const night = new Date().getHours() < 6;
   const HABITS = [
-    [["blink", 130]],
-    [["blink", 130]],
-    [["blink", 110], ["idle", 120], ["blink", 110]],
-    [["left", 900]],
-    [["right", 900]],
-    [["left", 500], ["right", 700]],
-    [["listen", 900]],
-    [["lick", 260], ["blink", 200], ["lick", 260], ["blink", 200], ["lick", 260]],
-    [["yawn", 900], ["blink", 200]],
+    [["blink", 170]],
+    [["blink", 170]],
+    [["blink", 150], ["idle", 180], ["blink", 150]],
+    [["left", 1700]],
+    [["right", 1700]],
+    [["left", 1200], ["right", 1400]],
+    [["listen", 1900]],
+    [["lick", 450], ["blink", 350], ["lick", 450], ["blink", 350], ["lick", 450]],
+    [["yawn", 1700], ["blink", 300]],
   ];
   const PURRS = ["거기, 거기다냥", "골골골골...", "조금만 더 하라냥", "손이 따뜻하다냥", "나쁘지 않다냥"];
   let timer = 0;
   let quiet = 0; // 말풍선을 원래 말로 돌리는 타이머
   let strokes = 0;
+  let spoken = 0; // 쓰다듬는 동안 말이 읽기도 전에 바뀌지 않게 한다
   let asleep = false;
   let busy = false; // 쓰다듬거나 재료에 반응하는 동안은 눈길을 돌리지 않는다
   let base = "idle";
@@ -44,7 +45,7 @@ function adopt(box) {
     show(base);
     if (still) return;
     if ("nap" in box.dataset && Date.now() - awake > (night ? 20000 : 45000)) return doze();
-    timer = setTimeout(() => play(HABITS[Math.floor(Math.random() * HABITS.length)], false), 1500 + Math.random() * 2500);
+    timer = setTimeout(() => play(HABITS[Math.floor(Math.random() * HABITS.length)], false), 2200 + Math.random() * 3000);
   }
 
   function doze() {
@@ -52,9 +53,9 @@ function adopt(box) {
     box.classList.add("asleep");
     const breathe = (pose) => {
       show(pose);
-      timer = setTimeout(() => breathe(pose === "sleep" ? "snore" : "sleep"), 1100);
+      timer = setTimeout(() => breathe(pose === "sleep" ? "snore" : "sleep"), 1500);
     };
-    timer = setTimeout(() => breathe("sleep"), 900);
+    timer = setTimeout(() => breathe("sleep"), 1600);
     show("yawn");
   }
 
@@ -71,7 +72,7 @@ function adopt(box) {
     if (!talk) return;
     talk.textContent = text;
     clearTimeout(quiet);
-    quiet = setTimeout(() => (talk.textContent = words), 2400);
+    quiet = setTimeout(() => (talk.textContent = words), 4200);
   }
 
   function heart() {
@@ -85,17 +86,22 @@ function adopt(box) {
   function pet() {
     if (wake()) {
       strokes = 0;
+      spoken = Date.now();
       api.speak("아, 안 잤다냥!");
-      return play([["wow", 700], ["blink", 150], ["idle", 300]]);
+      return play([["wow", 1500], ["blink", 200], ["idle", 600]]);
     }
     strokes += 1;
     heart();
     if (strokes % 12 === 0) {
+      spoken = Date.now();
       api.speak("일은 언제 하냥... 더 하라냥");
-      return play([["sulk", 1500], ["happy", 500]]);
+      return play([["sulk", 2600], ["happy", 1200]]);
     }
-    if (strokes % 3 === 1) api.speak(PURRS[Math.floor(strokes / 3) % PURRS.length]);
-    play([["happy", 200], ["rub", 200], ["happy", 200], ["rub", 200], ["happy", 700]]);
+    if (Date.now() - spoken > 2600) {
+      spoken = Date.now();
+      api.speak(PURRS[Math.floor(Math.random() * PURRS.length)]);
+    }
+    play([["happy", 420], ["rub", 420], ["happy", 420], ["rub", 420], ["happy", 1500]]);
   }
 
   const api = {
@@ -104,7 +110,7 @@ function adopt(box) {
     hum: (text) => ((words = text), clearTimeout(quiet), (talk.textContent = text)),
     // 잠깐 이 표정을 짓는다
     look: (pose, ms) => (wake(), play([[pose, ms]])),
-    dance: () => play([1, 2, 3, 4].flatMap(() => [["happy", 260], ["rub", 260]])),
+    dance: () => play([1, 2, 3, 4].flatMap(() => [["happy", 420], ["rub", 420]])),
     // 가만히 있을 때의 얼굴을 바꾼다
     settle: (pose) => ((base = pose), wake(), !busy && rest()),
   };
@@ -121,13 +127,13 @@ function adopt(box) {
   // 손이 닿는 곳을 쳐다본다
   function follow(event) {
     if (box.contains(event.target) || !box.getClientRects().length) return;
-    if (wake()) return play([["wow", 500], ["blink", 150]]);
+    if (wake()) return play([["wow", 1200], ["blink", 200]]);
     if (busy || still) return;
     const { left, width } = box.getBoundingClientRect();
     const gap = event.clientX - left - width * 0.45;
     clearTimeout(timer);
     show(Math.abs(gap) < 50 ? "down" : gap < 0 ? "left" : "right");
-    timer = setTimeout(rest, 900);
+    timer = setTimeout(rest, 1700);
   }
   addEventListener("pointerdown", follow);
   let moved = 0;
@@ -136,12 +142,12 @@ function adopt(box) {
     moved = Date.now();
     follow(event);
   });
-  addEventListener("scroll", () => wake() && play([["wow", 500], ["blink", 150]]), { passive: true });
+  addEventListener("scroll", () => wake() && play([["wow", 1200], ["blink", 200]]), { passive: true });
 
   if (night && "nap" in box.dataset && !still) {
     // 새벽에 온 손님에게는 졸다가 깬다
     show("sleep");
-    play([["sleep", 900], ["snore", 900], ["wow", 600], ["blink", 200], ["yawn", 800]], false);
+    play([["sleep", 900], ["snore", 1100], ["sleep", 900], ["wow", 1200], ["blink", 250], ["yawn", 1500]], false);
   } else {
     rest();
   }

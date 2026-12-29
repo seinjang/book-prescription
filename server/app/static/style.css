@@ -69,7 +69,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 /* 처방전 */
 .rx { background: var(--dark) var(--tile) 0 0 / 102px 72px; image-rendering: pixelated; padding: 0 20px 28px; gap: 28px; }
 /* 방 그림은 네 장이 옆으로 이어져 있다 */
-.room { position: relative; height: 240px; margin: 0 -20px; flex-shrink: 0; background: var(--room) 0 0 / 1560px 240px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); animation: room 1.6s steps(4) infinite; }
+.room { position: relative; height: 240px; margin: 0 -20px; flex-shrink: 0; background: var(--room) 0 0 / 1560px 240px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); animation: room 2.4s steps(4) infinite; }
 .room.warmth { animation-duration: 3.6s; }
 .room.wisdom { animation-duration: 5.2s; }
 .room.adventure { animation-duration: 3.2s; }
@@ -146,11 +146,11 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 /* 고양이 사서. 표정은 열다섯 칸, 꼬리는 네 칸이 옆으로 이어져 있다 */
 .cat { --pose: 0; position: absolute; left: 24px; top: 0; width: 144px; height: 126px; padding: 0; border: 0; background: url(img/cat-cabinet.png) calc(var(--pose) * 100% / 14) 0 / 1500% 100%; image-rendering: pixelated; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .cat:active { cursor: grabbing; }
-.cat i { position: absolute; inset: 0; background: url(img/tail-cabinet.png) 0 0 / 400% 100%; animation: tail 1.8s steps(4) infinite; }
+.cat i { position: absolute; inset: 0; background: url(img/tail-cabinet.png) 0 0 / 400% 100%; animation: tail 2.6s steps(4) infinite; }
 .cat.brewer { left: 90px; top: 175px; width: 240px; height: 210px; background-image: url(img/cat-brew.png); }
 .cat.brewer i { background-image: url(img/tail-brew.png); }
 .cat.asleep i { animation-duration: 5s; }
-.cat b { position: absolute; top: 18%; width: 15px; height: 15px; background: conic-gradient(#e8475f 0 0) 0 3px / 15px 6px no-repeat, conic-gradient(#e8475f 0 0) 3px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 9px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 6px 3px / 3px 12px no-repeat; pointer-events: none; animation: heart 1s steps(12, end) forwards; }
+.cat b { position: absolute; top: 18%; width: 15px; height: 15px; background: conic-gradient(#e8475f 0 0) 0 3px / 15px 6px no-repeat, conic-gradient(#e8475f 0 0) 3px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 9px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 6px 3px / 3px 12px no-repeat; pointer-events: none; animation: heart 1.8s steps(16, end) forwards; }
 .cat.asleep::before, .cat.asleep::after { content: "Z"; position: absolute; left: 76%; top: 12%; color: #fff; font: 700 12px Galmuri, monospace; animation: zzz 2.4s steps(12, end) infinite; }
 .cat.asleep::after { font-size: 24px; animation-delay: -1.2s; }
 
