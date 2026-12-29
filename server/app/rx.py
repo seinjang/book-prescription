@@ -18,7 +18,7 @@ from pydantic import BaseModel, StringConstraints
 
 from . import engine, libraries, llm
 from .crisis import has_risk_phrase
-from .symptoms import GROUPS
+from .symptoms import GROUPS, SHELF
 from .templating import templates
 
 log = logging.getLogger("rx")
@@ -107,11 +107,11 @@ def show(request: Request, id: UUID):
         if not rx or not (rx[3] or rx[4]):
             raise HTTPException(404)
         items = db.execute(
-            """select i.id, i."group", i.reason, i.dose, i.side, b.id, b.title, b.author
+            """select i.id, i."group", i.reason, i.dose, i.side, b.isbn13, b.title, b.author
             from prescription_items i join books b on b.id = i.book_id where prescription_id = %s order by i.id""",
             (id,),
         ).fetchall()
-    keys = ("id", "group", "reason", "dose", "side", "book_id", "title", "author")
+    keys = ("id", "group", "reason", "dose", "side", "isbn", "title", "author")
     context = {
         "id": id, "group": rx[0], "g": GROUPS[rx[0]], "symptom": rx[1], "summary": rx[2], "mine": rx[3], "shared": rx[4],
         "left": engine.REPLACES - rx[5], "potion": POTIONS[rx[0]], "regions": libraries.REGIONS,
@@ -147,11 +147,14 @@ def replace(request: Request, id: int, body: Replace):
     return {"status": "ready" if done else "limit"}
 
 
-def isbn_of(db: psycopg.Connection, book_id: int) -> str:
-    row = db.execute("select isbn13 from books where id = %s", (book_id,)).fetchone()
-    if not row:
+ON_SHELF = {book.isbn for books in SHELF.values() for book in books}
+
+
+def must_be_ours(db: psycopg.Connection, isbn: str) -> str:
+    """우리가 권한 책만 찾아 준다. 아무 책이나 물어보면 정보나루 한도가 금방 찬다."""
+    if isbn not in ON_SHELF and not db.execute("select 1 from books where isbn13 = %s", (isbn,)).fetchone():
         raise HTTPException(404)
-    return row[0]
+    return isbn
 
 
 def in_library(look):
@@ -168,15 +171,15 @@ def places():
     return in_library(libraries.places)
 
 
-@router.get("/v1/books/{book_id}/libraries")
-def book_libraries(book_id: int, region: str):
+@router.get("/v1/books/{isbn}/libraries")
+def book_libraries(isbn: str, region: str):
     if region not in libraries.REGIONS:
         raise HTTPException(404)
-    return in_library(lambda db, client: libraries.holders(db, client, isbn_of(db, book_id), region))
+    return in_library(lambda db, client: libraries.holders(db, client, must_be_ours(db, isbn), region))
 
 
-@router.get("/v1/books/{book_id}/libraries/{library}/loan")
-def loan(book_id: int, library: str):
+@router.get("/v1/books/{isbn}/libraries/{library}/loan")
+def loan(isbn: str, library: str):
     if not re.fullmatch(r"\d{4,8}", library):
         raise HTTPException(404)
-    return in_library(lambda db, client: {"available": libraries.available(db, client, isbn_of(db, book_id), library)})
+    return in_library(lambda db, client: {"available": libraries.available(db, client, must_be_ours(db, isbn), library)})

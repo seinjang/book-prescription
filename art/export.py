@@ -15,11 +15,14 @@ import brew  # noqa: E402
 import covers  # noqa: E402
 import gift  # noqa: E402
 import potion  # noqa: E402
-from app.symptoms import GROUPS, SYMPTOMS  # noqa: E402
+from app.symptoms import GROUPS, SHELF, SYMPTOMS  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 IMG = ROOT / "server/app/static/img"
-bottles = [potion.bottle(i) for i in range(10)]
+BOLD = str(fonts / "Galmuri11-Bold.ttf")
+for old in IMG.glob("book-*.png"):
+    old.unlink()
+bottles = [potion.bottle(i) for i in range(len(SYMPTOMS))]
 potion.scene(rows=3, glows=False).save(IMG / "cabinet.png")
 for name, image in brew.build().items():
     if name in {"scene", "ladle", "fire0", "fire1", "note"} or name.startswith("liq"):
@@ -49,7 +52,12 @@ def preview(bottle, group, line, path):
 for i, symptom in enumerate(SYMPTOMS):
     bottles[i].save(IMG / f"potion-{symptom.slug}.png")
     group = GROUPS[symptom.group]
-    covers.cover(symptom.slug, group, str(fonts / "Galmuri11-Bold.ttf")).save(IMG / f"book-{symptom.slug}.png")
+    for book in SHELF.get(symptom.slug, []):
+        scene, title = covers.COVERS.get(book.cover) or (
+            covers.potion_scene(bottles[i], group, int(book.isbn[-5:])),
+            covers.wrap(book.title, BOLD),
+        )
+        covers.cover(scene, title, group, BOLD).quantize(32).save(IMG / f"book-{book.cover}.png")
     preview(bottles[i], group, symptom.name, IMG / f"og-{symptom.slug}.png")
 
 # 고민을 써서 받은 처방전은 증상 이름이 매번 달라 처방별로 하나씩만 만든다

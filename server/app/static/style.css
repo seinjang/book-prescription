@@ -81,7 +81,6 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .book span { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #46516b; }
 .card dl { display: grid; grid-template-columns: 56px 1fr; gap: 10px 12px; line-height: 1.5; }
 .card dt { color: var(--dark); font-weight: 600; }
-.also { padding-top: 14px; border-top: 2px dashed #9aa79b; font-size: 15px; color: #46516b; }
 .actions { margin: 0 4px; display: flex; flex-direction: column; gap: 16px; }
 .actions .notice { color: #fff; }
 #shared:empty { display: none; }
@@ -133,8 +132,13 @@ button.skip { border: 0; background: none; font: 15px/1.5 "IBM Plex Sans KR", sa
 .pick h2 { margin: 2px 0 0; font-size: 19px; font-weight: 600; line-height: 1.4; }
 .pick .book span { margin-top: 4px; font-size: 14px; }
 .two { display: flex; gap: 10px; }
-.two button, .libs button, .reasons button { flex: 1; min-height: 44px; border: 2px solid var(--dark); background: #fff; color: var(--ink); font: 600 15px/1.4 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
-.two .find, .libs .near { background: var(--dark); color: #fff; }
+.two button, .card > .find, .libs button, .reasons button, .swaps summary, .swaps a { flex: 1; min-height: 44px; border: 2px solid var(--dark); background: #fff; color: var(--ink); font: 600 15px/1.4 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
+.card > .find, .two .find, .libs .near { background: var(--dark); color: #fff; }
+.card > .find { flex: none; }
+.swaps summary, .swaps a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.swaps summary { list-style: none; }
+.swaps summary::-webkit-details-marker { display: none; }
+.swaps nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 button:disabled { opacity: .5; cursor: default; }
 .reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .reasons p { grid-column: 1 / -1; font-weight: 600; }

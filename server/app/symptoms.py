@@ -1,5 +1,7 @@
 """약장에 진열하는 증상과 미리 만든 처방."""
 
+import json
+from pathlib import Path
 from typing import NamedTuple
 
 
@@ -16,14 +18,18 @@ class Symptom(NamedTuple):
     slug: str
     name: str
     group: str
+    worry: str  # 이 물약에 어울리는 책을 찾을 때 쓰는 고민. 화면에는 나오지 않는다
+
+
+class Book(NamedTuple):
+    isbn: str
     title: str
     author: str
     why: str
     dose: str
     side: str
-    also_title: str
-    also_author: str
-    also_group: str
+    weight: int  # 1 가벼움, 5 무거움
+    cover: str  # static/img/book-{cover}.png
 
 
 GROUPS = {
@@ -33,66 +39,103 @@ GROUPS = {
     "courage": Group("용기", "검", "#dfa03d", "#6e430f", "#f8d58c", 3),
 }
 
-# 순서가 약장의 자리이자 병 그림 번호다
+# 순서가 병 그림 번호다. 책은 shelf.json에 있고, 물약마다 첫 책은 직접 고른 것이다
 SYMPTOMS = [
     Symptom(
-        "sunday-sigh", "일요일 저녁 급성 한숨", "warmth", "일의 기쁨과 슬픔", "장류진",
-        "회사에서 겪는 웃기고 서러운 순간이 나만의 일이 아니라는 걸 보여 주는 단편들이에요.",
-        "일요일 저녁, 단편 하나씩", "월급날이 더 기다려질 수 있음",
-        "가짜 노동", "데니스 뇌르마르크, 아네르스 포그 옌센", "adventure",
+        "sunday-sigh", "일요일 저녁 급성 한숨", "warmth",
+        "일요일 저녁만 되면 내일 회사 갈 생각에 한숨이 나와. 일하는 게 서럽고 지쳐",
     ),
     Symptom(
-        "quit-urge", "퇴사 충동 재발", "courage", "나는 4시간만 일한다", "팀 페리스",
-        "그만둘지 말지 정하기 전에, 일하는 방식부터 바꿔 볼 방법을 알려 줘요.",
-        "사표를 쓰기 전, 한 장씩", "재택근무를 건의하고 싶어짐",
-        "달과 6펜스", "서머싯 몸", "warmth",
+        "quit-urge", "퇴사 충동 재발", "courage",
+        "회사를 그만두고 싶은 마음이 자꾸 올라와. 그만둘지, 일하는 방식을 바꿀지 모르겠어",
     ),
     Symptom(
-        "feed-overdose", "남의 피드 과다 열람", "wisdom", "불안", "알랭 드 보통",
-        "남과 비교할 때 왜 초조해지는지, 그 마음의 뿌리를 차근차근 풀어 줘요.",
-        "피드를 열고 싶을 때마다 5쪽", "좋아요 수에 무뎌질 수 있음",
-        "위대한 개츠비", "F. 스콧 피츠제럴드", "warmth",
+        "feed-overdose", "남의 피드 과다 열람", "wisdom",
+        "SNS에서 남들 사는 모습을 보면 내가 초라해 보여. 자꾸 비교하게 돼",
     ),
     Symptom(
-        "cannot-refuse", "거절 불능", "wisdom", "미움받을 용기", "기시미 이치로, 고가 후미타케",
-        "내가 할 일과 남이 할 일을 나누어 보는 법을 대화로 알려 줘요.",
-        "부탁받은 날, 대답하기 전에", "“생각해 볼게요”가 늘어남",
-        "신경 끄기의 기술", "마크 맨슨", "courage",
+        "cannot-refuse", "거절 불능", "wisdom",
+        "부탁을 거절하지 못해서 늘 내가 손해 보는 것 같아. 남의 눈치를 많이 봐",
     ),
     Symptom(
-        "phone-attached", "휴대폰 분리 불가", "adventure", "도둑맞은 집중력", "요한 하리",
-        "집중이 안 되는 게 내 의지 탓만은 아니라는 걸, 저자가 직접 찾아다니며 보여 줘요.",
-        "휴대폰은 다른 방에, 30분씩", "알림을 모두 끄고 싶어짐",
-        "딥 워크", "칼 뉴포트", "courage",
+        "phone-attached", "휴대폰 분리 불가", "adventure",
+        "휴대폰을 손에서 놓지 못해 아무것도 집중이 안 돼. 화면 밖 세상이 그리워",
     ),
     Symptom(
-        "blanket-kick", "이불 속 흑역사 재생", "warmth", "달러구트 꿈 백화점", "이미예",
-        "다시 보기 싫은 기억을 꿈으로 만나는 손님들이 나와요. 이불 속에서 읽기 좋은 이야기예요.",
-        "잠들기 전, 이불 속에서", "일찍 자고 싶어질 수 있음",
-        "마음 가면", "브레네 브라운", "wisdom",
+        "blanket-kick", "이불 속 흑역사 재생", "warmth",
+        "잠들기 전에 예전에 창피했던 일이 떠올라 이불을 차. 실수한 나를 다독이고 싶어",
     ),
     Symptom(
-        "from-tomorrow", "만성 내일부터", "courage", "아주 작은 반복의 힘", "로버트 마우어",
-        "뇌가 겁먹지 않을 만큼 작은 행동부터 시작하는 방법을 알려 줘요.",
-        "내일 말고 오늘, 딱 한 쪽", "너무 쉬워서 웃음이 날 수 있음",
-        "게으름에 대한 찬양", "버트런드 러셀", "wisdom",
+        "from-tomorrow", "만성 내일부터", "courage",
+        "해야 할 일을 자꾸 내일로 미뤄. 작게라도 시작하는 방법이 필요해",
     ),
     Symptom(
-        "same-day", "어제와 오늘 구분 불가", "adventure", "거의 모든 것의 역사", "빌 브라이슨",
-        "우주의 시작부터 우리까지, 익숙한 세상을 낯설게 보여 주는 과학 이야기예요.",
-        "점심시간에 아무 데나 펴서", "묻지 않은 과학 이야기를 하게 됨",
-        "80일간의 세계 일주", "쥘 베른", "warmth",
+        "same-day", "어제와 오늘 구분 불가", "adventure",
+        "매일 똑같은 하루라 어제와 오늘이 구분이 안 돼. 신기하고 새로운 세상 이야기가 필요해",
     ),
     Symptom(
-        "two-am", "새벽 두 시의 허전함", "warmth", "불편한 편의점", "김호연",
-        "늦은 밤 편의점에 들르는 사람들이 서로에게 조금씩 기대는 이야기예요.",
-        "늦은 밤 한 장씩, 따뜻한 음료와", "편의점에서 먼저 인사하게 됨",
-        "고립의 시대", "노리나 허츠", "adventure",
+        "two-am", "새벽 두 시의 허전함", "warmth",
+        "새벽에 혼자 깨어 있으면 이유 없이 허전하고 외로워",
     ),
     Symptom(
-        "family-talk", "가족 대화 3분 한계", "courage", "비폭력대화", "마셜 로젠버그",
-        "탓하는 말 대신 내 마음과 부탁을 전하는 연습을 할 수 있어요.",
-        "가족을 만나기 전날부터", "말하기 전에 한 박자 쉬게 됨",
-        "엄마를 부탁해", "신경숙", "warmth",
+        "family-talk", "가족 대화 3분 한계", "courage",
+        "가족과 이야기만 하면 금방 싸우게 돼. 상처 주지 않고 말하는 법을 알고 싶어",
+    ),
+    Symptom(
+        "nothing-to-read", "읽을 책 없음 증후군", "warmth",
+        "고민은 없고 그냥 재미있는 소설이 필요해. 밤새 푹 빠져서 책장이 술술 넘어가는 이야기",
+    ),
+    Symptom(
+        "after-goodbye", "이별 뒤 긴 주말", "warmth",
+        "사랑하던 사람과 헤어지고 나니 주말이 너무 길어. 빈자리가 크게 느껴져",
+    ),
+    Symptom(
+        "sudden-anger", "욱하는 마음 급발진", "wisdom",
+        "별것 아닌 일에 욱하고 화를 내고 나서 후회해. 내 감정이 왜 이러는지 알고 싶어",
+    ),
+    Symptom(
+        "burnout-light", "번아웃 경고등 점등", "wisdom",
+        "열심히만 살다가 지쳐서 아무 의욕이 없어. 왜 이렇게까지 일하고 있는지 모르겠어",
+    ),
+    Symptom(
+        "new-decade", "나이 앞자리 교체 충격", "wisdom",
+        "나이 앞자리가 바뀌고 나니 이대로 살아도 되는지 모르겠어. 나이 드는 일을 생각하게 돼",
+    ),
+    Symptom(
+        "no-trip", "여행 못 간 지 백 일째", "adventure",
+        "여행을 못 간 지 오래돼서 답답해. 멀리 떠난 기분이 드는 여행 이야기가 필요해",
+    ),
+    Symptom(
+        "lost-curiosity", "호기심 장기 실종", "adventure",
+        "어른이 되고 나서 궁금한 게 없어졌어. 쉽고 재미있는 과학이나 수학 이야기로 머리를 깨우고 싶어",
+    ),
+    Symptom(
+        "what-to-eat", "오늘 뭐 먹지 반복", "adventure",
+        "매일 뭐 먹을지 고민하는 게 지겨워. 음식에 담긴 재미있는 이야기가 궁금해",
+    ),
+    Symptom(
+        "first-sentence", "첫 문장 앞 얼음", "courage",
+        "글을 써야 하는데 첫 문장부터 막혀. 글쓰기를 시작하는 방법이 필요해",
+    ),
+    Symptom(
+        "slip-rewind", "말실수 자동 되감기", "courage",
+        "말하고 나서 괜히 말했다고 후회해. 사람들과 편하게 대화하는 방법을 배우고 싶어",
     ),
 ]
+SHELF = {
+    slug: [Book(**book) for book in books]
+    for slug, books in json.loads((Path(__file__).parent / "shelf.json").read_text(encoding="utf-8")).items()
+}
+
+
+def swap(books: list, current: Book, reason: str) -> Book:
+    """바꿔 줄 책. 진열 순서대로 다음 책을 주되, 무겁거나 가볍다고 하면 그에 맞는 책을 먼저 찾는다."""
+    at = books.index(current)
+    others = books[at + 1 :] + books[:at]
+    if reason == "heavy":
+        fit = [book for book in others if book.weight < current.weight]
+    elif reason == "light":
+        fit = [book for book in others if book.weight > current.weight]
+    else:
+        fit = others
+    return (fit or others or [current])[0]

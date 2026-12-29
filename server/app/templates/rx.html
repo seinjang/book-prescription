@@ -11,6 +11,7 @@
 <meta property="og:image" content="{{ url_for('static', path='img/og-' ~ group ~ '.png') }}">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ url_for('static', path='rx.js') }}" defer></script>
+<script src="{{ url_for('static', path='library.js') }}" defer></script>
 {% endblock %}
 {% block main %} class="rx" style="--dark:{{ g.dark }}" data-id="{{ id }}"{% endblock %}
 {% block body %}
@@ -35,7 +36,7 @@
 <dt>부작용</dt><dd>{{ item.side }}</dd>
 </dl>
 <div class="two">
-<button type="button" class="find" data-book="{{ item.book_id }}" aria-expanded="false">도서관 찾기</button>
+<button type="button" class="find" data-book="{{ item.isbn }}" aria-expanded="false">도서관 찾기</button>
 {% if mine and left > 0 %}<button type="button" class="swap" data-item="{{ item.id }}" aria-expanded="false">이건 아니에요</button>{% endif %}
 </div>
 <div class="reasons" hidden>
@@ -62,13 +63,5 @@
 {% include "_notice.html" %}
 <p class="notice">책 정보: 국립중앙도서관 사서추천도서. 도서관 정보: 도서관 정보나루.</p>
 </div>
-<template id="finder">
-<p class="where">어디에서 찾을까요?</p>
-<button type="button" class="near">내 위치에서 가까운 곳</button>
-<label>시·도로 찾기 <select class="region"><option value="">고르기</option>{% for code, name in regions.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>
-<label class="town-box" hidden>시·군·구 <select class="town"></select></label>
-<p class="state" role="status">내 위치는 이 기기 안에서만 쓰고 서버로 보내지 않아요.</p>
-<ul></ul>
-<button type="button" class="more" hidden>더 보기</button>
-</template>
+{% include "_finder.html" %}
 {% endblock %}

@@ -2,6 +2,7 @@
 
 import math
 import random
+import re
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -353,8 +354,53 @@ COVERS = {
 }
 
 
-def cover(slug, group, font_path):
-    scene, title = COVERS[slug]
+def potion_scene(bottle, group, seed):
+    """직접 그린 장면이 없는 책에 쓰는 표지. 책마다 하늘과 별 자리가 다르다."""
+
+    def draw(d):
+        skies = {
+            "온기": (("#5c2140", "#8b2f4c", "#b84a63"), ("#3a1f3d", "#6e2a4b", "#d98a6a")),
+            "지혜": (("#241a4d", "#4a3190", "#6d52b8"), ("#1d2348", "#3a3f86", "#8d6cda")),
+            "모험": (("#123a4d", "#1c5d75", "#3f8fa3"), ("#173052", "#2b6b8f", "#7cc0b8")),
+            "용기": (("#4d2c0b", "#7d4f16", "#c07f2c"), ("#3d2440", "#8a4d32", "#e0a24a")),
+        }[group.name]
+        bands(d, 16, 88, skies[seed % 2])
+        stars(d, seed, 26, 20, 80)
+        moon = 18 + seed % 50
+        disc(d, moon, 52, 4, "#ffe7a8")
+        disc(d, moon + 2, 50, 4, skies[seed % 2][1])
+        d.rectangle((X0, 90, X1, Y1), fill="#8a5240")
+        d.line((X0, 90, X1, 90), fill="#d9986a")
+        d.line((X0, 95, X1, 95), fill="#6b4338")
+        d._image.alpha_composite(bottle, ((X0 + X1) // 2 - 21, 45))
+
+    return draw
+
+
+def wrap(title, font_path):
+    """긴 제목을 제목 띠에 들어갈 세 줄까지 나눈다."""
+    font, limit = ImageFont.truetype(font_path, 12), X1 - X0 - 3
+    title = re.split(r"[:(=]", re.sub(r"^\([^)]*\)\s*", "", title))[0].strip()
+    lines = [""]
+    for word in title.split():
+        if lines[-1] and font.getlength(f"{lines[-1]} {word}") <= limit:
+            lines[-1] += f" {word}"
+            continue
+        if lines[-1]:
+            lines.append("")
+        for letter in word:
+            if font.getlength(lines[-1] + letter) > limit:
+                lines.append("")
+            lines[-1] += letter
+    if len(lines) > 3:
+        lines = lines[:3]
+        while font.getlength(lines[2] + "...") > limit:
+            lines[2] = lines[2][:-1]
+        lines[2] += "..."
+    return "\n".join(lines)
+
+
+def cover(scene, title, group, font_path):
     im = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(im)
     d.fontmode = "1"

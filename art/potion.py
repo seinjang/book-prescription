@@ -17,8 +17,12 @@ def s_hour(d): d.polygon([(9,12),(35,12),(35,17),(25,28),(25,31),(35,41),(35,46)
 def s_orb(d): ell(d,22,30,16,16);d.rectangle((18,8,26,16),fill=255);return 18,26,8,21,(22,31)
 def s_heart(d): ell(d,14,25,9,9);ell(d,30,25,9,9);d.polygon([(5,28),(39,28),(23,46),(21,46)],fill=255);d.rectangle((18,10,26,26),fill=255);return 18,26,10,22,(22,31)
 def s_gourd(d): ell(d,22,22,9,8);ell(d,22,36,16,10);d.rectangle((18,8,26,18),fill=255);return 18,26,8,20,(22,37)
-SH=[s_round,s_cone,s_eye,s_square,s_vial,s_bell,s_hour,s_orb,s_heart,s_gourd]
-GR=[0,3,1,1,2,0,3,2,0,3]
+def s_hex(d): d.polygon([(14,18),(30,18),(38,32),(30,46),(14,46),(6,32)],fill=255);d.rectangle((17,10,27,20),fill=255);return 17,27,10,24,(22,33)
+def s_tear(d): ell(d,22,34,13,12);d.polygon([(19,12),(25,12),(34,30),(10,30)],fill=255);d.rectangle((18,10,26,18),fill=255);return 18,26,10,27,(22,35)
+def s_long(d): d.rounded_rectangle((10,26,34,46),7,fill=255);d.rectangle((17,10,27,28),fill=255);return 17,27,10,24,(22,36)
+def s_dome(d): d.pieslice((5,14,39,48),180,360,fill=255);d.rounded_rectangle((5,30,39,46),3,fill=255);d.rectangle((17,9,27,18),fill=255);return 17,27,9,24,(22,35)
+SH=[s_round,s_cone,s_eye,s_square,s_vial,s_bell,s_hour,s_orb,s_heart,s_gourd,s_hex,s_tear,s_long,s_dome,s_bell,s_hex,s_orb,s_round,s_vial,s_dome]
+GR=[0,3,1,1,2,0,3,2,0,3,0,0,1,1,1,2,2,2,3,3]
 M=['''
 ...ww.....
 ..wwwww...
@@ -100,7 +104,97 @@ wwwwwwwwwww
 .wwwwwwwww.
 ...www.....
 ...ww......
-...w.......''']
+...w.......''','''
+.wwww.wwww.
+wwwwwwwwwww
+wkkkwwwkkkw
+wwwwwwwwwww
+wkkkwwwkkkw
+wwwwwwwwwww
+wkkwwwwwkkw
+wwwwwwwwwww
+.wwww.wwww.''','''
+.......ww
+.....wwww
+...wwwkww
+..wwwkwww
+.wwwkwww.
+.wwkwwww.
+.wkwwww..
+.kwww....
+k........''','''
+....wwww.
+...wwww..
+..wwww...
+.wwwwwww.
+wwwwwww..
+...www...
+..www....
+..ww.....
+.w.......''','''
+wwwwwwwwwww..
+wkkkkkkkkkw..
+wkllkkkkkkwww
+wkllkkkkkkwww
+wkllkkkkkkwww
+wkkkkkkkkkw..
+wwwwwwwwwww..''','''
+....l....
+....l....
+...ww....
+...ww....
+.wwwwwww.
+.wkwkwkw.
+wwwwwwwww
+wwwwwwwww
+wkkwkkwkw
+wwwwwwwww''','''
+....wwww....
+...ww..ww...
+.wwwwwwwwww.
+wwwkwwwwkwww
+wwwkwwwwkwww
+wwwkwwwwkwww
+wwwkwwwwkwww
+.wwwwwwwwww.''','''
+..wwwww..
+.wwkkkww.
+.wk...ww.
+......ww.
+....www..
+...www...
+...ww....
+.........
+...ww....
+...ww....''','''
+...l..l....
+..l..l.....
+...l..l....
+.wwwwwwwww.
+wwwwwwwwwww
+wkkkkkkkkkw
+.wwwwwwwww.
+..wwwwwww..
+...wwwww...''','''
+.......ww
+......www
+.....wwkw
+....wwkw.
+...wwkw..
+..wwkw...
+..wkw....
+.lww.....
+.ll......''','''
+.wwwwwwwww.
+wwwwwwwwwww
+wwwkwwwkwww
+wwkkwwkkwww
+wkkkwkkkwww
+wwkkwwkkwww
+wwwkwwwkwww
+.wwwwwwwww.
+.....www...
+......ww...''']
 def bottle(i):
     base,dark,light=map(H,G[GR[i]]);m=Image.new('L',(W,HT));x0,x1,top,lv,(cx,cy)=SH[i](ImageDraw.Draw(m))
     im=Image.new('RGBA',(W,HT));out=m
@@ -147,7 +241,7 @@ def bottle(i):
     else:
         d.rectangle((x0+1,top-6,x1-1,top),fill=H('#b9794f'),outline=H(O));d.line((x0+2,top-5,x1-2,top-5),fill=H('#e0a878'));px[x0+4,top-3]=px[x1-3,top-2]=H('#8a5240')
         d.rectangle((x0-2,top,x1+2,top+3),fill=mix(H('#2b2850'),light,.6),outline=H(O));d.line((x0-1,top+1,x1,top+1),fill=light)
-        if i in(0,3,5,9):                                                         # 목에 묶은 끈
+        if i in(0,3,5,9,11,14,17,19):                                                         # 목에 묶은 끈
             c=H(G[(GR[i]+3)%4][0]);d.rectangle((x0,top+6,x1,top+7),fill=c);d.line((x1,top+8,x1+2,top+11),fill=c);d.line((x1-2,top+8,x1-1,top+12),fill=c)
     return im
 def glow(im,x,y,r,c,a):
@@ -202,6 +296,6 @@ def scene(rows=5,glows=True):
     web(d,SW-6,HEAD+3,-1,16);web(d,5,HEAD+3+ROW*(rows-2)+3,1,13)
     return im
 if __name__=='__main__':
-    B=[bottle(i) for i in range(10)];S=scene();S.save('potion_scene.png');P=S.copy()
-    for i,b in enumerate(B):b.save(f'potion{i}.png');P.alpha_composite(b,(35-22+(i%2)*60,HEAD+i//2*ROW+1))
+    B=[bottle(i) for i in range(20)];S=scene();S.save('potion_scene.png');P=S.copy()
+    for i,b in enumerate(B):b.save(f'potion{i}.png');i<10 and P.alpha_composite(b,(35-22+(i%2)*60,HEAD+i//2*ROW+1))
     P.resize((SW*5,SHT*5),0).save('potion_prev.png')

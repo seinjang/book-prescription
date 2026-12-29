@@ -1,0 +1,9 @@
+<template id="finder">
+<p class="where">어디에서 찾을까요?</p>
+<button type="button" class="near">내 위치에서 가까운 곳</button>
+<label>시·도로 찾기 <select class="region"><option value="">고르기</option>{% for code, name in regions.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>
+<label class="town-box" hidden>시·군·구 <select class="town"></select></label>
+<p class="state" role="status">내 위치는 이 기기 안에서만 쓰고 서버로 보내지 않아요.</p>
+<ul></ul>
+<button type="button" class="more" hidden>더 보기</button>
+</template>

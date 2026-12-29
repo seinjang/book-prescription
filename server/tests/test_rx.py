@@ -102,7 +102,7 @@ def test_ask_then_answer(me, ai):
 
 
 def test_unknown_addresses_are_404_pages(me):
-    for path in ("/p/none", f"/p/{uuid4()}", "/v1/books/1/libraries?region=99", "/v1/books/999999/libraries?region=11"):
+    for path in ("/p/none", f"/p/{uuid4()}", "/v1/books/0/libraries?region=99", "/v1/books/9999999999999/libraries?region=11"):
         response = me.get(path)
         assert response.status_code == 404 and "그런 물약은 없다냥" in response.text, path
 
@@ -132,7 +132,7 @@ def data4library(monkeypatch):
 
 
 def test_library_answers_are_reused(me, db, data4library, caplog):
-    book = db.execute("select id from books limit 1").fetchone()[0]
+    book = "0"  # 시험용 책의 ISBN
     for _ in range(2):
         assert me.get("/v1/places").json() == [[35.8, 128.5, "22"]]
         assert me.get(f"/v1/books/{book}/libraries?region=22").json()[0]["address"] == "대구광역시 중구 2·28길 9"
@@ -145,6 +145,11 @@ def test_library_answers_are_reused(me, db, data4library, caplog):
         me.get(f"/v1/books/{book}/libraries/111111/loan")
         assert len(data4library) == asked
     assert "library-key" not in caplog.text
+
+
+def test_shelf_books_have_library_search_too(me, data4library):
+    assert me.get("/v1/books/9791161571188/libraries?region=22").status_code == 200
+    assert "도서관 찾기" in me.get("/symptoms/two-am").text
 
 
 def test_library_limit_and_failure_are_503(me, db, data4library):

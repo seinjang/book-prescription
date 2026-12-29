@@ -12,7 +12,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import rx
-from .symptoms import GROUPS, SYMPTOMS, Symptom
+from .libraries import REGIONS
+from .symptoms import GROUPS, SHELF, SYMPTOMS, Symptom, swap
 from .templating import templates
 
 HERE = Path(__file__).parent
@@ -42,26 +43,36 @@ def healthz() -> dict:
 @app.get("/")
 def cabinet(request: Request, seen: str = ""):
     """물약을 무작위로 진열한다. seen에 방금 본 증상을 쉼표로 적으면 그 밖의 것부터 고른다."""
-    skip = set(seen.split(","))
+    skip = set(seen.split(",")) & set(BY_SLUG)
+    if len(skip) == len(SYMPTOMS):  # 다 봤으면 처음부터
+        skip = set()
     shuffled = random.sample(SYMPTOMS, len(SYMPTOMS))
     shelf = sorted(shuffled, key=lambda s: s.slug in skip)[:ON_SHELF]
-    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": shelf, "worry": rx.is_open()})
+    viewed = [*skip, *(s.slug for s in shelf if s.slug not in skip)]
+    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": shelf, "seen": viewed, "worry": rx.is_open()})
 
 
 @app.get("/symptoms/{slug}/brew")
 def brew(request: Request, slug: str):
     symptom = find(slug)
     log.info("brew %s", slug)
-    return templates.TemplateResponse(request, "brew.html", {"s": symptom, "g": GROUPS[symptom.group]})
+    book = random.choice(SHELF[slug])  # 같은 물약이라도 누를 때마다 다른 책이 나온다
+    return templates.TemplateResponse(request, "brew.html", {"s": symptom, "g": GROUPS[symptom.group], "book": book})
 
 
 @app.get("/symptoms/{slug}")
-def prescription(request: Request, slug: str):
+def prescription(request: Request, slug: str, book: str = ""):
     symptom = find(slug)
     shared = request.query_params.get("from") == "share"
     # 방문자를 구분하는 값은 남기지 않는다
     log.info("view %s %s", slug, "share" if shared else "direct")
-    context = {"s": symptom, "g": GROUPS[symptom.group], "shared": shared}
+    books = SHELF[slug]
+    chosen = next((b for b in books if b.isbn == book), books[0])
+    swaps = {reason: swap(books, chosen, reason).isbn for reason in ("read", "heavy", "light", "other")}
+    context = {
+        "s": symptom, "g": GROUPS[symptom.group], "b": chosen, "swaps": swaps if len(books) > 1 else {},
+        "shared": shared, "finder": rx.is_open(), "regions": REGIONS,
+    }  # fmt: skip
     return templates.TemplateResponse(request, "prescription.html", context)
 
 

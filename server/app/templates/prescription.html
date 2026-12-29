@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% set page = url_for('prescription', slug=s.slug) %}
-{% set desc = "처방: 《" ~ s.title ~ "》. 부작용: " ~ s.side %}
-{% block title %}{{ s.name }}에 듣는 책: {{ s.title }}{% endblock %}
+{% set home = url_for('prescription', slug=s.slug) %}
+{% set page = home ~ '?book=' ~ b.isbn %}
+{% set desc = "처방: 《" ~ b.title ~ "》. 부작용: " ~ b.side %}
+{% block title %}{{ s.name }}에 듣는 책: {{ b.title }}{% endblock %}
 {% block head %}
-<link rel="canonical" href="{{ page }}">
+<link rel="canonical" href="{{ home }}">
 <meta name="description" content="{{ desc }}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{ page }}">
@@ -12,6 +13,7 @@
 <meta property="og:image" content="{{ url_for('static', path='img/og-' ~ s.slug ~ '.png') }}">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ url_for('static', path='share.js') }}" defer></script>
+{% if finder %}<script src="{{ url_for('static', path='library.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block main %} class="rx" style="--dark:{{ g.dark }}"{% endblock %}
 {% block body %}
@@ -23,21 +25,35 @@
 <article class="card">
 <h1 class="dot">{{ s.name }}</h1>
 <div class="book">
-<img class="px" src="{{ url_for('static', path='img/book-' ~ s.slug ~ '.png') }}" alt="" width="172" height="212">
-<div><strong>{{ s.title }}</strong><span>{{ s.author }}</span></div>
+<img class="px" src="{{ url_for('static', path='img/book-' ~ b.cover ~ '.png') }}" alt="" width="172" height="212">
+<div><strong>{{ b.title }}</strong><span>{{ b.author }}</span></div>
 </div>
-<p>{{ s.why }}</p>
+<p>{{ b.why }}</p>
 <dl>
-<dt>복용법</dt><dd>{{ s.dose }}</dd>
-<dt>부작용</dt><dd>{{ s.side }}</dd>
+<dt>복용법</dt><dd>{{ b.dose }}</dd>
+<dt>부작용</dt><dd>{{ b.side }}</dd>
 </dl>
-<p class="also">함께 먹으면 좋은 책: <b>{{ s.also_title }}</b>, {{ s.also_author }} ({{ groups[s.also_group].name }})</p>
+{% if finder %}
+<button type="button" class="find" data-book="{{ b.isbn }}" aria-expanded="false">도서관 찾기</button>
+<div class="libs" hidden></div>
+{% endif %}
+{% if swaps %}
+<details class="swaps">
+<summary>이건 아니에요</summary>
+<nav aria-label="다른 책으로 바꾸기">
+{% for reason, text in [("read", "이미 읽었어요"), ("heavy", "너무 무거워요"), ("light", "너무 가벼워요"), ("other", "마음이 안 가요")] %}
+<a href="{{ home.path }}?book={{ swaps[reason] }}" rel="nofollow">{{ text }}</a>
+{% endfor %}
+</nav>
+</details>
+{% endif %}
 </article>
+{% if finder %}{% include "_finder.html" %}{% endif %}
 <div class="actions">
 {% if shared %}
 <a class="btn" href="{{ url_for('cabinet').path }}">나도 골라 보기</a>
 {% endif %}
-<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}?from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>
+<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}&amp;from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>
 {% if not shared %}
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 돌아가기</a>
 {% endif %}

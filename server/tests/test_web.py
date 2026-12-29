@@ -1,9 +1,10 @@
+import html
 import re
 from pathlib import Path
 
 import pytest
 from app.main import app
-from app.symptoms import GROUPS, SYMPTOMS
+from app.symptoms import GROUPS, SHELF, SYMPTOMS, Book, swap
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -24,37 +25,63 @@ def test_no_affiliation_words(path):
     assert not re.search("길드|크루", client.get(path).text)
 
 
-def test_symptoms_are_complete_and_books_never_repeat():
-    assert len(SYMPTOMS) == len({s.slug for s in SYMPTOMS}) == 10
-    books = [title for s in SYMPTOMS for title in (s.title, s.also_title)]
-    assert len(set(books)) == 20
+def test_shelf_is_complete_and_books_never_repeat():
+    assert len(SYMPTOMS) == len({s.slug for s in SYMPTOMS}) == len(SHELF) == 20
+    isbns = [book.isbn for books in SHELF.values() for book in books]
+    assert len(isbns) == len(set(isbns)) and all(re.fullmatch(r"97[89]\d{10}", isbn) for isbn in isbns)
     for s in SYMPTOMS:
-        assert all(s)
-        assert {s.group, s.also_group} <= set(GROUPS)
-        assert s.group != s.also_group
+        assert s.group in GROUPS and len(SHELF[s.slug]) >= 4, s.slug
+        for book in SHELF[s.slug]:
+            assert all(book), book
+            assert (STATIC / f"img/book-{book.cover}.png").exists(), book
 
 
 @pytest.mark.parametrize("s", SYMPTOMS, ids=lambda s: s.slug)
-def test_prescription_shows_book_and_help(s):
-    text = client.get(f"/symptoms/{s.slug}").text
-    for expected in (s.name, s.title, s.dose, s.side, s.also_title, GROUPS[s.group].name, 'href="tel:109"'):
-        assert expected in text
+def test_every_book_opens(s):
+    for book in SHELF[s.slug]:
+        text = html.unescape(client.get(f"/symptoms/{s.slug}?book={book.isbn}").text)
+        words = (s.name, book.title, book.why, book.dose, book.side, GROUPS[s.group].name)
+        for expected in (*words, f"book-{book.cover}.png", 'href="tel:109"'):
+            assert expected in text
+
+
+def test_unknown_book_shows_first_one():
+    assert SHELF["two-am"][0].title in client.get("/symptoms/two-am?book=<script>").text
+
+
+def test_same_potion_gives_different_books():
+    found = {re.search(r"book=(\d+)", client.get("/symptoms/two-am/brew").text).group(1) for _ in range(40)}
+    assert len(found) > 1
+
+
+def test_swap_reaches_every_book_and_follows_weight():
+    books = [Book(str(n), "", "", "", "", "", weight, "") for n, weight in enumerate((3, 5, 1))]
+    seen, book = [], books[0]
+    for _ in books:
+        seen.append(book)
+        book = swap(books, book, "read")
+    assert seen == books
+    assert swap(books, books[0], "heavy") == books[2] and swap(books, books[0], "light") == books[1]
+    assert swap(books, books[1], "light") == books[2]  # 더 묵직한 책이 없으면 그냥 다음 책
+    assert swap(books[:1], books[0], "read") == books[0]
 
 
 def shelf(path):
     return re.findall(r'href="/symptoms/([a-z-]+)/brew"', client.get(path).text)
 
 
-def test_shelf_shows_six_and_next_shelf_starts_with_unseen():
-    everything = {s.slug for s in SYMPTOMS}
-    for _ in range(50):
-        first = shelf("/")
-        assert len(set(first)) == len(first) == 6
-        link = re.search(r'href="(/\?seen=[^"]+)"', client.get("/?seen=" + ",".join(first)).text)
-        second = shelf("/?seen=" + ",".join(first))
-        assert len(set(second)) == 6
-        assert everything - set(first) <= set(second)
-        assert link
+def test_shelves_show_everything_before_repeating():
+    path, seen = "/", []
+    for _ in range(3):
+        page = client.get(path).text
+        seen += re.findall(r'href="/symptoms/([a-z-]+)/brew"', page)
+        path = re.search(r'href="(/\?seen=[^"]+)"', page).group(1)
+    assert len(seen) == len(set(seen)) == 18
+    page = client.get(path).text  # 마지막에는 남은 2개와 이미 본 4개
+    last = re.findall(r'href="/symptoms/([a-z-]+)/brew"', page)
+    assert set(last) | set(seen) == {s.slug for s in SYMPTOMS} and len(last) == 6
+    path = re.search(r'href="(/\?seen=[^"]+)"', page).group(1)
+    assert len(shelf(path)) == 6 and path.count(",") == 19
 
 
 def test_shelf_ignores_unknown_seen():
@@ -71,7 +98,7 @@ def test_shared_visitor_is_invited_to_pick():
 
 def test_share_link_and_preview_are_absolute():
     text = client.get("/symptoms/two-am").text
-    assert 'data-url="http://testserver/symptoms/two-am?from=share"' in text
+    assert 'data-url="http://testserver/symptoms/two-am?book=9791161571188&amp;from=share"' in text
     assert 'property="og:image" content="http://testserver/static/img/og-two-am.png"' in text
 
 

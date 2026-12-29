@@ -5,7 +5,7 @@
 <script src="{{ url_for('static', path='brew.js') }}" defer></script>
 {% endblock %}
 {% block body %}
-{% with liquid=g.liquid, base="고른 물약", plain="딱 맞게 데운 오늘의 물약", say="고른 물약을 데우는 중이다냥", link=url_for('prescription', slug=s.slug).path, potion=url_for('static', path='img/potion-' ~ s.slug ~ '.png') %}
+{% with liquid=g.liquid, base="고른 물약", plain="딱 맞게 데운 오늘의 물약", say="고른 물약을 데우는 중이다냥", link=url_for('prescription', slug=s.slug).path ~ '?book=' ~ book.isbn, potion=url_for('static', path='img/potion-' ~ s.slug ~ '.png') %}
 {% include "_brew.html" %}
 {% endwith %}
 <script>addEventListener("DOMContentLoaded", () => { startBrew(); setTimeout(finish, BREW_MS); });</script>
