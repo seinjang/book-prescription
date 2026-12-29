@@ -15,13 +15,9 @@
 <script src="{{ url_for('static', path='share.js') }}" defer></script>
 {% if finder %}<script src="{{ url_for('static', path='library.js') }}" defer></script>{% endif %}
 {% endblock %}
-{% block main %} class="rx" style="--dark:{{ g.dark }}"{% endblock %}
+{% block main %} class="rx {{ s.group }}" style="--dark:{{ g.dark }};--tile:url({{ url_for('static', path='img/tile-' ~ s.group ~ '.png').path }})"{% endblock %}
 {% block body %}
-<div class="top">
-<img class="px" src="{{ url_for('static', path='img/flag-' ~ s.group ~ '.png') }}" alt="{{ g.mark }} 그림이 있는 {{ g.name }} 깃발" width="128" height="160">
-<div><p>지금 필요한 건</p><strong class="dot">{{ g.name }}</strong></div>
-<img class="px" src="{{ url_for('static', path='img/potion-' ~ s.slug ~ '.png') }}" alt="" width="88" height="96">
-</div>
+{% with key=s.group, slug=s.slug, cover=b.cover %}{% include "_room.html" %}{% endwith %}
 <article class="card">
 <h1 class="dot">{{ s.name }}</h1>
 <div class="book">

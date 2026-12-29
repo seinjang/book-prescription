@@ -2,6 +2,7 @@
 {% block title %}물약 조제 중: {{ s.name }}{% endblock %}
 {% block head %}
 <meta name="robots" content="noindex">
+<script src="{{ url_for('static', path='cat.js') }}" defer></script>
 <script src="{{ url_for('static', path='brew.js') }}" defer></script>
 {% endblock %}
 {% block body %}

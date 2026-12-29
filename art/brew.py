@@ -1,4 +1,4 @@
-import potion as P, draw as D, draw2 as D2
+import potion as P, draw as D, draw2 as D2, kitty
 from PIL import Image, ImageDraw
 H,O=D.H,D.O
 SW,SH=78,118
@@ -88,7 +88,7 @@ D.ICON.update({
 ...cccccccccc...
 ................
 ................''')})
-def scene():
+def scene(pose='idle',step=None):
     im=Image.new('RGBA',(SW,SH),H('#2a2148'));d=ImageDraw.Draw(im);R=lambda a,c,o=None:d.rectangle(a,fill=H(c),outline=H(o) if o else None)
     for y in range(0,104,8):
         for x in range(-(y//8%2)*9,SW,18):R((x,y,x+17,y+7),'#30264f','#231b3d')
@@ -102,13 +102,13 @@ def scene():
     for x,h,c in((63,7,'#8d6cda'),(67,11,'#c0a8f8'),(71,6,'#8d6cda')):d.polygon([(x-2,62),(x-2,62-h+2),(x,62-h),(x+2,62-h+2),(x+2,62)],fill=H(c),outline=H(O))
     P.web(d,SW-1,0,-1,17)
     # 사서
-    cat=D2.librarian().crop((0,0,24,17));im.alpha_composite(cat,(27,52));d=ImageDraw.Draw(im);X=lambda pts:[(x+10,y+35) for x,y in pts]
-    d.polygon(X([(18,19),(40,19),(37,16),(21,16)]),fill=H('#5a3aa8'),outline=H(O));d.polygon(X([(22,16),(36,16),(32,7),(36,3),(30,3),(26,8)]),fill=H('#5a3aa8'),outline=H(O))
-    d.line(X([(23,15),(35,15)]),fill=H('#f6c453'));d.line(X([(23,14),(34,14)]),fill=H('#f6c453'));d.line(X([(27,9),(25,13)]),fill=H('#8d6cda'))
+    if step is not None:kitty.tail(im,10,35,step)
+    kitty.head(im,10,35,pose);d=ImageDraw.Draw(im)
     # 솥
     for x in(18,55):R((x,101,x+5,110),'#1d2138',O)
     d.ellipse((10,70,68,106),fill=H('#343a5c'),outline=H(O));d.arc((14,73,64,103),105,185,fill=H('#7079a8'));d.arc((15,73,63,102),115,180,fill=H('#535c8a'));d.arc((13,73,65,103),0,75,fill=H('#23284a'))
     d.ellipse((8,66,70,81),fill=H('#4a5280'),outline=H(O));d.arc((9,67,69,80),20,160,fill=H('#7079a8'))
+    kitty.paws(im,10,35,pose)
     return im
 def liquid(c,dk,lt):
     im=Image.new('RGBA',(54,12));d=ImageDraw.Draw(im);d.ellipse((0,0,53,11),fill=H(c),outline=H(dk))

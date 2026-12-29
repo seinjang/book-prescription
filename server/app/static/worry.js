@@ -9,12 +9,15 @@ function show(id) {
   $("brewing").hidden = id !== "brewing";
   $("form").hidden = id !== "form";
   $("ask").hidden = id !== "ask";
+  $("hello").innerHTML = id === "ask" ? "지금 뭐가 더<br>필요하냥?" : "요즘 어떤<br>마음이냥?";
+  desk.hum(id === "ask" ? "딱 하나만 골라 봐라냥" : "천천히 적어도 괜찮다냥");
   scrollTo(0, 0);
 }
 
 function back(message) {
   show("form");
   $("message").textContent = message;
+  desk.look("listen", 1500);
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -55,7 +58,7 @@ async function send(answer = "") {
     finish();
   } else if (result.status === "ask") {
     show("ask");
-    $("ask").querySelector("h1").focus();
+    $("hello").focus();
   } else if (result.status === "limit") {
     back("오늘 처방이 마감됐어요. 내일 다시 오거나 물약 찬장에서 골라 보세요.");
   } else if (result.status === "short") {
@@ -64,6 +67,21 @@ async function send(answer = "") {
     back("처방을 만들지 못했어요. 쓴 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.");
   }
 }
+
+// 쓰는 동안 고양이가 편지를 내려다보며 가끔 고개를 끄덕인다
+let written = 0;
+let pause = 0;
+box.addEventListener("focus", () => desk.look("listen", 900));
+box.addEventListener("input", () => {
+  desk.settle("down");
+  if (Math.abs(box.value.length - written) >= 15 || /[.?!\n]$/.test(box.value)) {
+    written = box.value.length;
+    desk.look("nod", 420);
+  }
+  clearTimeout(pause);
+  pause = setTimeout(() => box.value.trim().length >= 10 && desk.speak("응, 잘 듣고 있다냥"), 2500);
+});
+box.addEventListener("blur", () => desk.settle("idle"));
 
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();

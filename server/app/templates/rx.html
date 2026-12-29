@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set roles = {"warmth": "마음을 알아주는 이야기", "wisdom": "이유를 알려 주는 책", "adventure": "시야를 넓혀 주는 책", "courage": "해 볼 방법이 있는 책"} %}
 {% set page = url_for('show', id=id) %}
+{% set main = (items | selectattr("group", "equalto", group) | list + items) | first %}
 {% set desc = "처방: " ~ (items | map(attribute='title') | join(', ')) %}
 {% block title %}책 처방전: {{ symptom }}{% endblock %}
 {% block head %}
@@ -10,25 +11,27 @@
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:image" content="{{ url_for('static', path='img/og-' ~ group ~ '.png') }}">
 <meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add("js");</script>
 <script src="{{ url_for('static', path='rx.js') }}" defer></script>
 <script src="{{ url_for('static', path='library.js') }}" defer></script>
 {% endblock %}
-{% block main %} class="rx" style="--dark:{{ g.dark }}" data-id="{{ id }}"{% endblock %}
+{% block main %} class="rx {{ group }}" style="--dark:{{ g.dark }};--tile:url({{ url_for('static', path='img/tile-' ~ group ~ '.png').path }})" data-id="{{ id }}"{% endblock %}
 {% block body %}
-<div class="top">
-<img class="px" src="{{ url_for('static', path='img/flag-' ~ group ~ '.png') }}" alt="{{ g.mark }} 그림이 있는 {{ g.name }} 깃발" width="128" height="160">
-<div><p>지금 필요한 건</p><strong class="dot">{{ g.name }}</strong></div>
-<img class="px" src="{{ url_for('static', path='img/potion-' ~ potion ~ '.png') }}" alt="" width="88" height="96">
-</div>
+{% with key=group, slug=potion, cover=main.cover %}{% include "_room.html" %}{% endwith %}
 <div class="diagnosis">
 <h1 class="dot">{{ symptom }}</h1>
 {% if mine %}<p>{{ summary }}</p>{% endif %}
 </div>
-{% for item in items %}
-<article class="card pick" id="item-{{ item.id }}" style="--dark:{{ groups[item.group].dark }}">
+{% macro card(item, first=false) %}
+<article class="card pick{{ '' if first else ' extra' }}" id="item-{{ item.id }}" style="--dark:{{ groups[item.group].dark }}">
+<em>{{ groups[item.group].name }}, {{ roles[item.group] }}</em>
 <div class="book">
-<img class="px" src="{{ url_for('static', path='img/flag-' ~ item.group ~ '.png') }}" alt="" width="64" height="80">
-<div><em>{{ groups[item.group].name }}, {{ roles[item.group] }}</em><h2>{{ item.title }}</h2><span>{{ item.author }}</span></div>
+{% set short = item.title.split(" : ")[0] %}
+<figure>
+<img class="px" src="{{ url_for('static', path='img/book-' ~ item.cover ~ '.png') }}" alt="" width="172" height="212">
+{% if item.cover.startswith("blank") %}<figcaption{% if short | length > 11 %} class="long"{% endif %} aria-hidden="true">{{ short }}</figcaption>{% endif %}
+</figure>
+<div><h2>{{ item.title }}</h2><span>{{ item.author }}</span></div>
 </div>
 {% if mine %}<p>{{ item.reason }}</p>{% endif %}
 <dl>
@@ -47,7 +50,22 @@
 </div>
 <div class="libs" hidden></div>
 </article>
+{% endmacro %}
+{{ card(main, true) }}
+{% if items | length > 1 %}
+<section class="stand">
+<h2>같이 처방한 책</h2>
+<div>
+{% for item in items if item.id != main.id %}
+<button type="button" data-card="item-{{ item.id }}" aria-expanded="false" aria-controls="item-{{ item.id }}">
+<img class="px" src="{{ url_for('static', path='img/book-' ~ item.cover ~ '.png') }}" alt="" width="86" height="106">
+<em>{{ groups[item.group].name }}</em><span>{{ item.title.split(" : ")[0] }}</span>
+</button>
 {% endfor %}
+</div>
+</section>
+{% for item in items if item.id != main.id %}{{ card(item) }}{% endfor %}
+{% endif %}
 <div class="actions">
 {% if mine %}
 <button type="button" class="btn" id="share" data-url="{{ page }}" data-text="{{ symptom }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>

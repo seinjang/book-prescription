@@ -115,7 +115,7 @@ def show(request: Request, id: UUID):
     context = {
         "id": id, "group": rx[0], "g": GROUPS[rx[0]], "symptom": rx[1], "summary": rx[2], "mine": rx[3], "shared": rx[4],
         "left": engine.REPLACES - rx[5], "potion": POTIONS[rx[0]], "regions": libraries.REGIONS,
-        "items": [dict(zip(keys, item)) for item in items],  # noqa: B905
+        "items": [dict(zip(keys, item), cover=COVERS.get(item[5], f"blank-{item[1]}")) for item in items],  # noqa: B905
     }  # fmt: skip
     log.info("rx view %s", "mine" if rx[3] else "share")
     page = templates.TemplateResponse(request, "rx.html", context)
@@ -148,6 +148,7 @@ def replace(request: Request, id: int, body: Replace):
 
 
 ON_SHELF = {book.isbn for books in SHELF.values() for book in books}
+COVERS = {book.isbn: book.cover for books in SHELF.values() for book in books}
 
 
 def must_be_ours(db: psycopg.Connection, isbn: str) -> str:

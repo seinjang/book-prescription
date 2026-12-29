@@ -75,6 +75,12 @@ def test_titles_are_escaped(me, db):
     assert "<script>x" not in text and "&lt;script&gt;x" in text
 
 
+def test_books_without_a_drawing_show_their_title_on_a_plain_cover(me):
+    text = me.get(send(me).json()["url"]).text
+    assert "book-blank-" in text and "<figcaption" in text
+    assert text.count('class="card pick"') == 1 and "data-card=" in text
+
+
 def test_crisis_works_without_database(me, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://127.0.0.1:1/none")
     assert send(me, "이제 다 그만두고 죽고싶어").json() == {"status": "crisis"}

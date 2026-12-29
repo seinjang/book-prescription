@@ -1,0 +1,40 @@
+{# 처방전 위쪽의 방. key 처방, slug 물약, cover 튀어나올 책 -#}
+<div class="room {{ key }}" style="--room:url({{ url_for('static', path='img/room-' ~ key ~ '.png').path }})">
+<img class="px flag" src="{{ url_for('static', path='img/flag-' ~ key ~ '.png') }}" alt="{{ g.mark }} 그림이 있는 {{ g.name }} 깃발" width="128" height="160">
+<div><p>지금 필요한 건</p><strong class="dot">{{ g.name }}</strong></div>
+<img class="px drunk" src="{{ url_for('static', path='img/open-' ~ slug ~ '.png') }}" alt="" width="88" height="96">
+</div>
+<div id="opening" style="--light:{{ g.light }};--base:{{ g.base }}" aria-hidden="true" hidden>
+<img class="px pop" src="{{ url_for('static', path='img/potion-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
+<img class="px open" src="{{ url_for('static', path='img/open-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
+{% if slug != "from-tomorrow" %}<i class="cork"></i>{% endif %}
+{% for x, y, size, delay in [(-60, -60, 44, 0), (30, -80, 36, 0.05), (-20, -120, 56, 0.1), (60, -130, 40, 0.15), (-80, -150, 36, 0.2), (0, -190, 48, 0.25), (48, -210, 32, 0.3), (-44, -220, 32, 0.3)] %}<span style="--x:{{ x }}px;--y:{{ y }}px;width:{{ size }}px;height:{{ size }}px;animation-delay:{{ 0.5 + delay }}s"></span>{% endfor %}
+<img class="px out" src="{{ url_for('static', path='img/book-' ~ cover ~ '.png') }}" alt="" width="172" height="212">
+</div>
+<script>
+(() => {
+  const scene = document.getElementById("opening");
+  let play = false;
+  try {
+    play = sessionStorage.getItem("opening") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    sessionStorage.removeItem("opening");
+  } catch {}
+  if (!play) return scene.remove();
+  const main = document.querySelector("main");
+  const end = () => {
+    scene.remove();
+    main.classList.add("revealed");
+    removeEventListener("keydown", end);
+  };
+  const start = () => {
+    scene.classList.add("go");
+    setTimeout(end, 1900);
+  };
+  scene.hidden = false;
+  scene.addEventListener("click", end);
+  addEventListener("keydown", end);
+  // 그림이 늦게 오면 0.8초만 기다린다
+  const ready = Promise.allSettled([...scene.querySelectorAll("img")].map((image) => image.decode()));
+  Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 800))]).then(start);
+})();
+</script>

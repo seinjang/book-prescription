@@ -67,11 +67,33 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .tray .btn { width: calc(100% - 8px); margin: 0 4px; }
 
 /* 처방전 */
-.rx { background: var(--dark); padding: 0 20px 28px; gap: 28px; }
-.top { display: flex; gap: 14px; align-items: flex-start; }
-.top div { padding-top: 40px; white-space: nowrap; }
-.top strong { display: block; margin-top: 6px; font-size: 48px; line-height: 1.2; }
-.top img:last-child { margin: 40px 0 0 auto; }
+.rx { background: var(--dark) var(--tile) 0 0 / 102px 72px; image-rendering: pixelated; padding: 0 20px 28px; gap: 28px; }
+/* 방 그림은 네 장이 옆으로 이어져 있다 */
+.room { position: relative; height: 240px; margin: 0 -20px; flex-shrink: 0; background: var(--room) 0 0 / 1560px 240px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); animation: room 1.6s steps(4) infinite; }
+.room.warmth { animation-duration: 3.6s; }
+.room.wisdom { animation-duration: 5.2s; }
+.room.adventure { animation-duration: 3.2s; }
+.room .flag { position: absolute; left: 20px; top: 0; }
+.room div { position: absolute; left: 162px; top: 34px; white-space: nowrap; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+.room strong { display: block; margin-top: 2px; font-size: 48px; line-height: 1.2; }
+.room .drunk { position: absolute; left: 146px; top: 126px; }
+
+/* 물약을 열면 책이 튀어나오는 장면 */
+#opening { position: fixed; inset: 0; z-index: 9; width: 390px; margin: 0 auto; overflow: hidden; background: radial-gradient(circle at 50% 55%, var(--base) 0 90px, color-mix(in srgb, var(--base) 60%, #191430) 90px 150px, color-mix(in srgb, var(--base) 30%, #191430) 150px 220px, #191430 220px); cursor: pointer; }
+#opening > * { position: absolute; left: 50%; top: 55%; }
+#opening .pop, #opening .open { margin: -72px 0 0 -66px; }
+#opening .open, #opening .out, #opening span { opacity: 0; }
+#opening .cork { width: 26px; height: 20px; margin: -72px 0 0 -13px; background: #b9794f; box-shadow: inset 0 4px 0 #e0a878, 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); opacity: 0; }
+#opening span { margin: -80px 0 0 -20px; background: var(--light); box-shadow: 8px 0 0 -4px #fff, inset -8px -8px 0 color-mix(in srgb, var(--light) 70%, var(--base)); }
+#opening .out { margin: -106px 0 0 -86px; }
+.go .pop { animation: wobble .5s steps(8, end), leave .01s .5s forwards; }
+.go .open { animation: appear .01s .5s forwards; }
+.go .cork { animation: cork .8s .5s steps(12, end) forwards; }
+.go span { animation: smoke .8s steps(10, end) forwards; }
+#opening.go .out { animation: out .7s .75s steps(12, end) forwards; }
+#opening.go { animation: leave .25s 1.65s steps(4, end) forwards; }
+.revealed .flag { animation: unroll .5s steps(8, end) both; }
+.revealed .card, .revealed .diagnosis, .revealed .stand { animation: arrive .35s steps(6, end) both; }
 .card { margin: 0 4px; padding: 20px; background: var(--paper); box-shadow: var(--box); color: var(--ink); display: flex; flex-direction: column; gap: 16px; }
 .card h1 { font-size: 24px; line-height: 1.4; }
 .book { display: flex; gap: 14px; align-items: center; }
@@ -97,40 +119,92 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 @keyframes rise { from { transform: translateY(130px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(0); } }
 @keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; }
-  .f1, .note, #toss { opacity: 0; }
+@keyframes tail { to { background-position-x: 133.334%; } }
+@keyframes room { to { background-position-x: -1560px; } }
+@keyframes heart { 0% { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-36px); opacity: 0; } }
+@keyframes zzz { 0% { transform: translate(0, 0); opacity: 0; } 20%, 70% { opacity: 1; } 100% { transform: translate(14px, -26px); opacity: 0; } }
+@keyframes wobble { 0%, 100% { transform: rotate(0); opacity: 1; } 25%, 65% { transform: rotate(-7deg); } 45%, 85% { transform: rotate(7deg); } }
+@keyframes appear { to { opacity: 1; } }
+@keyframes cork { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(70px, -170px) rotate(180deg); opacity: 1; } 100% { transform: translate(120px, -20px) rotate(400deg); opacity: 0; } }
+@keyframes smoke { 0% { transform: translate(0, 0) scale(.3); opacity: 1; } 60% { opacity: .9; } 100% { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; } }
+@keyframes out { 0% { transform: translateY(0) scale(.2); opacity: 1; } 55% { transform: translateY(-190px) scale(1); opacity: 1; } 80%, 100% { transform: translateY(-120px) scale(1.15); opacity: 1; } }
+@keyframes leave { to { opacity: 0; } }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes arrive { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* 넓은 화면에서는 양옆에 어두운 서가를 깐다 */
+@media (min-width: 800px) {
+  body { background: #0f0c20 url(img/library.png) 50% 0 / 480px 540px fixed; image-rendering: pixelated; }
+  main { box-shadow: 0 0 0 4px var(--ink), 0 0 0 10px #6b4338, 0 0 0 14px var(--ink), 0 0 80px 60px rgb(10 8 22 / .75); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  .f1, .note, #toss, .cat b { opacity: 0; }
+}
+
+/* 고양이 사서. 표정은 열다섯 칸, 꼬리는 네 칸이 옆으로 이어져 있다 */
+.cat { --pose: 0; position: absolute; left: 24px; top: 0; width: 144px; height: 126px; padding: 0; border: 0; background: url(img/cat-cabinet.png) calc(var(--pose) * 100% / 14) 0 / 1500% 100%; image-rendering: pixelated; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.cat:active { cursor: grabbing; }
+.cat i { position: absolute; inset: 0; background: url(img/tail-cabinet.png) 0 0 / 400% 100%; animation: tail 1.8s steps(4) infinite; }
+.cat.brewer { left: 90px; top: 175px; width: 240px; height: 210px; background-image: url(img/cat-brew.png); }
+.cat.brewer i { background-image: url(img/tail-brew.png); }
+.cat.asleep i { animation-duration: 5s; }
+.cat b { position: absolute; top: 18%; width: 15px; height: 15px; background: conic-gradient(#e8475f 0 0) 0 3px / 15px 6px no-repeat, conic-gradient(#e8475f 0 0) 3px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 9px 0 / 3px 12px no-repeat, conic-gradient(#e8475f 0 0) 6px 3px / 3px 12px no-repeat; pointer-events: none; animation: heart 1s steps(12, end) forwards; }
+.cat.asleep::before, .cat.asleep::after { content: "Z"; position: absolute; left: 76%; top: 12%; color: #fff; font: 700 12px Galmuri, monospace; animation: zzz 2.4s steps(12, end) infinite; }
+.cat.asleep::after { font-size: 24px; animation-delay: -1.2s; }
+
 /* 고민 쓰기 */
-.worry { background: #22304f; }
-.hero { height: 162px; overflow: hidden; }
-.panel { padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
-.panel label { font-size: 15px; line-height: 1.5; color: #dfe7f5; }
-.talk { padding: 14px 16px; background: var(--paper); box-shadow: var(--box); color: var(--ink); }
-.talk span { font-size: 14px; font-weight: 600; color: #35683a; }
-.talk h1 { font-size: 24px; line-height: 1.4; }
-.talk h1:focus { outline: none; }
-.panel textarea { width: 100%; height: 140px; padding: 14px; border: 0; border-radius: 0; resize: vertical; background: #fff; box-shadow: var(--box); color: var(--ink); font: 16px/1.55 "IBM Plex Sans KR", sans-serif; }
-.panel textarea::placeholder { color: #6a748a; }
+.worry { background: #4b2736 var(--tile) 0 0 / 102px 72px; image-rendering: pixelated; }
+.hero { position: relative; height: 162px; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 0 var(--ink); }
+.hello h1:focus { outline: none; }
+.panel { padding: 28px 24px 20px; display: flex; flex-direction: column; gap: 18px; }
+.letter { position: relative; padding: 18px 16px 0; background: #fff6de; box-shadow: var(--box); color: var(--ink); }
+/* 모서리에 붙인 발바닥 우표 */
+.letter::after { content: ""; position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; background: url(img/ing18.png) center / 32px 32px no-repeat #46a5bb; box-shadow: inset 0 0 0 3px #fff6de, 0 0 0 3px #1c5d75; image-rendering: pixelated; }
+.letter label { display: block; padding-right: 64px; font-size: 15px; line-height: 1.5; color: #46516b; }
+.letter label strong { display: block; margin-bottom: 4px; font: 700 20px/1.4 Galmuri, monospace; color: #8b2f4c; }
+.letter textarea { display: block; width: 100%; height: 178px; margin-top: 12px; padding: 0 2px; border: 0; border-radius: 0; resize: vertical; background: repeating-linear-gradient(transparent 0 30px, #e0c9a0 30px 32px) local; color: var(--ink); font: 16px/32px "IBM Plex Sans KR", sans-serif; }
+.letter textarea::placeholder { color: #75684f; }
 textarea:focus-visible, select:focus-visible { outline: 4px solid #46a5bb; outline-offset: 4px; }
+.letter textarea:focus-visible { outline: none; }
+.letter:focus-within { outline: 4px solid #46a5bb; outline-offset: 4px; }
 #message { color: #ffd98a; font-weight: 600; }
 #message:empty { display: none; }
-.choice { padding: 12px 16px; border: 0; background: #fff; box-shadow: var(--box); color: var(--ink); font: 14px/1.5 "IBM Plex Sans KR", sans-serif; text-align: left; cursor: pointer; }
+.choice { min-height: 84px; padding: 12px 16px 12px 88px; position: relative; border: 0; background: #fff6de; box-shadow: var(--box); color: var(--ink); font: 14px/1.5 "IBM Plex Sans KR", sans-serif; text-align: left; cursor: pointer; }
+.choice img { position: absolute; left: 12px; top: 0; }
+.choice:hover img, .choice:active img { top: -4px; }
 .choice strong, .choice span { display: block; }
 .choice strong { font-size: 17px; font-weight: 600; }
 .choice span { color: #46516b; }
 button.skip { border: 0; background: none; font: 15px/1.5 "IBM Plex Sans KR", sans-serif; text-decoration: underline; cursor: pointer; }
+#desk { flex: 1; display: flex; flex-direction: column; }
+.desk { margin-top: auto; flex-shrink: 0; }
 
 /* 내 처방전 */
 .diagnosis { margin: 0 4px; }
 .diagnosis h1 { font-size: 24px; line-height: 1.4; }
 .diagnosis p { margin-top: 8px; }
-.pick .book { align-items: flex-start; }
-.pick .book img { margin-top: -20px; }
+.pick .book div { min-width: 0; }
+.pick figure { position: relative; margin: 0; flex-shrink: 0; }
+/* 그린 표지의 제목과 같은 자리, 같은 크기 */
+.pick figcaption { position: absolute; left: 30px; top: 16px; width: 118px; max-height: 78px; overflow: hidden; color: #fff4dc; font: 700 24px/26px Galmuri, monospace; text-align: center; overflow-wrap: anywhere; }
+.pick figcaption.long { max-height: 80px; font: 400 18px/20px Galmuri, monospace; }
 .pick em { font-size: 14px; font-style: normal; font-weight: 600; color: var(--dark); }
 .pick h2 { margin: 2px 0 0; font-size: 19px; font-weight: 600; line-height: 1.4; }
 .pick .book span { margin-top: 4px; font-size: 14px; }
+/* 같이 처방한 책을 꽂아 둔 책장 */
+.stand { margin: 0 4px; }
+.stand h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+.stand div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; align-items: start; padding-top: 8px; background: linear-gradient(#a8694a, #a8694a) 0 118px / 100% 10px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 114px / 100% 18px no-repeat; }
+.stand button { padding: 0; border: 0; background: none; color: #fff; font: 14px/1.45 "IBM Plex Sans KR", sans-serif; text-align: center; cursor: pointer; }
+.stand img { margin: 0 auto 24px; transition: transform .2s steps(4, end); }
+.stand button:hover img, .stand button[aria-expanded="true"] img { transform: translateY(-8px); }
+.stand em { display: block; font-style: normal; font-weight: 600; color: #ffe7a8; }
+.stand span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.stand button[aria-expanded="true"] span { text-decoration: underline; text-underline-offset: 4px; }
+.js .extra:not(.on) { display: none; }
+.extra.on { animation: arrive .25s steps(5, end) both; }
 .two { display: flex; gap: 10px; }
 .two button, .card > .find, .libs button, .reasons button, .swaps summary, .swaps a { flex: 1; min-height: 44px; border: 2px solid var(--dark); background: #fff; color: var(--ink); font: 600 15px/1.4 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
 .card > .find, .two .find, .libs .near { background: var(--dark); color: #fff; }

@@ -2,19 +2,26 @@
 {% block title %}내 고민으로 책 처방받기{% endblock %}
 {% block head %}
 <meta name="description" content="고민을 적으면 고양이 사서가 마음에 맞는 책을 처방해 줘요.">
+<script src="{{ url_for('static', path='cat.js') }}" defer></script>
 <script src="{{ url_for('static', path='brew.js') }}" defer></script>
 <script src="{{ url_for('static', path='worry.js') }}" defer></script>
 {% endblock %}
-{% block main %} class="worry"{% endblock %}
+{% block main %} class="worry" style="--tile:url({{ url_for('static', path='img/tile-warmth.png').path }})"{% endblock %}
 {% block body %}
 <div id="desk">
 <div class="hero">
 <img class="px" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서가 솥 옆에서 기다리는 그림" width="390" height="759">
+<button type="button" class="cat" data-say="purr" aria-label="고양이 사서 쓰다듬기"><i></i></button>
+<div class="hello">
+<h1 class="dot" id="hello" tabindex="-1">요즘 어떤<br>마음이냥?</h1>
+<p id="purr" aria-live="polite">천천히 적어도 괜찮다냥</p>
+</div>
 </div>
 <form id="form" class="panel">
-<div class="talk"><span>고양이 사서</span><h1 class="dot">요즘 어떤 마음이냥?</h1></div>
-<label for="worry">고민이든, 채우고 싶은 마음이든 편하게 적어 주세요.</label>
+<div class="letter">
+<label for="worry"><strong>고양이 사서에게</strong>고민이든, 채우고 싶은 마음이든 편하게 적어 주세요.</label>
 <textarea id="worry" minlength="10" maxlength="500" required autocomplete="off" aria-describedby="privacy" placeholder="예) 열심히 사는데 자꾸 텅 빈 느낌이 들어"></textarea>
+</div>
 <p id="message" role="alert"></p>
 <button class="btn">처방 받기</button>
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장에서 고르기</a>
@@ -22,17 +29,17 @@
 {% include "_notice.html" %}
 </form>
 <div id="ask" class="panel" hidden>
-<div class="talk"><span>고양이 사서</span><h1 class="dot" tabindex="-1">지금 뭐가 더 필요하냥?</h1></div>
 {% for code, title, text in [
   ("warmth", "위로와 공감", "내 마음을 알아주는 이야기"),
   ("wisdom", "이유를 알고 싶어요", "왜 이런지 이해하고 싶은 마음"),
   ("adventure", "새로운 시야", "다른 세상을 보며 환기하기"),
   ("courage", "바꿀 방법", "당장 해볼 수 있는 행동"),
 ] %}
-<button type="button" class="choice" data-answer="{{ code }}"><strong>{{ title }}</strong><span>{{ text }}</span></button>
+<button type="button" class="choice" data-answer="{{ code }}"><img class="px" src="{{ url_for('static', path='img/flag-' ~ code ~ '.png') }}" alt="" width="64" height="80"><strong>{{ title }}</strong><span>{{ text }}</span></button>
 {% endfor %}
 <button type="button" class="skip" data-answer="skip">건너뛰고 바로 처방 받기</button>
 </div>
+<img class="px desk" src="{{ url_for('static', path='img/desk.png') }}" alt="" width="390" height="102">
 </div>
 <div id="brewing" hidden>
 {% with liquid=4, base="내 이야기", plain="내 이야기로 끓인 오늘의 물약", say="이야기를 솥에 넣는 중이다냥", link="", potion=url_for('static', path='img/potion-two-am.png') %}

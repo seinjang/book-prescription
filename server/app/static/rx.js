@@ -31,6 +31,18 @@ document.getElementById("unshare")?.addEventListener("click", async (event) => {
   status.textContent = response.ok ? "이제 링크를 열어도 처방전이 보이지 않아요." : "공유를 끄지 못했어요. 다시 눌러 주세요.";
 });
 
+// 책장에 꽂힌 책을 누르면 아래에 처방이 펼쳐진다
+const books = document.querySelectorAll("[data-card]");
+function open(id) {
+  books.forEach((book) => {
+    const on = book.dataset.card === id && book.getAttribute("aria-expanded") === "false";
+    book.setAttribute("aria-expanded", String(on));
+    document.getElementById(book.dataset.card).classList.toggle("on", on);
+  });
+}
+books.forEach((book) => book.addEventListener("click", () => open(book.dataset.card)));
+open(location.hash.slice(1)); // 책을 바꾸고 돌아오면 바꾼 책을 펼쳐 둔다
+
 // 책 바꾸기
 document.querySelectorAll(".swap").forEach((button) => {
   const box = button.closest(".card").querySelector(".reasons");

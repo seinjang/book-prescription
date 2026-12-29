@@ -14,7 +14,9 @@ os.chdir(tempfile.mkdtemp())  # 그림 모듈이 불러올 때 현재 폴더에 
 import brew  # noqa: E402
 import covers  # noqa: E402
 import gift  # noqa: E402
+import kitty  # noqa: E402
 import potion  # noqa: E402
+import rooms  # noqa: E402
 import scenes  # noqa: E402
 from app.symptoms import GROUPS, SHELF, SYMPTOMS  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
@@ -25,6 +27,17 @@ for old in IMG.glob("book-*.png"):
     old.unlink()
 bottles = [potion.bottle(i) for i in range(len(SYMPTOMS))]
 potion.scene(rows=3, glows=False).save(IMG / "cabinet.png")
+for name, make, dx, dy in (("cabinet", lambda pose, step: potion.scene(3, False, pose, step), 0, 0), ("brew", brew.scene, 10, 35)):
+    faces, tails = kitty.strips(make, dx, dy)
+    faces.save(IMG / f"cat-{name}.png")
+    tails.save(IMG / f"tail-{name}.png")
+rooms.desk().save(IMG / "desk.png")
+rooms.library().save(IMG / "library.png")
+for key, group in GROUPS.items():
+    rooms.strip(key).save(IMG / f"room-{key}.png")
+    rooms.tile(key).save(IMG / f"tile-{key}.png")
+    flag = Image.open(IMG / f"flag-{key}.png").convert("RGBA").resize((32, 40), 0)
+    rooms.blank(group, flag).save(IMG / f"book-blank-{key}.png")
 for name, image in brew.build().items():
     if name in {"scene", "ladle", "fire0", "fire1", "note"} or name.startswith("liq"):
         image.save(IMG / f"brew-{name}.png")
@@ -52,6 +65,7 @@ def preview(bottle, group, line, path):
 
 for i, symptom in enumerate(SYMPTOMS):
     bottles[i].save(IMG / f"potion-{symptom.slug}.png")
+    potion.bottle(i, cork=False).save(IMG / f"open-{symptom.slug}.png")
     group = GROUPS[symptom.group]
     for book in SHELF.get(symptom.slug, []):
         if book.cover in covers.COVERS:

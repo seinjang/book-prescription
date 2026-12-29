@@ -1,4 +1,4 @@
-import draw as D, draw2 as D2, math, random
+import draw as D, draw2 as D2, kitty, math, random
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 H,O=D.H,D.O
 G=[('#d95f78','#8b2f4c','#f49aa8'),('#8d6cda','#4a3190','#c0a8f8'),('#3fa3bb','#1c5d75','#96e4ee'),('#e39a32','#8a4d12','#ffdf8a')]
@@ -195,7 +195,7 @@ wwwkwwwkwww
 .wwwwwwwww.
 .....www...
 ......ww...''']
-def bottle(i):
+def bottle(i,cork=True):
     base,dark,light=map(H,G[GR[i]]);m=Image.new('L',(W,HT));x0,x1,top,lv,(cx,cy)=SH[i](ImageDraw.Draw(m))
     im=Image.new('RGBA',(W,HT));out=m
     for v in((1,0),(-1,0),(0,1),(0,-1)):out=ImageChops.lighter(out,sh(m,*v))
@@ -239,7 +239,7 @@ def bottle(i):
         for y in(8,44):d.rectangle((6,y,38,y+3),fill=H('#a8694a'),outline=H(O));d.line((7,y+1,37,y+1),fill=H('#d9986a'))
         for x in(7,36):d.rectangle((x,12,x+1,43),fill=H('#8a5240'))
     else:
-        d.rectangle((x0+1,top-6,x1-1,top),fill=H('#b9794f'),outline=H(O));d.line((x0+2,top-5,x1-2,top-5),fill=H('#e0a878'));px[x0+4,top-3]=px[x1-3,top-2]=H('#8a5240')
+        if cork:d.rectangle((x0+1,top-6,x1-1,top),fill=H('#b9794f'),outline=H(O));d.line((x0+2,top-5,x1-2,top-5),fill=H('#e0a878'));px[x0+4,top-3]=px[x1-3,top-2]=H('#8a5240')
         d.rectangle((x0-2,top,x1+2,top+3),fill=mix(H('#2b2850'),light,.6),outline=H(O));d.line((x0-1,top+1,x1,top+1),fill=light)
         if i in(0,3,5,9,11,14,17,19):                                                         # 목에 묶은 끈
             c=H(G[(GR[i]+3)%4][0]);d.rectangle((x0,top+6,x1,top+7),fill=c);d.line((x1,top+8,x1+2,top+11),fill=c);d.line((x1-2,top+8,x1-1,top+12),fill=c)
@@ -259,7 +259,7 @@ def web(d,x,y,s,r):
     for q in(.4,.75):
         p=[(x+s*r*q*math.cos(a),y+r*q*math.sin(a)) for a in(0,.4,.8,1.2,1.57)];d.line(p,fill=c)
 HEAD,ROW,SW=58,64,130;SHT=HEAD+ROW*5+3
-def scene(rows=5,glows=True):
+def scene(rows=5,glows=True,pose='idle',step=None):
     SHT=HEAD+ROW*rows+3
     im=Image.new('RGBA',(SW,SHT),H('#2a2148'));d=ImageDraw.Draw(im);R=lambda a,c,o=None:d.rectangle(a,fill=H(c),outline=H(o) if o else None)
     for y in range(0,HEAD,8):                                                      # 돌벽
@@ -270,12 +270,13 @@ def scene(rows=5,glows=True):
         d.line((x,0,x,4),fill=H('#c9a06a'));R((x-1,4,x+1,5),'#c9a06a')
         for a,b in((-3,7),(0,6),(3,7),(-2,10),(2,10),(0,12)):R((x+a-1,b,x+a,b+2),c);im.putpixel((x+a-1,b),H('#d6efb0' if c[1] in'45' else '#ffd6dc'))
     # 솥과 사서
-    cat=D2.librarian().crop((0,0,24,17));im.alpha_composite(cat,(17,17));d=ImageDraw.Draw(im)
-    d.polygon([(18,19),(40,19),(37,16),(21,16)],fill=H('#5a3aa8'),outline=H(O));d.polygon([(22,16),(36,16),(32,7),(36,3),(30,3),(26,8)],fill=H('#5a3aa8'),outline=H(O));d.line((23,15,35,15),fill=H('#f6c453'));d.line((23,14,34,14),fill=H('#f6c453'));d.line((27,9,25,13),fill=H('#8d6cda'))
+    if step is not None:kitty.tail(im,0,0,step)
+    kitty.head(im,0,0,pose);d=ImageDraw.Draw(im)
     R((14,53,17,57),'#1d2138',O);R((41,53,44,57),'#1d2138',O)
     d.ellipse((8,34,50,56),fill=H('#343a5c'),outline=H(O));d.arc((11,36,47,54),110,190,fill=H('#7079a8'));d.arc((12,36,46,53),120,180,fill=H('#535c8a'))
     d.ellipse((7,31,51,40),fill=H('#4a5280'),outline=H(O));d.ellipse((10,32,48,38),fill=H('#7be06a'),outline=H('#2e6b3a'));d.line((16,34,30,34),fill=H('#c9ffb0'));R((36,35,38,36),'#c9ffb0')
     for x,y,s in((14,30,3),(44,28,3),(48,22,2),(11,24,2),(52,15,1),(8,16,1)):d.ellipse((x-s,y-s,x+s,y+s),fill=H('#7be06a'),outline=H('#2e6b3a'));im.putpixel((x-(s>1),y-(s>1)),H('#eaffdc'))
+    kitty.paws(im,0,0,pose);d=ImageDraw.Draw(im)
     # 찬장
     d.rectangle((0,HEAD,SW,SHT),fill=H('#191430'))
     for x in range(6,SW,17):d.line((x,HEAD,x,SHT),fill=H('#221a40'))

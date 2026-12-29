@@ -7,14 +7,16 @@
 <meta property="og:title" content="어디가 불편하냥? 책 처방전">
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:image" content="{{ url_for('static', path='img/og-sunday-sigh.png') }}">
+<script src="{{ url_for('static', path='cat.js') }}" defer></script>
 {% endblock %}
 {% block body %}
 <div class="shelf">
 <img class="px fill" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서가 솥 옆에 있고, 아래로 촛불이 켜진 물약 찬장이 있는 그림">
+<button type="button" class="cat" data-say="purr" data-nap aria-label="고양이 사서 쓰다듬기"><i></i></button>
 {% for x, delay in [(48, 0), (96, -0.9), (132, -1.8)] %}<span class="puff small" style="left:{{ x }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
 <div class="hello">
 <h1 class="dot">어디가<br>불편하냥?</h1>
-<p>내 이야기 같은 물약은?</p>
+<p id="purr" aria-live="polite">내 이야기 같은 물약은?</p>
 </div>
 {% for s in symptoms %}
 <a class="jar" href="{{ url_for('brew', slug=s.slug).path }}" style="left:{{ 18 + loop.index0 % 2 * 180 }}px;top:{{ 177 + loop.index0 // 2 * 192 }}px;--light:{{ groups[s.group].light }};--base:{{ groups[s.group].base }}">
