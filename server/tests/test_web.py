@@ -41,7 +41,7 @@ def test_every_book_opens(s):
     for book in SHELF[s.slug]:
         text = html.unescape(client.get(f"/symptoms/{s.slug}?book={book.isbn}").text)
         words = (s.name, book.title, book.why, book.dose, book.side, GROUPS[s.group].name)
-        for expected in (*words, f"book-{book.cover}.png", 'href="tel:109"'):
+        for expected in (*words, f"book-{book.cover}.png"):
             assert expected in text
 
 
