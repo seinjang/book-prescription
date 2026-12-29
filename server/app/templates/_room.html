@@ -7,10 +7,17 @@
 <div id="opening" style="--light:{{ g.light }};--base:{{ g.base }}" aria-hidden="true" hidden>
 <img class="px pop" src="{{ url_for('static', path='img/potion-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
 <img class="px open" src="{{ url_for('static', path='img/open-' ~ slug ~ '.png') }}" alt="" width="132" height="144">
-{% if slug != "from-tomorrow" %}<i class="cork"></i>{% endif %}
+{% if slug not in ("from-tomorrow", "gift") %}<i class="cork"></i>{% endif %}
 {% for x, y, size, delay in [(-60, -60, 44, 0), (30, -80, 36, 0.05), (-20, -120, 56, 0.1), (60, -130, 40, 0.15), (-80, -150, 36, 0.2), (0, -190, 48, 0.25), (48, -210, 32, 0.3), (-44, -220, 32, 0.3)] %}<span style="--x:{{ x }}px;--y:{{ y }}px;width:{{ size }}px;height:{{ size }}px;animation-delay:{{ 0.8 + delay }}s"></span>{% endfor %}
 <img class="px out" src="{{ url_for('static', path='img/book-' ~ cover ~ '.png') }}" alt="" width="172" height="212">
 </div>
+{% if slug == "gift" %}
+<div id="present">
+<p class="dot" id="present-title">책 선물이<br>도착했다냥!</p>
+<img class="px" src="{{ url_for('static', path='img/potion-gift.png') }}" alt="리본을 묶은 선물 상자" width="176" height="192">
+<button type="button" class="btn">선물 풀기</button>
+</div>
+{% endif %}
 <script>
 (() => {
   const scene = document.getElementById("opening");
@@ -19,7 +26,8 @@
     play = sessionStorage.getItem("opening") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     sessionStorage.removeItem("opening");
   } catch {}
-  if (!play) return scene.remove();
+  const present = document.getElementById("present");
+  if (!play && !present) return scene.remove();
   const main = document.querySelector("main");
   const end = () => {
     scene.remove();
@@ -30,8 +38,17 @@
     scene.classList.add("go");
     setTimeout(end, 3300);
   };
-  scene.hidden = false;
   scene.addEventListener("click", end);
+  if (present) {
+    present.querySelector("button").addEventListener("click", () => {
+      present.remove();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return scene.remove();
+      scene.hidden = false;
+      start();
+    });
+    return;
+  }
+  scene.hidden = false;
   addEventListener("keydown", end);
   // 그림이 늦게 오면 0.8초만 기다린다
   const ready = Promise.allSettled([...scene.querySelectorAll("img")].map((image) => image.decode()));

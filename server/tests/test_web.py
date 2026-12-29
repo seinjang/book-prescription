@@ -130,6 +130,17 @@ def test_every_ingredient_has_a_picture():
     assert all((STATIC / f"img/ing{i}.png").exists() for i in range(22))
 
 
+def test_gift_hides_the_symptom():
+    s, book = SYMPTOMS[0], SHELF[SYMPTOMS[0].slug][1]
+    text = html.unescape(client.get(f"/gift/{s.slug}?book={book.isbn}").text)
+    assert book.title in text and s.name not in text and "og-gift.png" in text
+
+
+def test_about_opens_without_worry_page():
+    text = client.get("/about").text
+    assert "개인정보 안내" in text and "Gemini" not in text
+
+
 def test_cat_faces_match_the_picture():
     """표정 이름의 수와 그림의 칸 수가 다르면 엉뚱한 얼굴이 나온다."""
     script = (STATIC / "cat.js").read_text(encoding="utf-8")

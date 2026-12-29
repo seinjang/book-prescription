@@ -2,24 +2,34 @@
 {% set home = url_for('prescription', slug=s.slug) %}
 {% set page = home ~ '?book=' ~ b.isbn %}
 {% set desc = "처방: 《" ~ b.title ~ "》. 부작용: " ~ b.side %}
-{% block title %}{{ s.name }}에 듣는 책: {{ b.title }}{% endblock %}
+{% block title %}{{ '책 선물' if gift else s.name ~ '에 듣는 책' }}: {{ b.title }}{% endblock %}
 {% block head %}
 <link rel="canonical" href="{{ home }}">
-<meta name="description" content="{{ desc }}">
+{% if not gift %}<meta name="description" content="{{ desc }}">{% endif %}
 <meta property="og:type" content="article">
-<meta property="og:url" content="{{ page }}">
+<meta property="og:url" content="{{ url_for('gift', slug=s.slug) ~ '?book=' ~ b.isbn if gift else page }}">
+{% if gift %}
+<meta property="og:title" content="책 선물이 도착했다냥">
+<meta property="og:description" content="친구가 골라 보낸 책이에요. 눌러서 풀어 보세요.">
+<meta property="og:image" content="{{ url_for('static', path='img/og-gift.png') }}">
+<meta name="robots" content="noindex">
+{% else %}
 <meta property="og:title" content="{{ s.name }}, 지금 필요한 건 {{ g.name }}">
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:image" content="{{ url_for('static', path='img/og-' ~ s.slug ~ '.png') }}">
+{% endif %}
 <meta name="twitter:card" content="summary_large_image">
-<script src="{{ url_for('static', path='share.js') }}" defer></script>
-{% if finder %}<script src="{{ url_for('static', path='library.js') }}" defer></script>{% endif %}
+{% if not gift %}<script src="{{ url_for('static', path='share.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', path='gift.js') }}" defer></script>
+{% if finder %}<script src="{{ url_for('static', path='library.js') }}" defer></script>
+<script src="{{ url_for('static', path='keep.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block main %} class="rx {{ s.group }}" style="--dark:{{ g.dark }};--tile:url({{ url_for('static', path='img/tile-' ~ s.group ~ '.png').path }})"{% endblock %}
 {% block body %}
-{% with key=s.group, slug=s.slug, cover=b.cover %}{% include "_room.html" %}{% endwith %}
+{% with key=s.group, slug=("gift" if gift else s.slug), cover=b.cover %}{% include "_room.html" %}{% endwith %}
 <article class="card">
-<h1 class="dot">{{ s.name }}</h1>
+{% if gift %}<h1 class="dot" id="gift-title">친구가 보낸 책 선물</h1>
+<p class="say" id="gift-say" hidden></p>{% else %}<h1 class="dot">{{ s.name }}</h1>{% endif %}
 <div class="book">
 <img class="px" src="{{ url_for('static', path='img/book-' ~ b.cover ~ '.png') }}" alt="" width="172" height="212">
 <div><strong>{{ b.title }}</strong><span>{{ b.author }}</span></div>
@@ -32,8 +42,9 @@
 {% if finder %}
 <button type="button" class="find" data-book="{{ b.isbn }}" aria-expanded="false">도서관 찾기</button>
 <div class="libs" hidden></div>
+<button type="button" class="keep" data-book="{{ b.isbn }}">내 서재에 꽂기</button>
 {% endif %}
-{% if swaps %}
+{% if swaps and not gift %}
 <details class="swaps">
 <summary>이건 아니에요</summary>
 <nav aria-label="다른 책으로 바꾸기">
@@ -49,9 +60,20 @@
 {% if shared %}
 <a class="btn" href="{{ url_for('cabinet').path }}">나도 골라 보기</a>
 {% endif %}
-<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}&amp;from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>
+<details class="give">
+<summary class="ghost">{{ "답례로 이 책 선물하기" if gift else "친구에게 선물하기" }}</summary>
+<form id="give" class="card" data-url="{{ url_for('gift', slug=s.slug) }}?book={{ b.isbn }}" data-beacon="{{ url_for('share', slug=s.slug).path }}">
+<label>받는 친구 <input name="to" maxlength="10" autocomplete="off" placeholder="이름이나 별명"></label>
+<label>보내는 나 <input name="by" maxlength="10" autocomplete="off" placeholder="이름이나 별명"></label>
+<label>한마디 <select name="say">{% for say in says %}<option value="{{ loop.index0 }}">{{ say }}</option>{% endfor %}</select></label>
+<button class="btn">선물 보내기</button>
+<p class="state">친구에게는 증상 이름이 보이지 않아요. 이름은 링크에만 담기고 서버에 저장하지 않아요.</p>
+<p class="state" role="status"></p>
+</form>
+</details>
+{% if not gift %}<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}&amp;from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>{% endif %}
 {% if not shared %}
-<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 돌아가기</a>
+{% if finder %}<div class="pair">{% endif %}<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장{{ "" if finder else "으로 돌아가기" }}</a>{% if finder %}<a class="ghost" href="{{ url_for('my').path }}">내 서재</a></div>{% endif %}
 {% endif %}
 <p id="shared" role="status"></p>
 </div>

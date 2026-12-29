@@ -67,3 +67,18 @@ create table if not exists library_cache (
     day date not null,
     body jsonb not null
 );
+
+-- 내 서재. 책 목록이 바뀌어도 꽂아 둔 책은 남도록 제목을 함께 적는다
+create table if not exists my_books (
+    owner_hash text not null,
+    isbn13 varchar(13) not null,
+    title text not null,
+    author text not null,
+    "group" varchar(10) not null,
+    state varchar(4) not null check (state in ('want', 'done')),
+    stars smallint not null check (stars between 0 and 5),
+    note varchar(100) not null,
+    added_at timestamptz not null default now(),
+    done_at timestamptz,
+    primary key (owner_hash, isbn13)
+);

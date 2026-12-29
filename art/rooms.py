@@ -200,7 +200,62 @@ def courage(p, f):
             p.dot("#ffb84a", (88 + u, 54 + v))
 
 
-ROOMS = {"warmth": warmth, "wisdom": wisdom, "adventure": adventure, "courage": courage}
+def study(p, f):
+    """내 서재. 까미는 안락의자에서 책을 읽고 애기는 책 더미 위에서 존다."""
+    p.rect(0, 0, W, FLOOR, "#23405a")
+    for x in range(6, W, 12):
+        p.line("#294a66", x, 0, x, FLOOR)
+    planks(p, FLOOR, "#4b2f3a", "#3a232d", "#6b4552")
+    p.glow(112, 24, 34, "#ffb84d", 60)
+    p.rect(66, 6, 92, 36, "#c48a5e", O)
+    p.rect(68, 8, 90, 34, "#1a2450")
+    r = random.Random(3)
+    for i in range(12):
+        if (i + f) % 4:
+            p.dot("#ffffff", (r.randint(69, 89), r.randint(9, 32)))
+        else:
+            r.random(), r.random()
+    p.oval(83, 14, 4, 4, "#ffe7a8")
+    p.line("#c48a5e", 79, 8, 79, 34)
+    p.line("#c48a5e", 68, 21, 90, 21)
+    p.line(O, 121, 20, 121, 66, w=3)
+    p.line("#c48a5e", 121, 20, 121, 66)
+    p.poly("#f6c453", (115, 8), (127, 8), (129, 20), (111, 20), o=O)
+    p.rect(114, 66, 128, 68, "#8a5240", O)
+    p.d.rounded_rectangle((78, 34, 114, 70), 6, fill=H("#8b2f4c"), outline=H(O))
+    p.d.rounded_rectangle((82, 38, 110, 60), 4, fill=H("#a84060"))
+    p.cat(84, 42 + (f == 2), ("down", "down", "nod", "blink")[f])
+    for x in (74, 108):
+        p.d.rounded_rectangle((x, 54, x + 10, 74), 3, fill=H("#8b2f4c"), outline=H(O))
+    p.poly("#46a5bb", (85, 58), (96, 62), (107, 58), (107, 68), (96, 72), (85, 68), o=O)
+    p.poly("#fff4dc", (87, 57), (96, 60), (105, 57), (105, 60), (96, 63), (87, 60))
+    p.rect(85, 74, 107, 76, "#5d2036", O)
+    for i, c in enumerate(("#8d6cda", "#f6c453", "#46a57c")):
+        p.rect(40 + i % 2, 74 - i * 4, 68 - i % 2, 78 - i * 4, c, O)
+    p.aegi(42, 47, "breathe" if f in (1, 2) else "sleep", 0)
+
+
+def present(opened):
+    """선물 상자. 물약병과 크기가 같아 여는 장면을 함께 쓴다."""
+    im = Image.new("RGBA", (44, 48))
+    p = Pen(im)
+    p.rect(6, 22, 38, 46, "#d95f78", O)
+    p.rect(7, 23, 12, 45, "#f49aa8")
+    p.rect(19, 23, 25, 45, "#f6c453")
+    if opened:
+        p.rect(8, 23, 36, 25, "#5c1f37")
+        p.poly("#e8788e", (28, 6), (43, 12), (40, 19), (25, 13), o=O)
+        return im
+    p.rect(3, 15, 41, 22, "#e8788e", O)
+    p.rect(19, 16, 25, 21, "#f6c453")
+    for s in (-1, 1):
+        p.oval(22 + s * 7, 10, 6, 4, "#f6c453", O)
+        p.oval(22 + s * 7, 10, 2, 1, "#a8682a")
+    p.rect(19, 8, 25, 14, "#ffe48a", O)
+    return im
+
+
+ROOMS = {"study": study, "warmth": warmth, "wisdom": wisdom, "adventure": adventure, "courage": courage}
 
 
 def strip(key):

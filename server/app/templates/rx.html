@@ -14,6 +14,7 @@
 <script>document.documentElement.classList.add("js");</script>
 <script src="{{ url_for('static', path='rx.js') }}" defer></script>
 <script src="{{ url_for('static', path='library.js') }}" defer></script>
+<script src="{{ url_for('static', path='keep.js') }}" defer></script>
 {% endblock %}
 {% block main %} class="rx {{ group }}" style="--dark:{{ g.dark }};--tile:url({{ url_for('static', path='img/tile-' ~ group ~ '.png').path }})" data-id="{{ id }}"{% endblock %}
 {% block body %}
@@ -49,6 +50,7 @@
 {% endfor %}
 </div>
 <div class="libs" hidden></div>
+<button type="button" class="keep" data-book="{{ item.isbn }}">내 서재에 꽂기</button>
 </article>
 {% endmacro %}
 {{ card(main, true) }}
@@ -72,7 +74,7 @@
 <p class="notice">공유하면 증상 이름과 책, 복용법, 부작용만 보여요. 내가 쓴 고민과 추천 이유는 보이지 않아요.</p>
 <button type="button" class="ghost" id="unshare"{% if not shared %} hidden{% endif %}>공유 그만하기</button>
 {% if left > 0 %}<p>책은 {{ left }}번 더 바꿀 수 있어요.</p>{% else %}<p>책 바꾸기를 모두 썼어요.</p>{% endif %}
-<a class="ghost" href="{{ url_for('worry').path }}">다른 고민 쓰기</a>
+<div class="pair"><a class="ghost" href="{{ url_for('worry').path }}">다른 고민 쓰기</a><a class="ghost" href="{{ url_for('my').path }}">내 서재</a></div>
 {% else %}
 <a class="btn" href="{{ url_for('worry').path }}">나도 처방 받기</a>
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장 구경하기</a>

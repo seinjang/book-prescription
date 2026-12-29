@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import random
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import rx
+from . import mybooks, rx
 from .libraries import REGIONS
 from .symptoms import GROUPS, SHELF, SYMPTOMS, Symptom, swap
 from .templating import templates
@@ -19,6 +20,8 @@ from .templating import templates
 HERE = Path(__file__).parent
 BY_SLUG = {s.slug: s for s in SYMPTOMS}
 ON_SHELF = 6
+# 선물에 붙이는 한마디. 직접 쓰게 하면 우리 화면이 괴롭힘이나 사기 문구에 쓰일 수 있어 고르게만 한다
+SAYS = ["요즘 네 생각이 나서 골랐어", "이 책 읽고 같이 얘기하자", "수고한 너에게 주는 한 권", "그냥, 네가 좋아할 것 같아서"]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # 요청 주소를 남기는데 정보나루 주소에는 인증키가 있다
@@ -27,6 +30,7 @@ log = logging.getLogger("cabinet")
 app = FastAPI(title="책 처방전", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(rx.router)
+app.include_router(mybooks.router)
 
 
 def find(slug: str) -> Symptom:
@@ -60,18 +64,32 @@ def brew(request: Request, slug: str):
     return templates.TemplateResponse(request, "brew.html", {"s": symptom, "g": GROUPS[symptom.group], "book": book})
 
 
+@app.get("/about")
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html", {"worry": rx.is_open(), "contact": os.environ.get("BP_CONTACT")})
+
+
+@app.get("/gift/{slug}")
+def gift(request: Request, slug: str, book: str = ""):
+    """선물 받은 사람이 보는 처방전. 증상 이름은 받는 사람을 놀릴 수 있어 보여 주지 않는다."""
+    return show(request, slug, book, "gift")
+
+
 @app.get("/symptoms/{slug}")
 def prescription(request: Request, slug: str, book: str = ""):
+    return show(request, slug, book, "share" if request.query_params.get("from") == "share" else "direct")
+
+
+def show(request: Request, slug: str, book: str, came: str):
     symptom = find(slug)
-    shared = request.query_params.get("from") == "share"
     # 방문자를 구분하는 값은 남기지 않는다
-    log.info("view %s %s", slug, "share" if shared else "direct")
+    log.info("view %s %s", slug, came)
     books = SHELF[slug]
     chosen = next((b for b in books if b.isbn == book), books[0])
     swaps = {reason: swap(books, chosen, reason).isbn for reason in ("read", "heavy", "light", "other")}
     context = {
         "s": symptom, "g": GROUPS[symptom.group], "b": chosen, "swaps": swaps if len(books) > 1 else {},
-        "shared": shared, "finder": rx.is_open(), "regions": REGIONS,
+        "shared": came != "direct", "gift": came == "gift", "says": SAYS, "finder": rx.is_open(), "regions": REGIONS,
     }  # fmt: skip
     return templates.TemplateResponse(request, "prescription.html", context)
 

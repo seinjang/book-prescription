@@ -37,6 +37,9 @@ kitty.calm_strip(body=True).save(IMG / "aegi-floor.png")
 kitty.peek().save(IMG / "kkami-peek.png")
 rooms.desk().save(IMG / "desk.png")
 rooms.library().save(IMG / "library.png")
+rooms.strip("study").save(IMG / "room-study.png")
+rooms.present(False).save(IMG / "potion-gift.png")
+rooms.present(True).save(IMG / "open-gift.png")
 for key, group in GROUPS.items():
     rooms.strip(key).save(IMG / f"room-{key}.png")
     rooms.tile(key).save(IMG / f"tile-{key}.png")
@@ -48,7 +51,7 @@ for name, image in brew.build().items():
 for i, (_, image, _, _) in enumerate(gift.icons()):
     image.save(IMG / f"ing{i}.png")
 
-def preview(bottle, group, line, path):
+def preview(bottle, group, line, path, top="지금 나에게 필요한 건", main=None, end="너는 지금 뭐가 필요하냥?"):
     small = Image.new("RGBA", (120, 63), "#191430")
     potion.glow(small, 30, 32, 28, group.base, 90)
     small.alpha_composite(bottle, (8, 5))
@@ -56,10 +59,10 @@ def preview(bottle, group, line, path):
     card = small.resize((1200, 630), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(card)
     for y, text, size, bold, color in (
-        (92, "지금 나에게 필요한 건", 48, False, "#ffffff"),
-        (160, group.name, 144, True, group.light),
+        (92, top, 48, False, "#ffffff"),
+        (160, main or group.name, 144, True, group.light),
         (346, line, 48, True, "#ffffff"),
-        (420, "너는 지금 뭐가 필요하냥?", 48, False, "#f6c453"),
+        (420, end, 48, False, "#f6c453"),
     ):
         font = ImageFont.truetype(str(fonts / ("Galmuri11-Bold.ttf" if bold else "Galmuri11.ttf")), size)
         draw.text((560, y), text, font=font, fill=color)
@@ -84,3 +87,4 @@ for i, symptom in enumerate(SYMPTOMS):
 # 고민을 써서 받은 처방전은 증상 이름이 매번 달라 처방별로 하나씩만 만든다
 for key, bottle in {"warmth": 5, "wisdom": 2, "adventure": 7, "courage": 1}.items():
     preview(bottles[bottle], GROUPS[key], "고양이 사서의 책 처방전", IMG / f"og-{key}.png")
+preview(rooms.present(False), GROUPS["warmth"], "친구가 골라 보낸 책 한 권", IMG / "og-gift.png", "까미가 배달 왔다냥", "선물", "눌러서 풀어 보라냥")

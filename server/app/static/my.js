@@ -1,0 +1,53 @@
+const status = document.getElementById("shared");
+
+async function send(method, path, body) {
+  const options = { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) };
+  const answer = await fetch(path, options).catch(() => ({}));
+  if (!answer.ok) status.textContent = "저장하지 못했어요. 잠시 뒤 다시 해 주세요.";
+  return answer.ok;
+}
+const path = (isbn) => `/v1/my/${isbn}`;
+
+document.querySelectorAll(".read").forEach((button) =>
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    if (!(await send("PUT", path(button.dataset.book), { state: "done" }))) return (button.disabled = false);
+    location.hash = `b${button.dataset.book}`; // 새로 연 화면에서 바로 별점을 묻는다
+    location.reload();
+  }),
+);
+document.querySelectorAll(".remove").forEach((button) =>
+  button.addEventListener("click", async () => (await send("DELETE", path(button.dataset.book))) && location.reload()),
+);
+
+document.querySelectorAll("[data-open]").forEach((spine) =>
+  spine.addEventListener("click", () => document.getElementById(spine.dataset.open).showModal()),
+);
+document.querySelectorAll("dialog").forEach((box) => {
+  const form = box.querySelector("form");
+  box.addEventListener("click", (event) => event.target === box && box.close(""));
+  box.addEventListener("close", async () => {
+    const isbn = form.dataset.book;
+    const data = new FormData(form);
+    const kept = { state: "done", stars: Number(data.get("stars") || 0), note: data.get("note") };
+    if (box.returnValue === "save") (await send("PUT", path(isbn), kept)) && location.reload();
+    if (box.returnValue === "want") (await send("PUT", path(isbn), { ...kept, state: "want" })) && location.reload();
+    if (box.returnValue === "drop") (await send("DELETE", path(isbn))) && location.reload();
+  });
+});
+
+const just = location.hash.slice(1);
+if (just) {
+  history.replaceState(null, "", location.pathname);
+  document.querySelector(`dialog[id="${CSS.escape(just)}"]`)?.showModal();
+}
+
+const forget = document.getElementById("forget");
+forget.addEventListener("click", async () => {
+  if (!forget.dataset.sure) {
+    forget.dataset.sure = "1";
+    forget.textContent = "처방전과 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요";
+    return;
+  }
+  if (await send("DELETE", "/v1/me")) location.assign("/");
+});

@@ -44,8 +44,24 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, connect_timeout=10, prepare_threshold=None)
 
 
+def hashed(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
 def owner_hash(request: Request) -> str:
-    return hashlib.sha256(request.cookies.get(OWNER, "").encode()).hexdigest()
+    return hashed(request.cookies.get(OWNER, ""))
+
+
+def remember(response: Response, request: Request, token: str) -> None:
+    response.set_cookie(OWNER, token, max_age=31536000, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+
+
+# 오래된 기록은 새 처방이 나갈 때 함께 지운다. 안내 화면(about.html)에 적은 기간과 같아야 한다
+CLEAN = """
+delete from prescriptions where created_at < now() - interval '1 year';
+delete from visits_daily where day < current_date - 30;
+delete from requests where created_at < now() - interval '1 day';
+"""
 
 
 def failed(error: Exception) -> JSONResponse:
@@ -79,12 +95,13 @@ def create(request: Request, worry: Worry):
         log.info("rx crisis")
         return {"status": "crisis"}
     token = request.cookies.get(OWNER) or secrets.token_urlsafe(32)
-    owner = hashlib.sha256(token.encode()).hexdigest()
+    owner = hashed(token)
     try:
         with connect() as db, httpx.Client() as client:
             result = engine.prescribe(db, client, worry.text, worry.answer, owner, worry.request_id)
             if isinstance(result, engine.Prescribed):
                 group = db.execute('select "group" from prescriptions where id = %s', (result.id,)).fetchone()[0]
+                db.execute(CLEAN)
     except (llm.LLMError, psycopg.Error) as error:
         return failed(error)
     status = {engine.Crisis: "crisis", engine.AskBack: "ask", engine.LimitReached: "limit", engine.Busy: "busy"}.get(type(result), "ready")
@@ -93,7 +110,7 @@ def create(request: Request, worry: Worry):
         return {"status": status}
     potion = f"/static/img/potion-{POTIONS[group]}.png"
     response = JSONResponse({"status": "ready", "url": f"/p/{result.id}", "liquid": GROUPS[group].liquid, "potion": potion})
-    response.set_cookie(OWNER, token, max_age=31536000, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+    remember(response, request, token)
     return response
 
 

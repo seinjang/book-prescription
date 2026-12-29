@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}내 서재: 책 처방전{% endblock %}
+{% block head %}<script src="{{ url_for('static', path='my.js') }}" defer></script>{% endblock %}
+{% block main %} class="rx my" style="--dark:#23405a;--tile:url({{ url_for('static', path='img/tile-warmth.png').path }})"{% endblock %}
+{% block body %}
+<div class="room study" style="--room:url({{ url_for('static', path='img/room-study.png').path }})">
+<div><p>내 서재</p><h1 class="dot">{{ title }}</h1></div>
+</div>
+{% macro picture(book, size=2) %}
+<figure>
+<img class="px" src="{{ url_for('static', path='img/book-' ~ book.cover ~ '.png') }}" alt="" width="{{ 86 * size }}" height="{{ 106 * size }}">
+{% if size == 2 and book.cover.startswith("blank") %}{% set short = book.title.split(" : ")[0] %}<figcaption{% if short | length > 11 %} class="long"{% endif %} aria-hidden="true">{{ short }}</figcaption>{% endif %}
+</figure>
+{% endmacro %}
+<section>
+<h2>다 읽은 책 <b>{{ done | length }}권</b></h2>
+{% if done %}
+<div class="spines">
+{% for book in done %}
+<button type="button" class="spine" data-open="b{{ book.isbn }}" style="--base:{{ groups[book.group].base }};--dark:{{ groups[book.group].dark }};--light:{{ groups[book.group].light }};--tall:{{ 118 + (loop.index * 7) % 4 * 6 }}px" aria-label="{{ book.title }}, {{ groups[book.group].name }}, 별 {{ book.stars }}개"><span>{{ book.title.split(" : ")[0] }}</span></button>
+{% endfor %}
+</div>
+{% else %}
+<div class="spines empty"><p>아직 비어 있어요.<br>다 읽은 책이 여기 한 권씩 쌓여요.</p></div>
+{% endif %}
+<p class="notice">{% if left > 0 %}{{ left }}권을 더 읽으면 읽은 책에 어울리는 칭호가 생겨요.{% else %}칭호는 다 읽은 책의 종류로 정해요. 책을 더 읽으면 바뀔 수 있어요.{% endif %}</p>
+</section>
+<section>
+<h2>읽고 싶은 책 <b>{{ want | length }}권</b></h2>
+{% for book in want %}
+<article class="row" style="--dark:{{ groups[book.group].dark }}">
+{{ picture(book, 1) }}
+<div><em>{{ groups[book.group].name }}</em><strong>{{ book.title }}</strong><span>{{ book.author }}</span>
+<p><button type="button" class="read" data-book="{{ book.isbn }}">다 읽었어요</button><button type="button" class="remove" data-book="{{ book.isbn }}">빼기</button></p></div>
+</article>
+{% else %}
+<p class="notice">처방전에서 "내 서재에 꽂기"를 누르면 여기에 모여요.</p>
+{% endfor %}
+</section>
+{% for book in done %}
+<dialog id="b{{ book.isbn }}" class="card pick" style="--dark:{{ groups[book.group].dark }}" aria-labelledby="t{{ book.isbn }}">
+<form method="dialog" data-book="{{ book.isbn }}">
+<div class="book">{{ picture(book) }}<div><em>{{ groups[book.group].name }}</em><h2 id="t{{ book.isbn }}">{{ book.title }}</h2><span>{{ book.author }}</span></div></div>
+<p class="ask dot">약은 잘 들었냥?</p>
+<fieldset class="stars"><legend>별점</legend>
+{% for n in range(1, 6) %}<label><input type="radio" name="stars" value="{{ n }}"{% if book.stars == n %} checked{% endif %}><span aria-hidden="true">★</span><i>{{ n }}점</i></label>{% endfor %}
+</fieldset>
+<label class="memo">한줄평 <textarea name="note" maxlength="100" rows="2" placeholder="나만 볼 수 있어요">{{ book.note }}</textarea></label>
+<button class="btn" value="save">남기기</button>
+<div class="two"><button value="want">아직 안 읽었어요</button><button value="drop">서재에서 빼기</button></div>
+<button class="shut" value="" aria-label="닫기">×</button>
+</form>
+</dialog>
+{% endfor %}
+<div class="actions">
+<p id="shared" role="status"></p>
+<a class="btn" href="{{ url_for('worry').path }}">새 처방 받기</a>
+<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 가기</a>
+<p class="notice">서재는 지금 쓰는 브라우저에서만 보여요. 쿠키를 지우거나 다른 기기에서 열면 볼 수 없어요.</p>
+<button type="button" class="tiny" id="forget">내 기록 모두 지우기</button>
+</div>
+{% endblock %}
