@@ -1,4 +1,4 @@
-"""국립중앙도서관 사서추천도서 10년치를 data/books.json에 받아 둔다.
+"""국립중앙도서관 사서추천도서 20년치를 data/books.json에 받아 둔다.
 
 실행: python scripts/fetch_books.py
 추천 글이 들어 있어 data/는 커밋하지 않는다. 목차와 표지는 받지 않는다.
@@ -15,7 +15,7 @@ from datetime import date
 from check_sources import CATEGORIES, PICKS_URL, ROOT, SourceError, fetch, load_keys, parse_picks, summarize
 
 OUT = ROOT / "data" / "books.json"
-YEARS = 10
+YEARS = 20
 PAGE = 100
 
 
