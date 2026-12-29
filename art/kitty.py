@@ -207,22 +207,26 @@ CALM = {
 CALM_BOX = (34, 46)
 
 
-def plume(d, pts, slim=False):
+def plume(d, pts):
     """앙고라의 북슬북슬한 꼬리."""
     for grow, c in ((1, O), (0, AEGI["fur"])):
         for i, (x, y) in enumerate(pts):
-            r = (1 if slim and i < 3 else 2 + (i in (2, 3) and not slim)) + grow
+            r = 2 + (i in (2, 3)) + grow
             d.ellipse((x - r, y - r, x + r, y + r), fill=H(c))
-        d.line(pts, fill=H(c), width=(3 if slim else 5) + grow * 2)
+        d.line(pts, fill=H(c), width=5 + grow * 2)
 
 
-def aegi(im, x, y, pose, body=False, step=0, hang=False):
+def aegi(im, x, y, pose, body=False, step=0, side=False):
     """머리 왼쪽 위가 (x, y)인 애기. body면 앉아 있고, 아니면 앞발을 모으고 엎드린다."""
     eyes, lips, low = CALM[pose]
     d = ImageDraw.Draw(im)
     way = (0, 1, 0, -1)[step]
-    if hang:  # 선반 아래로 늘어뜨린 꼬리
-        plume(d, [(x + 11, y + 17), (x + 11, y + 22), (x + 11, y + 28), (x + 11 + way, y + 35)], slim=True)
+    if side:  # 옆으로 엎드려 머리 뒤로 몸통이 보인다
+        rise = pose == "breathe"
+        d.rounded_rectangle((x + 10, y + 5 + rise, x + 31, y + 18), 6, fill=H(AEGI["fur"]), outline=H(O))
+        d.line((x + 25, y + 7 + rise, x + 28, y + 9 + rise), fill=H("#cfd6e6"))
+        d.arc((x + 21, y + 10, x + 30, y + 20), 180, 290, fill=H("#cfd6e6"))  # 뒷다리
+        d.rounded_rectangle((x + 20 - way, y + 15, x + 31, y + 18), 2, fill=H(AEGI["fur"]), outline=H(O))  # 앞으로 감은 꼬리
     elif body:
         plume(d, [(x + 2, y + 21), (x - 2, y + 18), (x - 3 - way, y + 13), (x - 2 - way, y + 8)])
     else:
@@ -232,8 +236,8 @@ def aegi(im, x, y, pose, body=False, step=0, hang=False):
     im.alpha_composite(coat(AEGI), (x, y + low))
     d = ImageDraw.Draw(im)
     top = y + low
-    for a, side in ((3, -1), (15, 1)):
-        eye(d, x + a, top + 6, eyes, side, AEGI, False)
+    for a, turn in ((3, -1), (15, 1)):
+        eye(d, x + a, top + 6, eyes, turn, AEGI, False)
     mouth(d, x + 11, top + 12, "shut" if lips == "bite" else lips, AEGI["fur"])
     if lips == "bite":  # 기분이 좋으면 살짝 문다
         d.rectangle((x + 9, top + 12, x + 14, top + 14), fill=H("#8b2f4c"), outline=H(O))
@@ -246,13 +250,13 @@ def aegi(im, x, y, pose, body=False, step=0, hang=False):
             d.rounded_rectangle((x + a, y + 14, x + a + 5, y + 18), 2, fill=H(AEGI["fur"]), outline=H(O))
 
 
-def calm_strip(body=False, hang=False):
+def calm_strip(body=False, side=False):
     """배경이 비치는 애기의 표정 띠. 칸마다 꼬리 위치도 조금씩 다르다."""
     w, h = CALM_BOX
     out = Image.new("RGBA", (w * len(CALM), h))
     for i, pose in enumerate(CALM):
         cell = Image.new("RGBA", (w, h))
-        aegi(cell, 8, 2, pose, body, {"look": 1, "happy": 1, "purr": 3, "breathe": 0}.get(pose, 0), hang)
+        aegi(cell, 1 if side else 8, 2, pose, body, {"look": 1, "happy": 1, "purr": 3, "breathe": 0}.get(pose, 0), side)
         out.paste(cell, (w * i, 0))
     return out
 

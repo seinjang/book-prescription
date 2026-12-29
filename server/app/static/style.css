@@ -159,13 +159,14 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 /* 애기. 누르는 자리는 머리만 하고 그림은 꼬리까지 그린다. 표정은 아홉 칸 */
 .aegi { --pose: 0; position: absolute; width: 72px; height: 54px; padding: 0; border: 0; background: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .aegi i { position: absolute; left: -24px; top: -6px; width: 102px; height: 138px; background: calc(var(--pose) * 100% / 8) 0 / 900% 100%; image-rendering: pixelated; pointer-events: none; }
-.on-shelf { left: 159px; top: 453px; }
-.on-shelf i { background-image: url(img/aegi-shelf.png); }
+.on-shelf { left: 150px; top: 453px; width: 96px; }
+.on-shelf i { left: -3px; background-image: url(img/aegi-shelf.png); }
 .on-desk { left: 306px; top: 45px; }
 .on-desk i { background-image: url(img/aegi-desk.png); }
 .on-floor { left: 268px; top: 450px; width: 120px; height: 120px; }
 .on-floor i { left: -40px; top: -10px; width: 170px; height: 230px; background-image: url(img/aegi-floor.png); }
 .aegi.bite::after { content: "앙!"; position: absolute; left: 50%; top: -26px; padding: 0 6px; background: var(--paper); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); color: var(--ink); font: 700 16px/22px Galmuri, monospace; opacity: 0; animation: nip 2s steps(20, end); }
+.on-shelf.bite::after { left: 24px; }
 
 /* 처방전 맨 아래까지 쫓아온 까미 */
 .follow { position: relative; height: 102px; margin: 0 4px -28px; overflow: hidden; }
