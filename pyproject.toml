@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["server/tests", "scripts"]
-pythonpath = ["server"]
+pythonpath = ["server", "server/tests"]
 
 [tool.ruff]
 line-length = 140

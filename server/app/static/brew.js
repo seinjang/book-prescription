@@ -31,7 +31,7 @@ const X = [-137, -46, 46, 137]; // 재료 칸에서 솥까지의 가로 거리
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
 const img = (name) => `${stage.dataset.static}${name}.png`;
-const started = Date.now();
+let started = 0;
 const added = [];
 let slots = pick(4);
 let hold = 0; // 사서가 재료에 반응하는 동안은 다른 말을 하지 않는다
@@ -105,22 +105,25 @@ function finish() {
   $("toss").hidden = true;
   const names = added.slice(0, 3).map((id) => INGREDIENTS[id][0]).join(", ");
   const more = added.length > 3 ? ` 외 ${added.length - 3}가지` : "";
-  $("recipe").textContent = added.length ? `고른 물약에 ${names}${more} 추가` : "딱 맞게 데운 오늘의 물약";
+  $("recipe").textContent = added.length ? `${stage.dataset.base}에 ${names}${more} 추가` : stage.dataset.plain;
   document.querySelectorAll(".while-brewing").forEach((el) => (el.hidden = true));
   document.querySelectorAll(".when-done").forEach((el) => (el.hidden = false));
 }
 
-slots.forEach((id, position) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  const icon = Object.assign(new Image(48, 48), { alt: "", className: "px" });
-  button.append(icon, document.createElement("span"));
-  fill(button, id);
-  button.addEventListener("click", () => toss(position, button));
-  $("slots").append(button);
-});
+function startBrew() {
+  started = Date.now();
+  slots.forEach((id, position) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    const icon = Object.assign(new Image(48, 48), { alt: "", className: "px" });
+    button.append(icon, document.createElement("span"));
+    fill(button, id);
+    button.addEventListener("click", () => toss(position, button));
+    $("slots").append(button);
+  });
 
-setTimeout(() => say("재료를 넣으면 더 맛있다냥"), 1800);
-setTimeout(() => say("오, 색이 변한다냥...!"), 3400);
-[1, 2, 3, 0].forEach((color, i) => setTimeout(() => !done && Date.now() >= hold && setLiquid(color), 3400 + i * 400));
-setTimeout(finish, BREW_MS);
+  setTimeout(() => say("재료를 넣으면 더 맛있다냥"), 1800);
+  setTimeout(() => say("오, 색이 변한다냥...!"), 3400);
+  setTimeout(() => say("조금만 더 끓이면 된다냥"), 9000);
+  [1, 2, 3, 0].forEach((color, i) => setTimeout(() => !done && Date.now() >= hold && setLiquid(color), 3400 + i * 400));
+}

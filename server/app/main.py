@@ -4,24 +4,28 @@ import logging
 import random
 from pathlib import Path
 
+import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from . import rx
 from .symptoms import GROUPS, SYMPTOMS, Symptom
+from .templating import templates
 
 HERE = Path(__file__).parent
 BY_SLUG = {s.slug: s for s in SYMPTOMS}
 ON_SHELF = 6
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # 요청 주소를 남기는데 정보나루 주소에는 인증키가 있다
 log = logging.getLogger("cabinet")
 
 app = FastAPI(title="책 처방전", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
-templates = Jinja2Templates(directory=HERE / "templates")
-templates.env.globals["groups"] = GROUPS
+app.include_router(rx.router)
 
 
 def find(slug: str) -> Symptom:
@@ -41,7 +45,7 @@ def cabinet(request: Request, seen: str = ""):
     skip = set(seen.split(","))
     shuffled = random.sample(SYMPTOMS, len(SYMPTOMS))
     shelf = sorted(shuffled, key=lambda s: s.slug in skip)[:ON_SHELF]
-    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": shelf})
+    return templates.TemplateResponse(request, "cabinet.html", {"symptoms": shelf, "worry": rx.is_open()})
 
 
 @app.get("/symptoms/{slug}/brew")
@@ -73,3 +77,16 @@ def http_error(request: Request, error: StarletteHTTPException):
     if error.status_code != 404:
         return Response(status_code=error.status_code, headers=error.headers)
     return templates.TemplateResponse(request, "404.html", {}, status_code=404)
+
+
+@app.exception_handler(RequestValidationError)
+def bad_request(request: Request, error: RequestValidationError):
+    if request.method == "GET":
+        return templates.TemplateResponse(request, "404.html", {}, status_code=404)
+    return JSONResponse({"status": "invalid"}, 422)  # 기본 응답에는 보낸 글이 그대로 들어 있어 쓰지 않는다
+
+
+@app.exception_handler(psycopg.Error)
+def database_error(request: Request, error: psycopg.Error):
+    log.warning("database %s", type(error).__name__)
+    return Response("잠시 뒤 다시 열어 주세요.", 503, media_type="text/plain; charset=utf-8")

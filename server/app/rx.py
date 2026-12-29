@@ -1,0 +1,182 @@
+"""고민을 쓰고 받는 처방전과 도서관 찾기."""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import os
+import re
+import secrets
+from typing import Annotated, Literal
+from uuid import UUID
+
+import httpx
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, StringConstraints
+
+from . import engine, libraries, llm
+from .crisis import has_risk_phrase
+from .symptoms import GROUPS
+from .templating import templates
+
+log = logging.getLogger("rx")
+OWNER = "bp_owner"
+POTIONS = {"warmth": "blanket-kick", "wisdom": "feed-overdose", "adventure": "same-day", "courage": "quit-urge"}
+
+
+def is_open() -> bool:
+    """AI 키와 DB가 준비된 서버에서만 연다."""
+    return all(os.environ.get(name) for name in ("BP_GEMINI_KEY", "DATABASE_URL"))
+
+
+def must_be_open() -> None:
+    if not is_open():
+        raise HTTPException(404)
+
+
+router = APIRouter(dependencies=[Depends(must_be_open)])
+
+
+def connect() -> psycopg.Connection:
+    # shortcut: 요청마다 새로 연결해 0.5초쯤 더 걸린다. 방문이 늘면 연결 풀로 바꾼다
+    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, connect_timeout=10, prepare_threshold=None)
+
+
+def owner_hash(request: Request) -> str:
+    return hashlib.sha256(request.cookies.get(OWNER, "").encode()).hexdigest()
+
+
+def failed(error: Exception) -> JSONResponse:
+    log.warning("failed %s", error if isinstance(error, (llm.LLMError, libraries.LibraryError)) else type(error).__name__)
+    return JSONResponse({"status": "error"}, 503)
+
+
+class Worry(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=500)]
+    answer: Literal["", "warmth", "wisdom", "adventure", "courage", "skip"] = ""
+    request_id: UUID
+
+
+class Replace(BaseModel):
+    reason: Literal["read", "heavy", "light", "other"]
+
+
+@router.get("/worry")
+def worry(request: Request):
+    return templates.TemplateResponse(request, "worry.html", {})
+
+
+@router.get("/help")
+def help_page(request: Request):
+    return templates.TemplateResponse(request, "help.html", {})
+
+
+@router.post("/v1/prescriptions")
+def create(request: Request, worry: Worry):
+    if has_risk_phrase(worry.text):  # DB가 멈춰도 안내는 나가야 한다
+        log.info("rx crisis")
+        return {"status": "crisis"}
+    token = request.cookies.get(OWNER) or secrets.token_urlsafe(32)
+    owner = hashlib.sha256(token.encode()).hexdigest()
+    try:
+        with connect() as db, httpx.Client() as client:
+            result = engine.prescribe(db, client, worry.text, worry.answer, owner, worry.request_id)
+            if isinstance(result, engine.Prescribed):
+                group = db.execute('select "group" from prescriptions where id = %s', (result.id,)).fetchone()[0]
+    except (llm.LLMError, psycopg.Error) as error:
+        return failed(error)
+    status = {engine.Crisis: "crisis", engine.AskBack: "ask", engine.LimitReached: "limit", engine.Busy: "busy"}.get(type(result), "ready")
+    log.info("rx %s", status)
+    if status != "ready":
+        return {"status": status}
+    potion = f"/static/img/potion-{POTIONS[group]}.png"
+    response = JSONResponse({"status": "ready", "url": f"/p/{result.id}", "liquid": GROUPS[group].liquid, "potion": potion})
+    response.set_cookie(OWNER, token, max_age=31536000, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+    return response
+
+
+@router.get("/p/{id}")
+def show(request: Request, id: UUID):
+    with connect() as db:
+        rx = db.execute(
+            'select "group", symptom, summary, owner_hash = %s, shared_at is not null, cardinality(seen) from prescriptions where id = %s',
+            (owner_hash(request), id),
+        ).fetchone()
+        if not rx or not (rx[3] or rx[4]):
+            raise HTTPException(404)
+        items = db.execute(
+            """select i.id, i."group", i.reason, i.dose, i.side, b.id, b.title, b.author
+            from prescription_items i join books b on b.id = i.book_id where prescription_id = %s order by i.id""",
+            (id,),
+        ).fetchall()
+    keys = ("id", "group", "reason", "dose", "side", "book_id", "title", "author")
+    context = {
+        "id": id, "group": rx[0], "g": GROUPS[rx[0]], "symptom": rx[1], "summary": rx[2], "mine": rx[3], "shared": rx[4],
+        "left": engine.REPLACES - rx[5], "potion": POTIONS[rx[0]], "regions": libraries.REGIONS,
+        "items": [dict(zip(keys, item)) for item in items],  # noqa: B905
+    }  # fmt: skip
+    log.info("rx view %s", "mine" if rx[3] else "share")
+    page = templates.TemplateResponse(request, "rx.html", context)
+    page.headers["X-Robots-Tag"] = "noindex"
+    page.headers["Cache-Control"] = "private, no-store"
+    return page
+
+
+@router.api_route("/v1/prescriptions/{id}/share", methods=["POST", "DELETE"], status_code=204)
+def share(request: Request, id: UUID) -> Response:
+    value = "now()" if request.method == "POST" else "null"
+    with connect() as db:
+        changed = db.execute(f"update prescriptions set shared_at = {value} where id = %s and owner_hash = %s", (id, owner_hash(request)))
+        if not changed.rowcount:
+            raise HTTPException(404)
+    log.info("rx share %s", request.method)
+    return Response(status_code=204)
+
+
+@router.post("/v1/items/{id}/replace")
+def replace(request: Request, id: int, body: Replace):
+    try:
+        with connect() as db, httpx.Client() as client:
+            done = engine.replace_item(db, client, id, body.reason, owner_hash(request))
+    except (llm.LLMError, psycopg.Error) as error:
+        return failed(error)
+    if done is None:
+        raise HTTPException(404)
+    return {"status": "ready" if done else "limit"}
+
+
+def isbn_of(db: psycopg.Connection, book_id: int) -> str:
+    row = db.execute("select isbn13 from books where id = %s", (book_id,)).fetchone()
+    if not row:
+        raise HTTPException(404)
+    return row[0]
+
+
+def in_library(look):
+    """정보나루가 막혀도 처방전은 그대로 쓸 수 있게 이 영역만 실패로 답한다."""
+    try:
+        with connect() as db, httpx.Client() as client:
+            return look(db, client)
+    except (libraries.LibraryError, psycopg.Error) as error:
+        return failed(error)
+
+
+@router.get("/v1/places")
+def places():
+    return in_library(libraries.places)
+
+
+@router.get("/v1/books/{book_id}/libraries")
+def book_libraries(book_id: int, region: str):
+    if region not in libraries.REGIONS:
+        raise HTTPException(404)
+    return in_library(lambda db, client: libraries.holders(db, client, isbn_of(db, book_id), region))
+
+
+@router.get("/v1/books/{book_id}/libraries/{library}/loan")
+def loan(book_id: int, library: str):
+    if not re.fullmatch(r"\d{4,8}", library):
+        raise HTTPException(404)
+    return in_library(lambda db, client: {"available": libraries.available(db, client, isbn_of(db, book_id), library)})

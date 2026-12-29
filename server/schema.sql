@@ -49,3 +49,21 @@ create table if not exists visits_daily (
     count int not null,
     primary key (day, owner_hash)
 );
+
+-- 다시 뽑으면서 이미 보여 준 책
+alter table prescriptions add column if not exists seen bigint[] not null default '{}';
+
+-- 같은 요청이 두 번 와도 AI를 한 번만 부르게 한다
+create table if not exists requests (
+    request_id uuid primary key,
+    created_at timestamptz not null default now()
+);
+
+alter table usage_daily add column if not exists library_calls int not null default 0;
+
+-- 정보나루 답. 대출 여부가 전날 기준이라 하루 동안만 다시 쓴다
+create table if not exists library_cache (
+    key text primary key,
+    day date not null,
+    body jsonb not null
+);

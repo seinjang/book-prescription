@@ -28,7 +28,10 @@
 {% endfor %}
 </div>
 <div class="foot">
-<a class="btn" href="/?seen={{ symptoms | map(attribute='slug') | join(',') }}" rel="nofollow">다른 물약 보기</a>
+{% if worry %}
+<a class="btn" href="{{ url_for('worry').path }}">내 고민 직접 쓰기</a>
+{% endif %}
+<a class="{{ 'ghost' if worry else 'btn' }}" href="/?seen={{ symptoms | map(attribute='slug') | join(',') }}" rel="nofollow">다른 물약 보기</a>
 {% include "_notice.html" %}
 </div>
 {% endblock %}

@@ -16,6 +16,7 @@ from .crisis import has_risk_phrase
 GROUPS = ("warmth", "wisdom", "adventure", "courage")
 PER_GROUP = 12  # 처방마다 AI에게 보여 줄 후보 수
 KRW_PER_USD = 1450
+REPLACES = 3  # 처방전 하나에서 다시 뽑을 수 있는 횟수
 RESERVE_KRW = 30  # 두 번의 질문을 모두 다시 물어도 넘지 않을 금액
 
 GroupName = Literal["warmth", "wisdom", "adventure", "courage"]
@@ -60,6 +61,10 @@ class AskBack:
 
 class LimitReached:
     pass
+
+
+class Busy:
+    """같은 요청을 이미 처리하고 있다."""
 
 
 class Prescribed(NamedTuple):
@@ -109,12 +114,13 @@ CHOOSE = """너는 책을 처방하는 도서관 사서다. 후보 가운데 이
 - 병이 낫는다거나 치료된다고 쓰지 않는다."""
 
 
-def find_candidates(db: psycopg.Connection, vectors: list) -> list[dict]:
+def find_candidates(db: psycopg.Connection, vectors: dict[str, list], seen: tuple = ()) -> list[dict]:
     rows = []
-    for group, vector in zip(GROUPS, vectors):  # noqa: B905 embed가 개수를 확인한다
+    for group, vector in vectors.items():
         found = db.execute(
-            """select id, title, author, profile from books where active and "group" = %s order by embedding <=> %s::vector limit %s""",
-            (group, str(vector), PER_GROUP),
+            """select id, title, author, profile from books where active and "group" = %s and id <> all(%s)
+            order by embedding <=> %s::vector limit %s""",
+            (group, list(seen), str(vector), PER_GROUP),
         )
         rows += [{"id": id, "group": group, "title": title, "author": author, **profile} for id, title, author, profile in found]
     return rows
@@ -183,11 +189,14 @@ def save(db: psycopg.Connection, need: Need, picks: list[tuple], owner_hash: str
 
 
 def prescribe(
-    db: psycopg.Connection, client: httpx.Client, text: str, answer: str | None, owner_hash: str, request_id: UUID
-) -> Crisis | AskBack | LimitReached | Prescribed:
+    db: psycopg.Connection, client: httpx.Client, text: str, answer: str, owner_hash: str, request_id: UUID
+) -> Crisis | AskBack | LimitReached | Busy | Prescribed:
     """db는 autocommit 연결이어야 한다. AI를 기다리는 동안 트랜잭션을 열어 두지 않는다."""
     if has_risk_phrase(text):  # 한도나 AI 장애와 관계없이 가장 먼저 확인한다
         return Crisis()
+    if not db.execute("insert into requests values (%s) on conflict do nothing returning 1", (request_id,)).fetchone():
+        made = db.execute("select id from prescriptions where request_id = %s and owner_hash = %s", (request_id, owner_hash)).fetchone()
+        return Prescribed(made[0]) if made else Busy()
     if not limits.count_visit(db, owner_hash) or not limits.reserve_cost(db, RESERVE_KRW):
         return LimitReached()
 
@@ -201,6 +210,64 @@ def prescribe(
         need.group = answer
 
     vectors = llm.embed(client, [llm.query_text(getattr(need.queries, group)) for group in GROUPS])
-    picks, cost = choose(client, text, need, find_candidates(db, vectors))
+    picks, cost = choose(client, text, need, find_candidates(db, dict(zip(GROUPS, vectors))))  # noqa: B905 embed가 개수를 확인한다
     limits.settle_cost(db, RESERVE_KRW, (spent + cost) * KRW_PER_USD)
     return Prescribed(save(db, need, picks, owner_hash, request_id))
+
+
+REJECTIONS = {
+    "read": "이미 읽은 책이라 다른 책을 원한다",
+    "heavy": "너무 무겁거나 어려워 보여 더 가벼운 책을 원한다",
+    "light": "너무 가벼워 보여 더 깊이 있는 책을 원한다",
+    "other": "마음이 가지 않아 분위기가 다른 책을 원한다",
+}
+
+REPLACE = CHOOSE + "\n\n이번에는 이미 받은 처방전에서 책 한 권만 바꾼다. 후보에서 딱 한 권을 고르고, '바꾸는 이유'를 가장 먼저 따른다."
+
+
+def replace_item(db: psycopg.Connection, client: httpx.Client, item_id: int, reason: str, owner_hash: str) -> bool | None:
+    """책 한 권을 바꾼다. 바꿀 수 없으면 False, 내 처방전이 아니면 None. 고민 원문 없이 저장된 해석만 쓴다."""
+    row = db.execute(
+        """select p.id, p.symptom, p.summary, p.need, p.seen, i."group", i.book_id
+        from prescription_items i join prescriptions p on p.id = i.prescription_id where i.id = %s and p.owner_hash = %s""",
+        (item_id, owner_hash),
+    ).fetchone()
+    if not row:
+        return None
+    prescription_id, symptom, summary, need, seen, group, old = row
+    # 동시에 눌러도 횟수를 넘지 않게 책을 고르기 전에 먼저 센다
+    counted = db.execute(
+        "update prescriptions set seen = seen || %s::bigint where id = %s and cardinality(seen) < %s and not %s = any(seen) returning seen",
+        (old, prescription_id, REPLACES, old),
+    ).fetchone()
+    if not counted or not limits.reserve_cost(db, RESERVE_KRW):
+        return False
+    try:
+        shown = db.execute("select book_id from prescription_items where prescription_id = %s", (prescription_id,)).fetchall()
+        vector = llm.embed(client, [llm.query_text(need["queries"][group])])[0]
+        books = find_candidates(db, {group: vector}, (*counted[0], *(book_id for (book_id,) in shown)))
+        prompt = "\n".join(
+            [
+                f"고민 요약: {symptom}. {summary}",
+                f"바꾸는 이유: {REJECTIONS[reason]}",
+                f"무거운 고민: {'예' if need['heavy'] else '아니오'}",
+                f"피할 것: {', '.join(need['avoid']) or '없음'}",
+                "후보:",
+                *(describe(number, book) for number, book in enumerate(books, 1)),
+            ]
+        )
+        answer, cost = llm.complete_json(client, REPLACE, prompt, Picks)
+        limits.settle_cost(db, RESERVE_KRW, cost * KRW_PER_USD)
+        picks = valid_picks(answer.picks, books, group)
+        if not picks:
+            raise llm.LLMError("후보에서 책을 고르지 못함")
+        book, pick = picks[0]
+    except Exception:
+        # 바꾸지 못했으면 횟수를 돌려준다
+        db.execute("update prescriptions set seen = array_remove(seen, %s) where id = %s", (old, prescription_id))
+        raise
+    db.execute(
+        "update prescription_items set book_id = %s, reason = %s, dose = %s, side = %s where id = %s",
+        (book["id"], pick.reason, pick.dose, pick.side, item_id),
+    )
+    return True

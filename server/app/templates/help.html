@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>도움받을 곳</title>
+<link rel="stylesheet" href="{{ url_for('static', path='help.css') }}">
+</head>
+<body>
+<main>
+<h1>많이 힘드셨겠어요.<br>이야기해 줘서 고마워요.</h1>
+<p>지금은 책보다 사람의 목소리가 먼저였으면 해요. 무슨 말을 할지 정리되지 않아도 괜찮아요. 전화로 “지금 힘들어요”라고만 말해도 돼요.</p>
+<a class="call first" href="tel:109" aria-label="자살예방상담전화 109 전화하기"><span>자살예방상담전화<small>24시간 상담</small></span><b>109</b></a>
+<a class="call" href="tel:15770199" aria-label="정신건강 위기상담전화 1577-0199 전화하기"><span>정신건강 위기상담전화<small>24시간, 가까운 센터로 연결</small></span><b>1577-0199</b></a>
+<p>지금 바로 위험하다고 느끼면 <a href="tel:119">119</a>에 전화해 주세요. 믿을 수 있는 사람에게 곁에 있어 달라고 해도 좋아요.</p>
+<p>주변 사람이 걱정돼서 쓴 글이라도 괜찮아요. 그 걱정도 109에 이야기해 보세요.</p>
+<p class="small">방금 쓴 글은 저장하지 않았어요.</p>
+<a class="home" href="{{ url_for('cabinet').path }}">처음 화면으로 돌아가기</a>
+</main>
+</body>
+</html>

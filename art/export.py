@@ -27,23 +27,31 @@ for name, image in brew.build().items():
 for i, (_, image, _, _) in enumerate(gift.icons()):
     image.save(IMG / f"ing{i}.png")
 
-for i, symptom in enumerate(SYMPTOMS):
-    bottles[i].save(IMG / f"potion-{symptom.slug}.png")
-    group = GROUPS[symptom.group]
-    covers.cover(symptom.slug, group, str(fonts / "Galmuri11-Bold.ttf")).save(IMG / f"book-{symptom.slug}.png")
+def preview(bottle, group, line, path):
     small = Image.new("RGBA", (120, 63), "#191430")
     potion.glow(small, 30, 32, 28, group.base, 90)
-    small.alpha_composite(bottles[i], (8, 5))
+    small.alpha_composite(bottle, (8, 5))
     ImageDraw.Draw(small).rectangle((0, 53, 120, 56), fill="#a8694a")
     card = small.resize((1200, 630), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(card)
     for y, text, size, bold, color in (
         (92, "지금 나에게 필요한 건", 48, False, "#ffffff"),
         (160, group.name, 144, True, group.light),
-        (346, symptom.name, 48, True, "#ffffff"),
+        (346, line, 48, True, "#ffffff"),
         (420, "너는 지금 뭐가 필요하냥?", 48, False, "#f6c453"),
     ):
         font = ImageFont.truetype(str(fonts / ("Galmuri11-Bold.ttf" if bold else "Galmuri11.ttf")), size)
         draw.text((560, y), text, font=font, fill=color)
         assert 560 + draw.textlength(text, font=font) < 1180, text
-    card.convert("RGB").quantize(64).save(IMG / f"og-{symptom.slug}.png")
+    card.convert("RGB").quantize(64).save(path)
+
+
+for i, symptom in enumerate(SYMPTOMS):
+    bottles[i].save(IMG / f"potion-{symptom.slug}.png")
+    group = GROUPS[symptom.group]
+    covers.cover(symptom.slug, group, str(fonts / "Galmuri11-Bold.ttf")).save(IMG / f"book-{symptom.slug}.png")
+    preview(bottles[i], group, symptom.name, IMG / f"og-{symptom.slug}.png")
+
+# 고민을 써서 받은 처방전은 증상 이름이 매번 달라 처방별로 하나씩만 만든다
+for key, bottle in {"warmth": 5, "wisdom": 2, "adventure": 7, "courage": 1}.items():
+    preview(bottles[bottle], GROUPS[key], "고양이 사서의 책 처방전", IMG / f"og-{key}.png")

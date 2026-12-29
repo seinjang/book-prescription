@@ -1,52 +1,20 @@
-import json
 from uuid import uuid4
 
 import pytest
 from app import engine, llm
-from app.engine import AskBack, Crisis, LimitReached, Need, Pick, Picks, Prescribed
+from app.engine import AskBack, Busy, Crisis, LimitReached, Prescribed
+from fakes import FakeAI, picks
 
 WORRY = "비밀단어 회사에 다니는데 요즘 너무 지쳤어"
-QUERIES = dict.fromkeys(engine.GROUPS, "지친 마음")
-BASE = {"risk": False, "ambiguous": False, "heavy": False, "group": "warmth", "symptom": "만성 방전", "summary": "지친 마음"}
 
-
-def picks(*numbers):
-    return Picks(picks=[Pick(number=n, reason="이유", dose="밤마다", side="잠이 옴") for n in numbers])
-
-
-class FakeAI:
-    """해석과 고르기를 차례로 답한다."""
-
-    def __init__(self, *choices, **need):
-        self.need = Need(**{**BASE, "avoid": [], "queries": QUERIES, **need})
-        self.choices = list(choices)
-        self.prompts = []
-
-    def complete_json(self, client, system, user, schema):
-        self.prompts.append(user)
-        return (self.need.model_copy() if schema is Need else self.choices.pop(0)), 0.001
-
-    def embed(self, client, texts):
-        return [[1.0] + [0.0] * 767 for _ in texts]
-
-
-@pytest.fixture
-def books(db):
-    profile = {"states": ["지침"], "needs": ["쉼"], "audience": "누구나", "weight": 1, "difficulty": 1, "cautions": []}
-    for n, group in enumerate(engine.GROUPS):
-        db.execute(
-            """insert into books (isbn13, title, author, kdc, active, "group", profile, profile_text, embedding)
-            values (%s, %s, '저자', '800', true, %s, %s, '', %s::vector)""",
-            (str(n), f"책 {group}", group, json.dumps(profile), str([1.0] + [0.0] * 767)),
-        )
 
 
 @pytest.fixture
 def run(db, books, monkeypatch):
-    def call(ai, text=WORRY, answer=None, owner="owner"):
+    def call(ai, text=WORRY, answer="", owner="owner", request_id=None):
         monkeypatch.setattr(llm, "complete_json", ai.complete_json)
         monkeypatch.setattr(llm, "embed", ai.embed)
-        return engine.prescribe(db, None, text, answer, owner, uuid4())
+        return engine.prescribe(db, None, text, answer, owner, request_id or uuid4())
 
     return call
 
@@ -117,3 +85,43 @@ def test_raw_text_not_stored(db, run):
     run(FakeAI(picks(1, 2)))
     for table in ("prescriptions", "prescription_items", "usage_daily", "visits_daily"):
         assert "비밀단어" not in str(db.execute(f"select * from {table}").fetchall())
+
+
+def test_same_request_is_made_once(db, run):
+    request_id, ai = uuid4(), FakeAI(picks(1, 2))
+    first = run(ai, request_id=request_id)
+    assert run(ai, request_id=request_id) == first and len(ai.prompts) == 2
+    assert isinstance(run(ai, owner="other", request_id=request_id), Busy)
+
+
+@pytest.fixture
+def item(db, run):
+    """온기 책을 받은 처방전. 온기에는 바꿔 줄 책이 네 권 더 있다."""
+    for n in range(4):
+        db.execute(
+            """insert into books (isbn13, title, author, kdc, active, "group", profile, profile_text, embedding)
+            select %s, %s, author, kdc, true, "group", profile, '', embedding from books where title = '책 warmth'""",
+            (f"new{n}", f"새 책 {n}"),
+        )
+    run(FakeAI(picks(1, 13)))
+    return db.execute("select id from prescription_items order by id").fetchone()[0]
+
+
+def test_replace_never_repeats_and_stops_after_three(db, item):
+    titles = []
+    for _ in range(4):
+        row = db.execute("select title from prescription_items i join books b on b.id = book_id where i.id = %s", (item,)).fetchone()
+        titles.append(row[0])
+        done = engine.replace_item(db, None, item, "heavy", "owner")
+    assert done is False and len(set(titles)) == 4
+
+
+def test_failed_replace_gives_the_chance_back(db, item, monkeypatch):
+    monkeypatch.setattr(llm, "complete_json", FakeAI(picks(99)).complete_json)
+    with pytest.raises(llm.LLMError):
+        engine.replace_item(db, None, item, "read", "owner")
+    assert db.execute("select seen from prescriptions").fetchone()[0] == []
+
+
+def test_only_owner_can_replace(db, item):
+    assert engine.replace_item(db, None, item, "read", "other") is None

@@ -1,0 +1,14 @@
+/* 위기 안내에는 게임 그림과 연출을 쓰지 않는다 */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f7f8; color: #22323a; font: 17px/1.7 "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 480px; margin: 0 auto; padding: 48px 24px 32px; display: flex; flex-direction: column; gap: 20px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.45; }
+p { margin: 0; }
+a { color: #1f4f63; font-weight: 600; }
+a:focus-visible { outline: 3px solid #1f4f63; outline-offset: 3px; }
+.call { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 1px solid #8aa7b2; border-radius: 10px; background: #fff; font-size: 16px; line-height: 1.5; text-decoration: none; }
+.call small { display: block; font-size: 14px; font-weight: 400; }
+.call b { font-size: 22px; white-space: nowrap; }
+.first { background: #1f4f63; border-color: #1f4f63; color: #fff; }
+.small { font-size: 14px; color: #4a5f69; }
+.home { min-height: 44px; font-size: 16px; }
