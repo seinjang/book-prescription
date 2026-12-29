@@ -354,53 +354,36 @@ COVERS = {
 }
 
 
-def potion_scene(bottle, group, seed):
-    """직접 그린 장면이 없는 책에 쓰는 표지. 책마다 하늘과 별 자리가 다르다."""
-
-    def draw(d):
-        skies = {
-            "온기": (("#5c2140", "#8b2f4c", "#b84a63"), ("#3a1f3d", "#6e2a4b", "#d98a6a")),
-            "지혜": (("#241a4d", "#4a3190", "#6d52b8"), ("#1d2348", "#3a3f86", "#8d6cda")),
-            "모험": (("#123a4d", "#1c5d75", "#3f8fa3"), ("#173052", "#2b6b8f", "#7cc0b8")),
-            "용기": (("#4d2c0b", "#7d4f16", "#c07f2c"), ("#3d2440", "#8a4d32", "#e0a24a")),
-        }[group.name]
-        bands(d, 16, 88, skies[seed % 2])
-        stars(d, seed, 26, 20, 80)
-        moon = 18 + seed % 50
-        disc(d, moon, 52, 4, "#ffe7a8")
-        disc(d, moon + 2, 50, 4, skies[seed % 2][1])
-        d.rectangle((X0, 90, X1, Y1), fill="#8a5240")
-        d.line((X0, 90, X1, 90), fill="#d9986a")
-        d.line((X0, 95, X1, 95), fill="#6b4338")
-        d._image.alpha_composite(bottle, ((X0 + X1) // 2 - 21, 45))
-
-    return draw
+# 한 단어가 띠보다 길어 직접 나눈 제목
+LINES = {
+    "인스타그램에는 절망이 없다": "인스타그램 에는_절망이 없다",
+    "나무다시보기를 권함": "나무 다시보기를 권함",
+    "내가 우울한 건 다 오스트랄로피테쿠스 때문이야": "내가_우울한_건 다_오스트랄로 피테쿠스 때문이야",
+    "안나푸르나에서 밀크티를 마시다": "안나푸르나 에서_밀크티를 마시다",
+}
 
 
-def wrap(title, font_path):
-    """긴 제목을 제목 띠에 들어갈 세 줄까지 나눈다."""
-    font, limit = ImageFont.truetype(font_path, 12), X1 - X0 - 3
+def wrap(title, fonts):
+    """긴 제목을 제목 띠에 맞게 나눈다. 굵은 글씨로 단어가 잘리거나 세 줄을 넘으면 작은 글씨로 네 줄까지 쓴다."""
     title = re.split(r"[:(=]", re.sub(r"^\([^)]*\)\s*", "", title))[0].strip()
-    lines = [""]
-    for word in title.split():
-        if lines[-1] and font.getlength(f"{lines[-1]} {word}") <= limit:
-            lines[-1] += f" {word}"
-            continue
-        if lines[-1]:
-            lines.append("")
-        for letter in word:
-            if font.getlength(lines[-1] + letter) > limit:
-                lines.append("")
-            lines[-1] += letter
-    if len(lines) > 3:
-        lines = lines[:3]
-        while font.getlength(lines[2] + "...") > limit:
-            lines[2] = lines[2][:-1]
-        lines[2] += "..."
-    return "\n".join(lines)
+    title = LINES.get(title, title)
+    for name, size, most, side in (("Galmuri11-Bold.ttf", 12, 3, 3), ("Galmuri9.ttf", 10, 4, 3), ("Galmuri9.ttf", 10, 4, 2)):
+        font, limit = ImageFont.truetype(f"{fonts}/{name}", size), X1 - X0 - side
+        lines = [""]
+        for word in title.replace("/", "/ ").split():
+            word = word.replace("_", " ")
+            joined = f"{lines[-1]} {word}".strip()
+            if font.getlength(joined) <= limit:
+                lines[-1] = joined
+            else:
+                lines.append(word)
+        lines = [line for line in lines if line]
+        if len(lines) <= most and all(font.getlength(line) <= limit for line in lines):
+            return "\n".join(lines), font
+    raise ValueError(title)
 
 
-def cover(scene, title, group, font_path):
+def cover(scene, title, group, font):
     im = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
@@ -412,8 +395,11 @@ def cover(scene, title, group, font_path):
     d.line((5, H - 6, W - 4, H - 6), fill="#d9b98a")
     # 그림
     d.rectangle((0, 0, X1 + 1, Y1 + 1), fill=INK)
-    scene(d)
-    d.rectangle((X1 + 1, 0, W, H - 8), fill=(0, 0, 0, 0))
+    picture = Image.new("RGBA", (W, H), INK)
+    draw = ImageDraw.Draw(picture)
+    draw.fontmode = "1"
+    scene(draw)
+    im.paste(picture.crop((X0, Y0, X1 + 1, Y1 + 1)), (X0, Y0))
     d.rectangle((X1 + 2, 3, W - 1, H - 3), fill=group.dark, outline=INK)
     d.rectangle((X1 + 2, 4, W - 3, H - 6), fill="#fff4dc")
     d.line((X1 + 4, 5, X1 + 4, H - 7), fill="#d9b98a")
@@ -422,18 +408,18 @@ def cover(scene, title, group, font_path):
     d.line((3, Y1 + 2, 3, H - 3), fill=INK)
     # 제목 띠
     lines = title.split("\n")
-    bottom = 8 + 13 * len(lines)
+    step = font.size + 1
+    bottom = 8 + step * len(lines)
     d.rectangle((X0, Y0, X1, bottom + 3), fill=group.dark)
     d.rectangle((X0 + 1, Y0 + 1, X1 - 1, bottom + 1), outline=group.light)
     d.line((X0, bottom + 4, X1, bottom + 4), fill=INK)
     for x in (X0 + 1, X1 - 1):
         for y in (Y0 + 1, bottom + 1):
             d.point((x, y), fill="#f6c453")
-    font = ImageFont.truetype(font_path, 12)
     for i, line in enumerate(lines):
         width = d.textlength(line, font=font)
-        assert width <= X1 - X0 - 3, line
-        d.text((round((X0 + X1 - width) / 2) + 1, 6 + i * 13), line, font=font, fill="#fff4dc")
+        assert width <= X1 - X0 - 2, line
+        d.text((round((X0 + X1 - width) / 2) + 1, 6 + i * step), line, font=font, fill="#fff4dc")
     # 책등
     d.rectangle((0, 0, 7, Y1 + 1), fill=group.base, outline=INK)
     d.line((1, 1, 1, Y1), fill=group.light)

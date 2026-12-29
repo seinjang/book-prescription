@@ -15,6 +15,7 @@ import brew  # noqa: E402
 import covers  # noqa: E402
 import gift  # noqa: E402
 import potion  # noqa: E402
+import scenes  # noqa: E402
 from app.symptoms import GROUPS, SHELF, SYMPTOMS  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
@@ -53,11 +54,13 @@ for i, symptom in enumerate(SYMPTOMS):
     bottles[i].save(IMG / f"potion-{symptom.slug}.png")
     group = GROUPS[symptom.group]
     for book in SHELF.get(symptom.slug, []):
-        scene, title = covers.COVERS.get(book.cover) or (
-            covers.potion_scene(bottles[i], group, int(book.isbn[-5:])),
-            covers.wrap(book.title, BOLD),
-        )
-        covers.cover(scene, title, group, BOLD).quantize(32).save(IMG / f"book-{book.cover}.png")
+        if book.cover in covers.COVERS:
+            scene, title = covers.COVERS[book.cover]
+            font = ImageFont.truetype(BOLD, 12)
+        else:
+            scene = scenes.SCENES[book.cover[-5:]]  # 책을 더하면 scenes.py에 장면도 그린다
+            title, font = covers.wrap(book.title, fonts)
+        covers.cover(scene, title, group, font).quantize(32).save(IMG / f"book-{book.cover}.png")
     preview(bottles[i], group, symptom.name, IMG / f"og-{symptom.slug}.png")
 
 # 고민을 써서 받은 처방전은 증상 이름이 매번 달라 처방별로 하나씩만 만든다
