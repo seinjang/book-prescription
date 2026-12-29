@@ -31,6 +31,10 @@ for name, make, dx, dy in (("cabinet", lambda pose, step: potion.scene(3, False,
     faces, tails = kitty.strips(make, dx, dy)
     faces.save(IMG / f"cat-{name}.png")
     tails.save(IMG / f"tail-{name}.png")
+kitty.calm_strip(hang=True).save(IMG / "aegi-shelf.png")
+kitty.calm_strip().save(IMG / "aegi-desk.png")
+kitty.calm_strip(body=True).save(IMG / "aegi-floor.png")
+kitty.peek().save(IMG / "kkami-peek.png")
 rooms.desk().save(IMG / "desk.png")
 rooms.library().save(IMG / "library.png")
 for key, group in GROUPS.items():

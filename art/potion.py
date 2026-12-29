@@ -286,8 +286,7 @@ def scene(rows=5,glows=True,pose='idle',step=None):
         for c in(0,1) if glows else():glow(im,35+c*60,y+30,27,G[GR[i*2+c]][0],62)
         d=ImageDraw.Draw(im);p=y+48
         if i%2==0:candle(im,63,p-1,(13,0,9,0,15)[i]);d=ImageDraw.Draw(im)
-        elif i==1:                                                                 # 버섯
-            for x,h,s in((62,9,6),(70,5,4)):d.rectangle((x-2,p-h,x+1,p-1),fill=H('#fff0cf'),outline=H(O));d.pieslice((x-s,p-h-s,x+s,p-h+s),180,360,fill=H('#d95f78'),outline=H(O));d.line((x-s,p-h,x+s,p-h),fill=H(O));d.point([(x-2,p-h-2),(x-1,p-h-2),(x+2,p-h-3),(x-3,p-h-1)],fill=H('#ffffff'))
+        elif i==1:pass                                                             # 애기가 앉는 자리
         else:                                                                      # 수정
             for x,h,c in((62,12,'#8d6cda'),(66,16,'#c0a8f8'),(70,9,'#8d6cda')):d.polygon([(x-2,p-1),(x-2,p-h+3),(x,p-h),(x+2,p-h+3),(x+2,p-1)],fill=H(c),outline=H(O))
         d.rectangle((0,p,SW,p+4),fill=H('#7a4a3c'));d.line((0,p,SW,p),fill=H('#c48a5e'));d.line((0,p+4,SW,p+4),fill=H('#4b2b2e'));d.line((0,p+5,SW,p+5),fill=H(O))

@@ -132,8 +132,9 @@ def test_every_ingredient_has_a_picture():
 
 def test_cat_faces_match_the_picture():
     """표정 이름의 수와 그림의 칸 수가 다르면 엉뚱한 얼굴이 나온다."""
-    static = Path(__file__).parents[1] / "app/static"
-    names = re.search(r"const POSES = \[(.*?)\]", (static / "cat.js").read_text(encoding="utf-8"))[1].count(",") + 1
-    for scene in ("cabinet", "brew"):
-        width = int.from_bytes((static / f"img/cat-{scene}.png").read_bytes()[16:20], "big")
-        assert width == names * 48
+    script = (STATIC / "cat.js").read_text(encoding="utf-8")
+    for name, cell, pictures in (("POSES", 48, ["cat-cabinet", "cat-brew"]), ("CALM", 34, ["aegi-shelf", "aegi-desk", "aegi-floor"])):
+        count = re.search(rf"const {name} = \[(.*?)\]", script)[1].count(",") + 1
+        for picture in pictures:
+            width = int.from_bytes((STATIC / f"img/{picture}.png").read_bytes()[16:20], "big")
+            assert width == count * cell, picture

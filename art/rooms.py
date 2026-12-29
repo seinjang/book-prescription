@@ -3,7 +3,6 @@
 import math
 import random
 
-import draw2 as D2
 import kitty
 import potion as P
 from PIL import Image, ImageDraw
@@ -36,9 +35,13 @@ class Pen:
         self.d = ImageDraw.Draw(self.im)
 
     def cat(self, x, y, pose):
-        """머리 왼쪽 위가 (x, y)인 온몸 고양이."""
-        self.im.alpha_composite(D2.cat(kitty.FUR, kitty.STRIPE), (x, y))
+        """머리 왼쪽 위가 (x, y)인 온몸 까미."""
+        self.im.alpha_composite(kitty.coat(kitty.KKAMI, True), (x, y))
         kitty.head(self.im, x - 17, y - 17, pose)
+        self.d = ImageDraw.Draw(self.im)
+
+    def aegi(self, x, y, pose, step, body=False):
+        kitty.aegi(self.im, x, y, pose, body, step)
         self.d = ImageDraw.Draw(self.im)
 
 
@@ -59,7 +62,7 @@ def bricks(p, y1, a, b, w=18, h=8):
 
 
 def warmth(p, f):
-    """벽난로 방. 불 앞에서 고양이가 존다."""
+    """벽난로 방. 불 앞에서 둘이 나란히 존다."""
     p.rect(0, 0, W, FLOOR, "#6b2540")
     for x in range(4, W, 10):
         p.line("#7a2c49", x, 0, x, FLOOR)
@@ -85,6 +88,7 @@ def warmth(p, f):
     p.oval(112, 73, 18, 5, "#d95f78", O)
     p.oval(112, 73, 13, 3, "#f49aa8")
     p.cat(102, 48 + (f in (1, 2)), "sleep" if f % 2 else "snore")
+    p.aegi(80, 57, "breathe" if f in (1, 2) else "sleep", 0)
     for i in range(2):
         t = (f + i * 2) % 4
         x, y = 124 + i, 42 - t * 4
@@ -119,6 +123,7 @@ def wisdom(p, f):
     p.poly("#f6c453", (77, 38), (82, 33), (87, 37), (82, 42), o=O)
     p.line("#ffe7a8", 85, 40, 100, 52)
     p.cat(103, 46, ("left", "left", "blink", "listen")[f])
+    p.aegi(18, 57, ("idle", "blink", "look", "idle")[f], f)
 
 
 def adventure(p, f):
@@ -156,8 +161,8 @@ def adventure(p, f):
     p.oval(x, y, 2, 2, "#f6c453", O)
     p.rect(89, 70, 93, 78, "#8a5240", O)
     p.cat(103, 45 + (f in (1, 2)), ("left", "left", "happy", "left")[f])
-    p.rect(98, 62, 106, 66, kitty.FUR, O)
-    p.rect(98, 62, 101, 66, kitty.WHITE, O)
+    p.rect(98, 62, 106, 66, kitty.KKAMI["mask"], O)
+    p.aegi(18, 57 + (f in (1, 2)), ("idle", "happy", "purr", "happy")[f], f)
 
 
 def courage(p, f):
@@ -185,7 +190,8 @@ def courage(p, f):
     p.line(O, 107, 65, x, y, w=4)
     p.line("#d9986a", 107, 65, x, y, w=2)
     p.rect(x - 5, y - 3, x + 3, y + 2, "#c2cad8", O)
-    p.oval(107, 65, 3, 3, kitty.WHITE, O)
+    p.oval(107, 65, 3, 3, kitty.KKAMI["mask"], O)
+    p.aegi(18, 57, ("idle", "idle", "blink", "look")[f], f)
     if f == 2:
         for u, v in ((-9, -6), (-6, -11), (0, -12), (6, -9), (-13, -2), (9, -4), (-3, -8), (4, -14)):
             p.rect(88 + u, 54 + v, 89 + u, 55 + v, "#ffe48a")
@@ -262,15 +268,6 @@ def desk():
     for i, (c, w) in enumerate((("#d95f78", 13), ("#f6c453", 11), ("#8d6cda", 12))):
         p.rect(62 - w, 28 - i * 5, 62 + w, 32 - i * 5, c, O)
         p.line("#fff4dc", 62 + w - 5, 30 - i * 5, 62 + w - 1, 30 - i * 5)
-    p.d.arc((95, 21, 104, 30), 270, 90, fill=H(O), width=2)
-    p.rect(84, 19, 98, 32, "#fff4dc", O)
-    p.line("#6b4338", 85, 20, 97, 20)
-    for x, y in ((88, 28), (93, 28)):
-        p.dot("#d95f78", (x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1))
-    p.oval(115, 30, 10, 3, "#dfe6f5", O)
-    for x in (110, 119):
-        p.oval(x, 26, 5, 4, "#dfa03d", O)
-        p.dot("#6b4338", (x - 2, 25), (x + 1, 27), (x + 2, 24))
     return im
 
 

@@ -11,8 +11,8 @@
 {% endblock %}
 {% block body %}
 <div class="shelf">
-<img class="px fill" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서가 솥 옆에 있고, 아래로 촛불이 켜진 물약 찬장이 있는 그림">
-<button type="button" class="cat" data-say="purr" data-nap aria-label="고양이 사서 쓰다듬기"><i></i></button>
+<img class="px fill" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서 까미가 솥 옆에 있고, 아래로 촛불이 켜진 물약 찬장이 있는 그림">
+<button type="button" class="cat" data-say="purr" data-nap data-chat aria-label="고양이 사서 까미 쓰다듬기"><i></i></button>
 {% for x, delay in [(48, 0), (96, -0.9), (132, -1.8)] %}<span class="puff small" style="left:{{ x }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
 <div class="hello">
 <h1 class="dot">어디가<br>불편하냥?</h1>
@@ -28,6 +28,7 @@
 <span class="label">{{ s.name }}</span>
 </a>
 {% endfor %}
+<button type="button" class="aegi on-shelf" aria-label="고양이 조수 애기 쓰다듬기"><i></i></button>
 </div>
 <div class="foot">
 {% if worry %}

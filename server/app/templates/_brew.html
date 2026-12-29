@@ -1,6 +1,6 @@
 <div class="stage" id="stage" data-liquid="{{ liquid }}" data-base="{{ base }}" data-plain="{{ plain }}" data-static="{{ url_for('static', path='img/').path }}">
-<img class="px fill" src="{{ url_for('static', path='img/brew-scene.png') }}" alt="마녀 모자를 쓴 고양이 사서가 큰 솥에 물약을 끓이는 그림">
-<button type="button" class="cat brewer" aria-label="고양이 사서 쓰다듬기"><i></i></button>
+<img class="px fill" src="{{ url_for('static', path='img/brew-scene.png') }}" alt="마녀 모자를 쓴 고양이 사서 까미가 큰 솥에 물약을 끓이는 그림">
+<button type="button" class="cat brewer" aria-label="고양이 사서 까미 쓰다듬기"><i></i></button>
 <img class="px liquid" id="liquid" src="{{ url_for('static', path='img/brew-liq4.png') }}" alt="">
 <img class="px fire f0" src="{{ url_for('static', path='img/brew-fire0.png') }}" alt="">
 <img class="px fire f1" src="{{ url_for('static', path='img/brew-fire1.png') }}" alt="">
@@ -12,6 +12,7 @@
 <img class="px ready" id="potion" src="{{ potion }}" alt="완성된 물약">
 {% for x, y, delay in [(244, 222, 0), (376, 250, -0.3), (262, 326, -0.6), (362, 206, -0.8)] %}<span class="twinkle" style="left:{{ x }}px;top:{{ y }}px;animation-delay:{{ delay }}s"></span>{% endfor %}
 </div>
+<button type="button" class="aegi on-floor" aria-label="고양이 조수 애기 쓰다듬기"><i></i></button>
 <div class="bubble"><p class="dot" id="say" role="status">{{ say }}</p></div>
 </div>
 <div class="tray">

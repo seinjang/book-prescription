@@ -1,0 +1,13 @@
+{# 까미가 처방전 끝까지 쫓아온다 #}
+<div class="follow" id="follow"><p>{{ ["여기까지 쫓아왔다냥", "나도 옆에서 같이 읽었다냥", "다음에도 따라갈 거다냥"] | random }}</p><i></i></div>
+<script>
+(() => {
+  const kkami = document.getElementById("follow");
+  kkami.classList.add("away");
+  new IntersectionObserver(([seen], watch) => {
+    if (!seen.isIntersecting) return;
+    kkami.classList.remove("away");
+    watch.disconnect();
+  }, { threshold: 0.6 }).observe(kkami);
+})();
+</script>

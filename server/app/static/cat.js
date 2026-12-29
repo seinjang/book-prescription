@@ -1,6 +1,8 @@
-// 고양이 사서의 표정과 버릇. 순서가 그림(cat-*.png)의 칸 번호다.
+// 까미(샴, 사서)와 애기(터키시앙고라, 조수). 이름 순서가 그림의 칸 번호다.
 const POSES = ["idle", "blink", "left", "right", "down", "listen", "nod", "happy", "rub", "sleep", "snore", "wow", "yawn", "sulk", "lick"];
+const CALM = ["idle", "blink", "look", "sleep", "breathe", "happy", "purr", "bite", "lick"];
 
+// 까미: 수다쟁이고 사람을 졸졸 쫓아다닌다
 function adopt(box) {
   if (!box) return null;
   const talk = document.getElementById(box.dataset.say);
@@ -18,7 +20,8 @@ function adopt(box) {
     [["lick", 450], ["blink", 350], ["lick", 450], ["blink", 350], ["lick", 450]],
     [["yawn", 1700], ["blink", 300]],
   ];
-  const PURRS = ["거기, 거기다냥", "골골골골...", "조금만 더 하라냥", "손이 따뜻하다냥", "나쁘지 않다냥"];
+  const PURRS = ["거기, 거기다냥", "골골골골...", "더, 더 만져 달라냥", "사람이 제일 좋다냥", "손이 따뜻하다냥"];
+  const CHATS = ["왔냥? 기다렸다냥", "나는 까미다냥", "선반에 하얀 애는 애기다냥", "오늘 뭐 했냥? 궁금하다냥", "어디 가냥? 같이 가자냥", "심심했는데 잘 왔다냥", "저 물약은 내가 끓였다냥"];
   let timer = 0;
   let quiet = 0; // 말풍선을 원래 말로 돌리는 타이머
   let strokes = 0;
@@ -44,6 +47,11 @@ function adopt(box) {
     busy = false;
     show(base);
     if (still) return;
+    if ("chat" in box.dataset && Date.now() - spoken > 11000 && Math.random() < 0.4) {
+      spoken = Date.now();
+      speak(CHATS[Math.floor(Math.random() * CHATS.length)], "off"); // 혼잣말은 화면 읽기 프로그램이 읽지 않게 한다
+      return play([["listen", 2200]], false);
+    }
     if ("nap" in box.dataset && Date.now() - awake > (night ? 20000 : 45000)) return doze();
     timer = setTimeout(() => play(HABITS[Math.floor(Math.random() * HABITS.length)], false), 2200 + Math.random() * 3000);
   }
@@ -68,8 +76,9 @@ function adopt(box) {
     return true;
   }
 
-  function speak(text) {
+  function speak(text, live = "polite") {
     if (!talk) return;
+    talk.setAttribute("aria-live", live);
     talk.textContent = text;
     clearTimeout(quiet);
     quiet = setTimeout(() => (talk.textContent = words), 4200);
@@ -108,6 +117,7 @@ function adopt(box) {
     speak,
     // 평소에 하는 말을 바꾼다
     hum: (text) => ((words = text), clearTimeout(quiet), (talk.textContent = text)),
+    busy: () => busy || asleep,
     // 잠깐 이 표정을 짓는다
     look: (pose, ms) => (wake(), play([[pose, ms]])),
     dance: () => play([1, 2, 3, 4].flatMap(() => [["happy", 420], ["rub", 420]])),
@@ -154,5 +164,52 @@ function adopt(box) {
   return api;
 }
 
+// 애기: 얌전하고 말이 없다. 기분이 좋아지면 살짝 문다
+function calm(box, friend) {
+  if (!box) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sleepy = "sleepy" in box.dataset;
+  const HABITS = [
+    [["blink", 200]],
+    [["blink", 200]],
+    [["look", 2200], ["blink", 200]],
+    [["lick", 500], ["blink", 400], ["lick", 500]],
+    [1, 2, 3, 4].flatMap(() => [["sleep", 1500], ["breathe", 1500]]),
+  ];
+  let timer = 0;
+  let strokes = 0;
+
+  const show = (pose) => box.style.setProperty("--pose", CALM.indexOf(pose));
+  function play(steps) {
+    clearTimeout(timer);
+    if (!steps.length) return rest();
+    show(steps[0][0]);
+    timer = setTimeout(() => play(steps.slice(1)), steps[0][1]);
+  }
+  function rest() {
+    show(sleepy ? "sleep" : "idle");
+    if (still) return;
+    if (sleepy) return void (timer = setTimeout(() => play([["breathe", 1700]]), 1700));
+    // 둘이 한꺼번에 움직이면 정신없어서 까미가 쉴 때 움직인다
+    timer = setTimeout(() => (friend.busy() ? rest() : play(HABITS[Math.floor(Math.random() * HABITS.length)])), 3000 + Math.random() * 4000);
+  }
+
+  box.addEventListener("click", () => {
+    strokes += 1;
+    if (strokes % 5 === 0) {
+      box.classList.remove("bite");
+      box.offsetWidth; // 연달아 물 때도 글자가 다시 나오게 한다
+      box.classList.add("bite");
+      friend.speak("애기는 좋으면 꼭 문다냥");
+      return play([["bite", 2000], ["lick", 700], ["blink", 300], ["lick", 700], ["happy", 1600]]);
+    }
+    if (strokes % 5 === 2) friend.speak("나도, 나도 만져 달라냥!");
+    play([["happy", 700], ["purr", 700], ["happy", 700], ["purr", 700], ["happy", 1200]]);
+  });
+  rest();
+}
+
 const desk = adopt(document.querySelector(".cat:not(.brewer)")); // 약장과 편지 쓰는 화면
 const kitty = adopt(document.querySelector(".brewer")); // 솥을 젓는 화면
+calm(document.querySelector(".aegi:not(.on-floor)"), desk);
+calm(document.querySelector(".aegi.on-floor"), kitty);

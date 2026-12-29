@@ -10,8 +10,8 @@
 {% block body %}
 <div id="desk">
 <div class="hero">
-<img class="px" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서가 솥 옆에서 기다리는 그림" width="390" height="759">
-<button type="button" class="cat" data-say="purr" aria-label="고양이 사서 쓰다듬기"><i></i></button>
+<img class="px" src="{{ url_for('static', path='img/cabinet.png') }}" alt="마녀 모자를 쓴 고양이 사서 까미가 솥 옆에서 기다리는 그림" width="390" height="759">
+<button type="button" class="cat" data-say="purr" aria-label="고양이 사서 까미 쓰다듬기"><i></i></button>
 <div class="hello">
 <h1 class="dot" id="hello" tabindex="-1">요즘 어떤<br>마음이냥?</h1>
 <p id="purr" aria-live="polite">천천히 적어도 괜찮다냥</p>
@@ -19,7 +19,7 @@
 </div>
 <form id="form" class="panel">
 <div class="letter">
-<label for="worry"><strong>고양이 사서에게</strong>고민이든, 채우고 싶은 마음이든 편하게 적어 주세요.</label>
+<label for="worry"><strong>까미 사서에게</strong>고민이든, 채우고 싶은 마음이든 편하게 적어 주세요.</label>
 <textarea id="worry" minlength="10" maxlength="500" required autocomplete="off" aria-describedby="privacy" placeholder="예) 열심히 사는데 자꾸 텅 빈 느낌이 들어"></textarea>
 </div>
 <p id="message" role="alert"></p>
@@ -38,7 +38,10 @@
 {% endfor %}
 <button type="button" class="skip" data-answer="skip">건너뛰고 바로 처방 받기</button>
 </div>
-<img class="px desk" src="{{ url_for('static', path='img/desk.png') }}" alt="" width="390" height="102">
+<div class="desk">
+<img class="px" src="{{ url_for('static', path='img/desk.png') }}" alt="" width="390" height="102">
+<button type="button" class="aegi on-desk" aria-label="고양이 조수 애기 쓰다듬기" data-sleepy><i></i></button>
+</div>
 </div>
 <div id="brewing" hidden>
 {% with liquid=4, base="내 이야기", plain="내 이야기로 끓인 오늘의 물약", say="이야기를 솥에 넣는 중이다냥", link="", potion=url_for('static', path='img/potion-two-am.png') %}
