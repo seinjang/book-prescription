@@ -4,3 +4,4 @@ __pycache__/
 .env.txt
 .venv/
 .ruff_cache/
+data/
