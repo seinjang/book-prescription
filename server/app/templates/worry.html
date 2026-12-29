@@ -26,7 +26,6 @@
 <button class="btn">처방 받기</button>
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장에서 고르기</a>
 <p class="notice" id="privacy">쓴 글은 책을 고르려고 Google AI로 보내고, 저장하지 않아요. 이름이나 연락처는 적지 마세요.</p>
-{% include "_notice.html" %}
 </form>
 <div id="ask" class="panel" hidden>
 {% for code, title, text in [
