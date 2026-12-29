@@ -44,6 +44,11 @@ def test_retry_once_counts_both_costs():
     assert llm.complete_json(http, "s", "u", Answer)[1] == pytest.approx(0.60)
 
 
+def test_busy_server_is_asked_again():
+    http, _ = client(503, json.dumps({"word": "안녕"}))
+    assert llm.complete_json(http, "s", "u", Answer)[0].word == "안녕"
+
+
 def test_bad_format_twice_is_error():
     http, calls = client("{}", "글자", "{}")
     with pytest.raises(llm.LLMError):
@@ -51,7 +56,7 @@ def test_bad_format_twice_is_error():
     assert len(calls) == 2
 
 
-@pytest.mark.parametrize("status, error", [(402, llm.QuotaError), (429, llm.QuotaError), (500, llm.LLMError)])
+@pytest.mark.parametrize("status, error", [(402, llm.QuotaError), (429, llm.QuotaError), (400, llm.LLMError)])
 def test_http_errors(status, error):
     with pytest.raises(error):
         llm.complete_json(client(status)[0], "s", "u", Answer)

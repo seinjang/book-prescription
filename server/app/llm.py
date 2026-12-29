@@ -32,13 +32,15 @@ def _ask(client: httpx.Client, system: str, user: str, schema: type[BaseModel]) 
         raise LLMError(f"연결 실패: {type(error).__name__}") from None
     if response.status_code in (402, 429):
         raise QuotaError(f"한도 초과: {response.status_code}")
+    if response.status_code >= 500:
+        return {}  # 잠깐 붐빌 때가 있어 형식이 틀린 답처럼 한 번 더 묻는다
     if response.status_code != 200:
         raise LLMError(f"응답 오류: {response.status_code}")
     return response.json()
 
 
 def complete_json(client: httpx.Client, system: str, user: str, schema: type[BaseModel]) -> tuple[BaseModel, float]:
-    """정해진 형식의 답과 비용(달러)을 돌려준다. 형식이 틀리면 한 번만 다시 묻는다."""
+    """정해진 형식의 답과 비용(달러)을 돌려준다. 실패하면 한 번만 다시 묻는다."""
     cost = 0.0
     for _ in range(2):
         data = _ask(client, system, user, schema)
@@ -50,4 +52,4 @@ def complete_json(client: httpx.Client, system: str, user: str, schema: type[Bas
             return schema.model_validate_json(data["candidates"][0]["content"]["parts"][-1]["text"]), cost
         except (KeyError, IndexError, ValidationError):
             continue
-    raise LLMError("형식이 맞지 않는 답")
+    raise LLMError("두 번 물어도 쓸 수 있는 답이 없음")
