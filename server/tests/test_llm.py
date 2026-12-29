@@ -62,6 +62,13 @@ def test_http_errors(status, error):
         llm.complete_json(client(status)[0], "s", "u", Answer)
 
 
+def test_embed_rejects_missing_vectors(monkeypatch):
+    monkeypatch.setattr(llm, "DIMENSIONS", 2)
+    replies = iter([{"embeddings": [{"values": [1, 0]}]}, {"embeddings": [{"values": [1, 0]}, {"values": [0, 1]}]}])
+    http = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=next(replies))))
+    assert llm.embed(http, ["가", "나"]) == [[1, 0], [0, 1]]
+
+
 def test_timeout_hides_input():
     http, _ = client(httpx.ReadTimeout("비밀 고민"))
     with pytest.raises(llm.LLMError) as caught:

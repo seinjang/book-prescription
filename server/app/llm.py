@@ -7,6 +7,8 @@ from pydantic import BaseModel, ValidationError
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models"
 MODEL = "gemini-3.5-flash-lite"
+EMBED_MODEL = "gemini-embedding-2"  # 바꾸면 책 벡터를 모두 다시 만들어야 한다
+DIMENSIONS = 768  # schema.sql의 vector 크기와 같아야 한다
 USD_PER_TOKEN = (0.30 / 1e6, 2.50 / 1e6)  # 입력, 출력
 TIMEOUT = 15
 
@@ -19,15 +21,10 @@ class QuotaError(LLMError):
     """사용 한도나 잔액이 다 됐다. 바로 다시 불러도 소용없다."""
 
 
-def _ask(client: httpx.Client, system: str, user: str, schema: type[BaseModel]) -> dict:
-    body = {
-        "systemInstruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": user}]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema.model_json_schema()},
-    }
+def _post(client: httpx.Client, method: str, body: dict) -> dict:
     headers = {"x-goog-api-key": os.environ["BP_GEMINI_KEY"]}
     try:
-        response = client.post(f"{URL}/{MODEL}:generateContent", json=body, headers=headers, timeout=TIMEOUT)
+        response = client.post(f"{URL}/{method}", json=body, headers=headers, timeout=TIMEOUT)
     except httpx.HTTPError as error:
         raise LLMError(f"연결 실패: {type(error).__name__}") from None
     if response.status_code in (402, 429):
@@ -41,9 +38,14 @@ def _ask(client: httpx.Client, system: str, user: str, schema: type[BaseModel]) 
 
 def complete_json(client: httpx.Client, system: str, user: str, schema: type[BaseModel]) -> tuple[BaseModel, float]:
     """정해진 형식의 답과 비용(달러)을 돌려준다. 실패하면 한 번만 다시 묻는다."""
+    body = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema.model_json_schema()},
+    }
     cost = 0.0
     for _ in range(2):
-        data = _ask(client, system, user, schema)
+        data = _post(client, f"{MODEL}:generateContent", body)
         used = data.get("usageMetadata", {})
         cost += used.get("promptTokenCount", 0) * USD_PER_TOKEN[0]
         cost += (used.get("candidatesTokenCount", 0) + used.get("thoughtsTokenCount", 0)) * USD_PER_TOKEN[1]
@@ -53,3 +55,23 @@ def complete_json(client: httpx.Client, system: str, user: str, schema: type[Bas
         except (KeyError, IndexError, ValidationError):
             continue
     raise LLMError("두 번 물어도 쓸 수 있는 답이 없음")
+
+
+def embed(client: httpx.Client, texts: list[str]) -> list[list[float]]:
+    """글마다 벡터 하나를 돌려준다. 책은 document_text, 고민은 query_text로 감싼 글을 넣는다."""
+    model = f"models/{EMBED_MODEL}"
+    requests = [{"model": model, "content": {"parts": [{"text": t}]}, "outputDimensionality": DIMENSIONS} for t in texts]
+    for _ in range(2):
+        rows = _post(client, f"{EMBED_MODEL}:batchEmbedContents", {"requests": requests}).get("embeddings", [])
+        vectors = [row.get("values", []) for row in rows]
+        if len(vectors) == len(texts) and all(len(v) == DIMENSIONS for v in vectors):
+            return vectors
+    raise LLMError("두 번 물어도 쓸 수 있는 벡터가 없음")
+
+
+def document_text(title: str, text: str) -> str:
+    return f"title: {title} | text: {text}"
+
+
+def query_text(text: str) -> str:
+    return f"task: search result | query: {text}"

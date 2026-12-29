@@ -27,17 +27,20 @@ PAUSE = 4.5  # 무료 등급의 분당 횟수를 넘지 않게 쉰다
 def load_env() -> None:
     for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():
         name, _, value = line.partition("=")
-        if name.strip() == "BP_GEMINI_KEY":
-            os.environ["BP_GEMINI_KEY"] = value.strip().strip("'\"")
+        if name.strip() in ("BP_GEMINI_KEY", "DATABASE_URL"):
+            os.environ[name.strip()] = value.strip().strip("'\"")
     if not os.environ.get("BP_GEMINI_KEY"):
         raise SourceError(".env에 BP_GEMINI_KEY 값이 없습니다.")
 
 
-def read_done() -> list[dict]:
+def read_all() -> list[dict]:
     if not OUT.exists():
         return []
-    rows = [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines()]
-    return [row for row in rows if row["version"] == VERSION]
+    return [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines()]
+
+
+def read_done() -> list[dict]:
+    return [row for row in read_all() if row["version"] == VERSION]
 
 
 def pending(books: list[dict], done: list[dict]) -> list[dict]:
