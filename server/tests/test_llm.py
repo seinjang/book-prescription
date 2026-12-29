@@ -69,8 +69,11 @@ def test_embed_rejects_missing_vectors(monkeypatch):
     assert llm.embed(http, ["가", "나"]) == [[1, 0], [0, 1]]
 
 
-def test_timeout_hides_input():
-    http, _ = client(httpx.ReadTimeout("비밀 고민"))
+def test_failures_hide_input():
+    http, calls = client(httpx.ReadTimeout("비밀 고민"), httpx.ReadTimeout("비밀 고민"))
     with pytest.raises(llm.LLMError) as caught:
         llm.complete_json(http, "s", "비밀 고민", Answer)
+    assert "비밀" not in str(caught.value) and len(calls) == 2
+    with pytest.raises(llm.LLMError) as caught:
+        llm.complete_json(client(httpx.ConnectError("비밀 고민"))[0], "s", "비밀 고민", Answer)
     assert "비밀" not in str(caught.value) and caught.value.__suppress_context__

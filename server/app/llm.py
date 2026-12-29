@@ -10,7 +10,7 @@ MODEL = "gemini-3.5-flash-lite"
 EMBED_MODEL = "gemini-embedding-2"  # 바꾸면 책 벡터를 모두 다시 만들어야 한다
 DIMENSIONS = 768  # schema.sql의 vector 크기와 같아야 한다
 USD_PER_TOKEN = (0.30 / 1e6, 2.50 / 1e6)  # 입력, 출력
-TIMEOUT = 15
+TIMEOUT = 8  # 보통 2~3초 걸린다. 멈춘 요청은 끊고 한 번 더 묻는다
 
 
 class LLMError(Exception):
@@ -25,6 +25,8 @@ def _post(client: httpx.Client, method: str, body: dict) -> dict:
     headers = {"x-goog-api-key": os.environ["BP_GEMINI_KEY"]}
     try:
         response = client.post(f"{URL}/{method}", json=body, headers=headers, timeout=TIMEOUT)
+    except httpx.TimeoutException:
+        return {}
     except httpx.HTTPError as error:
         raise LLMError(f"연결 실패: {type(error).__name__}") from None
     if response.status_code in (402, 429):
