@@ -1,4 +1,4 @@
-"""data/books.json의 책마다 프로필을 만들어 data/profiles.jsonl에 이어 쓴다. 이미 만든 책은 건너뛴다.
+"""data의 책마다 프로필을 만들어 data/profiles.jsonl에 이어 쓴다. 이미 만든 책은 건너뛴다.
 
 실행: python scripts/build_profiles.py [이번에 만들 권수]
 """
@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import re
 import sys
 import time
 from collections import Counter
@@ -20,6 +21,8 @@ from app import llm  # noqa: E402
 from app.profile import SYSTEM, VERSION, Profile  # noqa: E402
 
 BOOKS = ROOT / "data" / "books.json"
+KPIPA = ROOT / "data" / "books_kpipa.json"
+EXCLUDED = ROOT / "data" / "excluded.json"
 OUT = ROOT / "data" / "profiles.jsonl"
 PAUSE = 4.5  # 무료 등급의 분당 횟수를 넘지 않게 쉰다
 
@@ -27,10 +30,22 @@ PAUSE = 4.5  # 무료 등급의 분당 횟수를 넘지 않게 쉰다
 def load_env() -> None:
     for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():
         name, _, value = line.partition("=")
-        if name.strip() in ("BP_GEMINI_KEY", "DATABASE_URL"):
+        if name.strip() in ("BP_GEMINI_KEY", "BP_GEMINI_MODEL", "BP_CULTURE_KEY", "BP_NL_KEY", "DATABASE_URL"):
             os.environ[name.strip()] = value.strip().strip("'\"")
     if not os.environ.get("BP_GEMINI_KEY"):
         raise SourceError(".env에 BP_GEMINI_KEY 값이 없습니다.")
+
+
+def read_books(everything: bool = False) -> list[dict]:
+    """두 출처의 책을 합친다. everything이 아니면 screen_books.py에서 걸러진 책을 뺀다."""
+    books = [book for path in (BOOKS, KPIPA) if path.exists() for book in json.loads(path.read_text(encoding="utf-8"))]
+    excluded = json.loads(EXCLUDED.read_text(encoding="utf-8")) if EXCLUDED.exists() and not everything else {}
+
+    def keep(book: dict) -> bool:
+        reason = excluded.get(book["isbn13"])
+        return not reason or (reason == "dated" and re.match("8[1-9]", book["kdc"]))  # 문학은 낡지 않는다
+
+    return list({book["isbn13"]: book for book in reversed(books) if keep(book)}.values())
 
 
 def read_all() -> list[dict]:
@@ -55,7 +70,7 @@ def prompt(book: dict) -> str:
 
 
 def run(limit: int | None) -> None:
-    books = json.loads(BOOKS.read_text(encoding="utf-8"))
+    books = read_books()
     todo = pending(books, read_done())[:limit]
     total, failed = 0.0, 0
     with httpx.Client() as client, OUT.open("a", encoding="utf-8") as out:

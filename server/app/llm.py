@@ -6,7 +6,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models"
-MODEL = "gemini-3.5-flash-lite"
+MODEL = os.environ.get("BP_GEMINI_MODEL", "gemini-3.5-flash-lite")
 EMBED_MODEL = "gemini-embedding-2"  # 바꾸면 책 벡터를 모두 다시 만들어야 한다
 DIMENSIONS = 768  # schema.sql의 vector 크기와 같아야 한다
 USD_PER_TOKEN = (0.30 / 1e6, 2.50 / 1e6)  # 입력, 출력

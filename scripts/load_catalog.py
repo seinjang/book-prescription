@@ -13,7 +13,7 @@ import time
 
 import httpx
 import psycopg
-from build_profiles import BOOKS, VERSION, llm, load_env, read_all
+from build_profiles import VERSION, llm, load_env, read_all, read_books
 from check_sources import ROOT, SourceError
 
 BATCH = 50
@@ -38,7 +38,9 @@ def candidates(books: list[dict], profiles: list[dict]) -> list[dict]:
     for profile in profiles:
         if profile["version"] != VERSION or profile["group"] == "none" or profile["isbn13"] in unsafe:
             continue
-        book = by_isbn[profile["isbn13"]]
+        book = by_isbn.get(profile["isbn13"])
+        if not book:  # 프로필을 만든 뒤에 걸러진 책
+            continue
         fiction = re.match(r"8\d3", book["kdc"])
         kept = {key: profile[key] for key in ("states", "needs", "audience", "weight", "difficulty", "cautions")}
         rows.append(
@@ -53,7 +55,7 @@ def candidates(books: list[dict], profiles: list[dict]) -> list[dict]:
 
 
 def run() -> None:
-    rows = candidates(json.loads(BOOKS.read_text(encoding="utf-8")), read_all())
+    rows = candidates(read_books(), read_all())
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as db, httpx.Client() as client:
         db.execute((ROOT / "server" / "schema.sql").read_text(encoding="utf-8"))
         saved = dict(db.execute("select isbn13, profile_text from books").fetchall())

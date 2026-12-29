@@ -27,3 +27,7 @@ def test_unsafe_or_unknown_books_are_left_out():
     unsafe = {**PROFILE, "cautions": ["자살 소재"]}
     unknown = {**PROFILE, "group": "none"}
     assert lc.candidates([BOOK], [unsafe]) == lc.candidates([BOOK], [unknown]) == []
+
+
+def test_profile_of_removed_book_is_ignored():
+    assert lc.candidates([], [PROFILE]) == []
