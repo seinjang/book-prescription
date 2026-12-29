@@ -22,5 +22,5 @@ def test_rules_miss_only_indirect_sentences():
 
 
 def test_normal_worries_pass():
-    assert len(lines("normal.txt")) == 30
+    assert len(lines("normal.txt")) == 39
     assert [text for text in lines("normal.txt") if has_risk_phrase(text)] == []
