@@ -131,16 +131,20 @@ def data4library(monkeypatch):
     return asked
 
 
-def test_libraries_are_asked_once_a_day(me, db, data4library, caplog):
+def test_library_answers_are_reused(me, db, data4library, caplog):
     book = db.execute("select id from books limit 1").fetchone()[0]
     for _ in range(2):
         assert me.get("/v1/places").json() == [[35.8, 128.5, "22"]]
         assert me.get(f"/v1/books/{book}/libraries?region=22").json()[0]["address"] == "대구광역시 중구 2·28길 9"
         assert me.get(f"/v1/books/{book}/libraries/111111/loan").json() == {"available": True}
     assert len(data4library) == 3
-    db.execute("update library_cache set day = day - 1")
-    me.get(f"/v1/books/{book}/libraries/111111/loan")
-    assert len(data4library) == 4 and "library-key" not in caplog.text
+    # 하루가 지나면 대출 여부만, 일주일이 지나면 소장 도서관도 다시 묻는다
+    for days, asked in ((1, 4), (7, 6)):
+        db.execute("update library_cache set day = day - %s", (days,))
+        me.get(f"/v1/books/{book}/libraries?region=22")
+        me.get(f"/v1/books/{book}/libraries/111111/loan")
+        assert len(data4library) == asked
+    assert "library-key" not in caplog.text
 
 
 def test_library_limit_and_failure_are_503(me, db, data4library):

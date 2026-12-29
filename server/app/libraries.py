@@ -1,4 +1,4 @@
-"""도서관 정보나루에서 책을 가진 도서관과 대출 여부를 찾는다. 같은 질문은 하루에 한 번만 한다."""
+"""도서관 정보나루에서 책을 가진 도서관과 대출 여부를 찾는다. 한 번 받은 답은 저장해 두고 다시 쓴다."""
 
 import html
 import json
@@ -11,6 +11,7 @@ from .limits import TODAY
 
 URL = "https://data4library.kr/api/"
 CALLS_PER_DAY = 400  # 정보나루 한도는 하루 500번이다
+KEEP_DAYS = 7  # 소장 도서관은 천천히 바뀐다. 대출 여부는 매일 바뀌어 하루만 쓴다
 REGIONS = {
     "11": "서울", "21": "부산", "22": "대구", "23": "인천", "24": "광주", "25": "대전", "26": "울산", "29": "세종", "31": "경기",
     "32": "강원", "33": "충북", "34": "충남", "35": "전북", "36": "전남", "37": "경북", "38": "경남", "39": "제주",
@@ -22,9 +23,9 @@ class LibraryError(Exception):
     """인증키가 든 주소가 섞이지 않도록 이유만 담는다."""
 
 
-def _ask(db: psycopg.Connection, client: httpx.Client, key: str, name: str, params: dict, pick) -> object:
-    """key로 오늘 받은 답이 있으면 그대로 쓰고, 없으면 물어보고 pick으로 필요한 것만 남겨 저장한다."""
-    saved = db.execute(f"select body from library_cache where key = %s and day = {TODAY}", (key,)).fetchone()
+def _ask(db: psycopg.Connection, client: httpx.Client, key: str, name: str, params: dict, pick, days: int = KEEP_DAYS) -> object:
+    """key로 days일 안에 받은 답이 있으면 그대로 쓰고, 없으면 물어보고 pick으로 필요한 것만 남겨 저장한다."""
+    saved = db.execute(f"select body from library_cache where key = %s and day > {TODAY} - %s", (key, days)).fetchone()
     if saved:
         return saved[0]
     db.execute(f"insert into usage_daily (day) values ({TODAY}) on conflict do nothing")
@@ -42,6 +43,7 @@ def _ask(db: psycopg.Connection, client: httpx.Client, key: str, name: str, para
         "insert into library_cache values (%s, " + TODAY + ", %s) on conflict (key) do update set day = excluded.day, body = excluded.body",
         (key, json.dumps(body, ensure_ascii=False)),
     )
+    db.execute(f"delete from library_cache where day <= {TODAY} - {KEEP_DAYS}")
     return body
 
 
@@ -81,4 +83,4 @@ def available(db: psycopg.Connection, client: httpx.Client, isbn: str, library: 
     def pick(body: dict) -> bool:
         return body["result"]["loanAvailable"] == "Y"
 
-    return _ask(db, client, f"loan:{isbn}:{library}", "bookExist", {"isbn13": isbn, "libCode": library}, pick)
+    return _ask(db, client, f"loan:{isbn}:{library}", "bookExist", {"isbn13": isbn, "libCode": library}, pick, days=1)

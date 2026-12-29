@@ -1,6 +1,6 @@
 const root = document.querySelector("main");
 const status = document.getElementById("shared");
-const SHOW = 3; // 한 번에 보여 줄 도서관 수. 대출 여부를 하나씩 물어야 해서 적게 둔다
+const SHOW = 3; // 한 번에 보여 줄 도서관 수
 let here = null; // [위도, 경도]. 이 페이지 안에서만 들고 있다
 let region = "";
 
@@ -137,12 +137,26 @@ document.querySelectorAll(".find").forEach((button) => {
       more();
     }
 
+    async function check(library, loan) {
+      loan.textContent = "확인 중";
+      let text = "전화로 확인";
+      try {
+        const { available } = await json(`${book}/${library.code}/loan`);
+        text = available ? "대출 가능" : "대출 중";
+        loan.classList.add(available ? "yes" : "no");
+      } catch {
+        // 한도가 찼거나 정보나루가 답하지 않을 때는 도서관 전화번호로 안내한다
+      }
+      const answer = el("b", text, { className: loan.className });
+      answer.setAttribute("role", "status");
+      loan.replaceWith(answer);
+    }
+
     function more() {
-      const mine = turn;
       for (const library of found.slice(shown, shown + SHOW)) {
         const row = el("li", "");
         const far = here && library.km !== Infinity ? (library.km < 1 ? `${Math.round(library.km * 100) * 10}m` : `${library.km.toFixed(1)}km`) : "";
-        const loan = el("b", "확인 중", { className: "loan" });
+        const loan = el("button", "대출 확인", { type: "button", className: "loan" });
         const head = el("p", "");
         head.append(el("strong", library.name), ` ${far}`, loan);
         const links = el("p", "");
@@ -154,12 +168,9 @@ document.querySelectorAll(".find").forEach((button) => {
         row.append(head, el("span", library.address), links);
         if (library.closed) row.append(el("span", `쉬는 날: ${library.closed}`));
         get("ul").append(row);
-        json(`${book}/${library.code}/loan`)
-          .then(({ available }) => {
-            loan.textContent = available ? "대출 가능" : "대출 중";
-            loan.classList.add(available ? "yes" : "no");
-          })
-          .catch(() => mine === turn && (loan.textContent = "전화로 확인"));
+        // 정보나루에 도서관마다 따로 물어야 해서 맨 위 한 곳만 바로 묻고, 나머지는 눌렀을 때 묻는다
+        loan.addEventListener("click", () => check(library, loan), { once: true });
+        if (library === found[0]) loan.click();
       }
       shown += SHOW;
       get(".more").hidden = shown >= found.length;
