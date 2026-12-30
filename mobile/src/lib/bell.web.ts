@@ -2,4 +2,5 @@
 export const allowed = async () => true;
 export const askAllowed = async () => !location.search.includes("denied");
 export const ring = async (times: number[]) => console.log("bells", JSON.stringify(times));
+export const probe = async () => "PC에서는 알림이 오지 않아요";
 export const useBellTap = (_open: () => void) => {};

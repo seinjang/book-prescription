@@ -22,5 +22,11 @@ export const notYet = (asks: Asks, isbn: string, now: number): Asks => ({
 /** 지금 물어볼 책 */
 export const toAsk = (asks: Asks, now: number) => Object.keys(asks).filter((isbn) => asks[isbn].due > 0 && asks[isbn].due <= now);
 
+/** 새로 예약할 것과 지울 예약. 이미 있는 예약은 건드리지 않는다 */
+export function plan(times: number[], booked: string[]) {
+  const want = times.map((time) => ({ id: `ask-${time}`, time }));
+  return { add: want.filter(({ id }) => !booked.includes(id)), drop: booked.filter((id) => !want.some((one) => one.id === id)) };
+}
+
 /** 알림을 보낼 시각. 같은 날 물을 책은 알림 하나로 묶인다. 아이폰은 64개까지만 예약할 수 있다 */
 export const bells = (asks: Asks, now: number) => [...new Set(Object.values(asks).map((ask) => ask.due))].filter((due) => due > now).sort((a, b) => a - b).slice(0, 60);

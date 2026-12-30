@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bells, match, notYet, toAsk, twoWeeks } from "./asks.ts";
+import { bells, match, notYet, plan, toAsk, twoWeeks } from "./asks.ts";
 
 const morning = new Date(2026, 11, 31, 9, 0).getTime();
 const night = new Date(2026, 11, 31, 23, 50).getTime();
@@ -31,4 +31,10 @@ test("아직 읽는 중이면 한 번만 더 묻는다", () => {
   const end = notYet(again, "가", twoWeeks(first));
   assert.deepEqual([toAsk(end, first + 90 * day), bells(end, first)], [[], []]);
   assert.deepEqual(match(end, ["가"], first + 90 * day), end); // 끝난 물음은 되살아나지 않는다
+});
+
+test("이미 있는 예약은 두고 달라진 것만 고친다", () => {
+  assert.deepEqual(plan([10, 20], ["ask-10", "예전 예약"]), { add: [{ id: "ask-20", time: 20 }], drop: ["예전 예약"] });
+  assert.deepEqual(plan([10], ["ask-10"]), { add: [], drop: [] });
+  assert.deepEqual(plan([], ["ask-10"]), { add: [], drop: ["ask-10"] });
 });

@@ -4,6 +4,7 @@ import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
 import { groups } from "@/lib/cabinet";
+import { probe } from "@/lib/bell";
 import { goKakao } from "@/lib/kakao";
 import { soon, stillReading, syncAsks, turnOff, turnOn } from "@/lib/reminder";
 import { images } from "@/made/images";
@@ -24,6 +25,7 @@ export default function My() {
   const [glad, setGlad] = useState(""); // 잘 됐을 때의 말
   const [open, setOpen] = useState<string | null>(null); // 펼친 책
   const [saving, setSaving] = useState(false);
+  const [test, setTest] = useState(""); // 시험용 단추의 결과
   const [sure, setSure] = useState(false);
   const [frame, setFrame] = useState(0); // 서재 그림의 움직임
   const still = useStill();
@@ -188,7 +190,12 @@ export default function My() {
             {shelf && (
               <>
                 <Button kind="line" label={bell.on ? "재진 알림 끄기" : "재진 알림 켜기"} onPress={toggleBell} style={{ marginHorizontal: 4 }} />
-                {__DEV__ && bell.on && <Button kind="line" label="(시험용) 1분 뒤에 묻기" onPress={() => save(soon())} style={{ marginHorizontal: 4 }} />}
+                {__DEV__ && bell.on && (
+                  <>
+                    <Button kind="line" label="(시험용) 1분 뒤에 묻기" onPress={async () => (await save(soon())) && setTest(await probe().catch(String))} style={{ marginHorizontal: 4 }} />
+                    <Words style={[white, { textAlign: "center" }]}>{test}</Words>
+                  </>
+                )}
                 <Words style={[white, { textAlign: "center" }]}>{shelf.linked ? "카카오에 묶어 둔 서재예요. 웹이나 다른 기기에서도 로그인하면 볼 수 있어요." : "서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요."}</Words>
                 {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout().then(() => turnOff(null)), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 서재가 열려요.")} style={{ marginHorizontal: 4 }} />}
                 <Pressable accessibilityRole="button" onPress={forget} style={{ minHeight: 44, justifyContent: "center" }}>
