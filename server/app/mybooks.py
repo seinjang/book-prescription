@@ -1,4 +1,4 @@
-"""내 서재. 로그인 없이 이 브라우저의 쿠키로 주인을 알아본다."""
+"""내 서재. 쿠키로 주인을 알아본다. 카카오로 로그인하면 다른 기기에서도 같은 쿠키를 받는다."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from collections import Counter
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, StringConstraints
 
-from . import rx
+from . import login, rx
 from .symptoms import SHELF, SYMPTOMS
 from .templating import templates
 
@@ -57,7 +57,7 @@ def find_book(db: psycopg.Connection, isbn: str) -> tuple:
 
 
 @router.get("/my")
-def my(request: Request):
+def my(request: Request, came: Annotated[str, Query(alias="login")] = ""):
     with rx.connect() as db:
         rows = db.execute(
             """select isbn13, title, author, "group", state, stars, note from my_books where owner_hash = %s
@@ -70,6 +70,7 @@ def my(request: Request):
     context = {
         "want": [book for book in books if book["state"] == "want"], "done": done,
         "title": reader_title([book["group"] for book in done]), "left": BEGINNER - len(done),
+        "login": login.is_open(), "linked": login.is_linked(request), "came": came,
     }  # fmt: skip
     page = templates.TemplateResponse(request, "my.html", context)
     page.headers["Cache-Control"] = "private, no-store"
@@ -119,7 +120,7 @@ def drop(request: Request, isbn: str) -> Response:
 
 @router.delete("/v1/me", status_code=204)
 def forget(request: Request) -> Response:
-    """이 브라우저로 남긴 처방전과 서재를 모두 지운다."""
+    """남긴 처방전과 서재를 모두 지운다. 로그인했으면 화면이 카카오로 한 번 더 가서 연결도 끊는다."""
     owner = rx.owner_hash(request)
     with rx.connect() as db, db.transaction():
         db.execute("delete from my_books where owner_hash = %s", (owner,))
@@ -127,4 +128,6 @@ def forget(request: Request) -> Response:
     log.info("forget")
     response = Response(status_code=204)
     response.delete_cookie(rx.OWNER)
+    if login.is_linked(request):
+        response.set_cookie(login.LEAVE, "1", max_age=600, httponly=True, secure=request.url.scheme == "https", samesite="lax")
     return response

@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import mybooks, rx
+from . import login, mybooks, rx
 from .libraries import REGIONS
 from .symptoms import GROUPS, SHELF, SYMPTOMS, Symptom, swap
 from .templating import templates
@@ -31,6 +31,7 @@ app = FastAPI(title="책 처방전", docs_url=None, redoc_url=None, openapi_url=
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(rx.router)
 app.include_router(mybooks.router)
+app.include_router(login.router)
 
 
 def find(slug: str) -> Symptom:
@@ -66,7 +67,8 @@ def brew(request: Request, slug: str):
 
 @app.get("/about")
 def about(request: Request):
-    return templates.TemplateResponse(request, "about.html", {"worry": rx.is_open(), "contact": os.environ.get("BP_CONTACT")})
+    context = {"worry": rx.is_open(), "login": login.is_open(), "contact": os.environ.get("BP_CONTACT")}
+    return templates.TemplateResponse(request, "about.html", context)
 
 
 @app.get("/gift/{slug}")

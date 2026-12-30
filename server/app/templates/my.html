@@ -12,6 +12,14 @@
 {% if size == 2 and book.cover.startswith("blank") %}{% set short = book.title.split(" : ")[0] %}<figcaption{% if short | length > 11 %} class="long"{% endif %} aria-hidden="true">{{ short }}</figcaption>{% endif %}
 </figure>
 {% endmacro %}
+{% if login and not linked %}
+<div class="tie">
+<p role="status">{% if came == "failed" %}로그인하지 못했다냥. 다시 눌러 봐라냥{% elif want or done %}서재 잃어버리지 않게 카카오로 묶어 둘까냥?{% else %}묶어 둔 서재가 있으면 불러오겠다냥{% endif %}</p>
+<a class="kakao" href="{{ url_for('start').path }}">카카오 로그인</a>
+</div>
+{% elif linked and came == "done" %}
+<div class="tie"><p role="status">서재를 카카오에 잘 묶어 뒀다냥!</p></div>
+{% endif %}
 <section>
 <h2>다 읽은 책 <b>{{ done | length }}권</b></h2>
 {% if done %}
@@ -57,7 +65,12 @@
 <p id="shared" role="status"></p>
 <a class="btn" href="{{ url_for('worry').path }}">새 처방 받기</a>
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 가기</a>
+{% if linked %}
+<p class="notice">카카오에 묶어 둔 서재예요. 다른 기기에서도 로그인하면 볼 수 있어요.</p>
+<form method="post" action="{{ url_for('logout').path }}"><button class="ghost">로그아웃</button></form>
+{% else %}
 <p class="notice">서재는 지금 쓰는 브라우저에서만 보여요. 쿠키를 지우거나 다른 기기에서 열면 볼 수 없어요.</p>
-<button type="button" class="tiny" id="forget">내 기록 모두 지우기</button>
+{% endif %}
+<button type="button" class="tiny" id="forget"{% if login and linked %} data-next="{{ url_for('start').path }}"{% endif %}>내 기록 모두 지우기</button>
 </div>
 {% endblock %}

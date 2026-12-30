@@ -277,6 +277,10 @@ button:disabled { opacity: .5; cursor: default; }
 .my section { margin: 0 4px; }
 .my section h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
 .my section h2 b { color: #ffe7a8; }
+.tie { margin: 0 4px; padding: 14px; background: var(--paper); box-shadow: var(--box); color: var(--ink); text-align: center; }
+.tie p { font-weight: 600; }
+/* 카카오가 정한 단추 색, 글꼴, 모서리라 다른 단추와 다르다 */
+.kakao { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 10px; border-radius: 12px; background: #fee500; color: rgb(0 0 0 / .85); font: 600 16px/1 system-ui, sans-serif; text-decoration: none; }
 .spines { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 3px; margin-bottom: 12px; padding: 0 8px; background: repeating-linear-gradient(#2a1a24 0 142px, var(--ink) 142px 145px, #c48a5e 145px 148px, #8a5240 148px 157px, var(--ink) 157px 160px); box-shadow: inset 0 0 0 4px #6b4338, 0 0 0 4px var(--ink); }
 .spine { width: 43px; height: var(--tall); margin: calc(142px - var(--tall)) 0 18px; padding: 13px 0; border: 0; background: linear-gradient(#f6c453 0 0) 0 7px / 100% 3px no-repeat, linear-gradient(#f6c453 0 0) 0 calc(100% - 7px) / 100% 3px no-repeat, linear-gradient(90deg, var(--light) 0 4px, var(--base) 4px 34px, var(--dark) 34px); box-shadow: inset 0 0 0 3px var(--ink); color: #fff; cursor: pointer; position: relative; top: 0; transition: top .2s steps(4, end); }
 .spine:focus-visible { top: -8px; }

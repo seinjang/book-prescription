@@ -49,5 +49,6 @@ forget.addEventListener("click", async () => {
     forget.textContent = "처방전과 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요";
     return;
   }
-  if (await send("DELETE", "/v1/me")) location.assign("/");
+  // 카카오로 로그인했으면 카카오에 들러 연결까지 끊고 첫 화면으로 온다
+  if (await send("DELETE", "/v1/me")) location.assign(forget.dataset.next || "/");
 });
