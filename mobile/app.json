@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "책 처방전",
+    "slug": "book-prescription",
+    "scheme": "bookrx",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#191430",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.maycausereading.app"
+    },
+    "android": {
+      "package": "com.maycausereading.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#f7b52e",
+        "foregroundImage": "./assets/icon-android.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#191430"
+        }
+      ]
+    ]
+  }
+}
