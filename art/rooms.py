@@ -308,23 +308,6 @@ def blank(group, flag):
     return im
 
 
-def desk():
-    """고민 쓰는 화면 아래의 책상 소품."""
-    im = Image.new("RGBA", (130, 34))
-    p = Pen(im)
-    P.candle(im, 8, 32, 14)
-    p = Pen(im)
-    p.rect(26, 22, 38, 32, "#46a5bb", O)
-    p.rect(29, 18, 35, 22, "#1c5d75", O)
-    p.line("#96e4ee", 28, 24, 28, 30)
-    p.line(O, 33, 18, 44, 2, w=5)
-    p.line("#fff4dc", 33, 18, 44, 2, w=3)
-    p.line("#d9b98a", 33, 19, 44, 3)
-    for i, (c, w) in enumerate((("#d95f78", 13), ("#f6c453", 11), ("#8d6cda", 12))):
-        p.rect(62 - w, 28 - i * 5, 62 + w, 32 - i * 5, c, O)
-        p.line("#fff4dc", 62 + w - 5, 30 - i * 5, 62 + w - 1, 30 - i * 5)
-    return im
-
 
 def library():
     """PC 화면 양옆에 까는 어두운 서가."""

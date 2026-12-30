@@ -110,6 +110,16 @@ def scene(pose='idle',step=None):
     d.ellipse((8,66,70,81),fill=H('#4a5280'),outline=H(O));d.arc((9,67,69,80),20,160,fill=H('#7079a8'))
     kitty.paws(im,10,35,pose)
     return im
+def wide():
+    """작은 화면에서 장면을 줄여도 양옆이 비지 않게 벽과 바닥을 20칸씩 더 그린다."""
+    im=Image.new('RGBA',(SW+40,SH),H('#2a2148'));d=ImageDraw.Draw(im);R=lambda a,c,o=None:d.rectangle(a,fill=H(c),outline=H(o) if o else None)
+    for y in range(0,104,8):
+        for x in range(20-36-(y//8%2)*9,SW+40,18):R((x,y,x+17,y+7),'#30264f','#231b3d')
+    R((0,104,SW+40,SH),'#4b3140');d.line((0,104,SW+40,104),fill=H(O))
+    for y in(109,114):d.line((0,y,SW+40,y),fill=H('#35233a'))
+    P.glow(im,59,74,44,'#ffb84d',34);d=ImageDraw.Draw(im)
+    for x0,x1 in((-1,22),(96,SW+40)):R((x0,63,x1,65),'#94604a',O)
+    im.alpha_composite(scene().crop((1,0,SW-1,SH)),(21,0));return im
 def liquid(c,dk,lt):
     im=Image.new('RGBA',(54,12));d=ImageDraw.Draw(im);d.ellipse((0,0,53,11),fill=H(c),outline=H(dk))
     d.arc((3,2,50,9),190,300,fill=H(lt));d.line((14,7,22,7),fill=H(lt));d.line((33,4,37,4),fill=H(lt));d.line((38,8,40,8),fill=H(lt));d.arc((22,4,34,8),0,360,fill=H(dk));return im
@@ -132,7 +142,7 @@ wlwwwwwwww
 ..wwwwww..
 ...wwww...
 ....ww....'''
-    out={'scene':scene(),'ladle':ladle(),'fire0':fire(0),'fire1':fire(1),'potion':P.bottle(0)}
+    out={'scene':wide(),'ladle':ladle(),'fire0':fire(0),'fire1':fire(1),'potion':P.bottle(0)}
     C=[('#d95f78','#8b2f4c','#ffc2cd'),('#8d6cda','#4a3190','#d9c9ff'),('#46a5bb','#1c5d75','#b9f1f7'),('#dfa03d','#8a4d12','#ffe7a8'),('#7be06a','#2e6b3a','#d6ffc4')]
     for i,c in enumerate(C):out[f'liq{i}']=liquid(*c)
     for n in('star','fur','moonl','mark','note'):out[n]=D.icon(n)

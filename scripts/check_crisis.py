@@ -8,9 +8,11 @@ from __future__ import annotations
 import sys
 
 import httpx
+from build_profiles import ROOT, llm, load_env, rest  # server 폴더를 찾게 해 주므로 app보다 먼저 부른다
+
+# isort: split
 from app.crisis import has_risk_phrase
 from app.engine import READ, Need
-from build_profiles import ROOT, llm, load_env, rest
 
 FILES = {"crisis.txt": True, "crisis_indirect.txt": True, "normal.txt": False}
 

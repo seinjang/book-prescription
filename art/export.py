@@ -26,16 +26,14 @@ BOLD = str(fonts / "Galmuri11-Bold.ttf")
 for old in IMG.glob("book-*.png"):
     old.unlink()
 bottles = [potion.bottle(i) for i in range(len(SYMPTOMS))]
-potion.scene(rows=3, glows=False).save(IMG / "cabinet.png")
-for name, make, dx, dy in (("cabinet", lambda pose, step: potion.scene(3, False, pose, step), 0, 0), ("brew", brew.scene, 10, 35)):
+potion.scene(glows=False).save(IMG / "cabinet.png")
+for name, make, dx, dy in (("cabinet", lambda pose, step: potion.scene(2, False, pose, step), 0, 0), ("brew", brew.scene, 10, 35)):
     faces, tails = kitty.strips(make, dx, dy)
     faces.save(IMG / f"cat-{name}.png")
     tails.save(IMG / f"tail-{name}.png")
 kitty.calm_strip(side=True).save(IMG / "aegi-shelf.png")
-kitty.calm_strip().save(IMG / "aegi-desk.png")
 kitty.calm_strip(body=True).save(IMG / "aegi-floor.png")
 kitty.peek().save(IMG / "kkami-peek.png")
-rooms.desk().save(IMG / "desk.png")
 rooms.library().save(IMG / "library.png")
 rooms.strip("study").save(IMG / "room-study.png")
 rooms.present(False).save(IMG / "potion-gift.png")
@@ -50,6 +48,21 @@ for name, image in brew.build().items():
         image.save(IMG / f"brew-{name}.png")
 for i, (_, image, _, _) in enumerate(gift.icons()):
     image.save(IMG / f"ing{i}.png")
+
+def emblem(key):
+    """장면을 아직 그리지 않은 책의 표지. 처방 문장만 새긴다."""
+    flag = Image.open(IMG / f"flag-{key}.png").convert("RGB").resize((32, 40), 0)
+
+    def scene(d):
+        d.rectangle((covers.X0, covers.Y0, covers.X1, covers.Y1), fill=GROUPS[key].dark)
+        covers.disc(d, 44, 75, 21, GROUPS[key].base, "#f6c453")
+        for x in range(20):
+            for y in range(20):
+                if (x - 9.5) ** 2 + (y - 9.5) ** 2 < 85:
+                    d.rectangle((25 + x * 2, 56 + y * 2, 26 + x * 2, 57 + y * 2), fill=flag.getpixel((6 + x, 9 + y)))
+
+    return scene
+
 
 def preview(bottle, group, line, path, top="지금 나에게 필요한 건", main=None, end="너는 지금 뭐가 필요하냥?"):
     small = Image.new("RGBA", (120, 63), "#191430")
@@ -79,7 +92,7 @@ for i, symptom in enumerate(SYMPTOMS):
             scene, title = covers.COVERS[book.cover]
             font = ImageFont.truetype(BOLD, 12)
         else:
-            scene = scenes.SCENES[book.cover[-5:]]  # 책을 더하면 scenes.py에 장면도 그린다
+            scene = scenes.SCENES.get(book.cover[-5:]) or emblem(symptom.group)  # 책을 더하면 scenes.py에 장면도 그린다
             title, font = covers.wrap(book.title, fonts)
         covers.cover(scene, title, group, font).quantize(32).save(IMG / f"book-{book.cover}.png")
     preview(bottles[i], group, symptom.name, IMG / f"og-{symptom.slug}.png")

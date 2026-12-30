@@ -119,6 +119,15 @@ def test_unknown_addresses_are_404_pages(me):
         assert response.status_code == 404 and "그런 물약은 없다냥" in response.text, path
 
 
+def test_only_given_prescriptions_count(me, ai, db):
+    ai(FakeAI(picks(1, 2), ambiguous=True))
+    for _ in range(4):
+        assert send(me).json() == {"status": "ask"}
+    ai(FakeAI(picks(99), picks(99)))
+    assert send(me, answer="skip").status_code == 503
+    assert {row[0] for row in db.execute("select count from visits_daily").fetchall()} == {0}
+
+
 LIBRARY = {
     "libCode": "111111", "libName": "가까운도서관", "address": "대구광역시 중구 2&middot;28길 9",
     "tel": "02-1", "closed": "월", "homepage": "", "latitude": "35.8", "longitude": "128.5",

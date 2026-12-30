@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: #0f0c20; color: #fff; font: 16px/1.6 "IBM Plex Sans KR", sans-serif; word-break: keep-all; }
-main { width: 390px; min-height: 100vh; margin: 0 auto; background: #191430; display: flex; flex-direction: column; }
+main { width: 390px; min-height: 100vh; min-height: 100svh; margin: 0 auto; background: #191430; display: flex; flex-direction: column; }
 h1, p, dl, dd { margin: 0; }
 a { color: inherit; }
 b { font-weight: 600; }
@@ -23,25 +23,29 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .notice { font-size: 14px; color: #e4dcf7; }
 .notice a { color: #fff; font-weight: 600; }
 
-/* 약장 */
-.shelf { position: relative; height: 759px; }
+/* 약장. 휴대폰 한 화면에 물약과 단추가 모두 보이게 한다 */
+.shelf { position: relative; height: 471px; flex-shrink: 0; }
 .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hello { position: absolute; left: 174px; top: 60px; width: 204px; }
+.hello { position: absolute; left: 174px; top: 28px; width: 204px; }
 .hello h1 { font-size: 24px; line-height: 1.4; }
-.hello p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #e4dcf7; }
-.jar { position: absolute; width: 174px; height: 189px; text-decoration: none; }
+.hello p { margin-top: 2px; font-size: 15px; line-height: 1.5; color: #e4dcf7; }
+.jar { position: absolute; width: 120px; height: 144px; text-decoration: none; }
 /* 병 뒤의 은은한 빛. 도트 그림에 맞춰 경계를 계단처럼 둔다 */
-.jar::before { content: ""; position: absolute; left: 6px; top: 0; width: 162px; height: 144px; opacity: .3; background: radial-gradient(circle at 50% 62%, var(--base) 0 36px, color-mix(in srgb, var(--base) 65%, transparent) 36px 58px, color-mix(in srgb, var(--base) 35%, transparent) 58px 80px, transparent 80px); }
-.pot { position: absolute; left: 21px; top: 0; width: 132px; height: 144px; }
-.label { position: absolute; left: 3px; top: 150px; width: 168px; height: 36px; display: flex; align-items: center; justify-content: center; background: #f3dfb4; border-bottom: 3px solid #c9a06a; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.jar::before { content: ""; position: absolute; left: 6px; top: 0; width: 108px; height: 99px; opacity: .3; background: radial-gradient(circle at 50% 62%, var(--base) 0 24px, color-mix(in srgb, var(--base) 65%, transparent) 24px 39px, color-mix(in srgb, var(--base) 35%, transparent) 39px 54px, transparent 54px); }
+.pot { position: absolute; left: 16px; top: 0; width: 88px; height: 96px; }
+.label { position: absolute; left: 4px; top: 102px; width: 112px; height: 36px; padding: 0 8px; display: flex; align-items: center; justify-content: center; background: #f3dfb4; border-bottom: 3px solid #c9a06a; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 16px; letter-spacing: -.3px; text-align: center; text-wrap: balance; }
 .bub { position: absolute; width: 3px; height: 3px; background: var(--light); opacity: 0; animation: bub 3s steps(12, end) infinite; }
 .bub.big { width: 6px; height: 6px; }
 .jar:hover .pot, .jar:focus-visible .pot { animation: shake .4s steps(4, end) 2 forwards; }
-.foot { padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; }
+.foot { flex: 1; padding: 18px 20px 6px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.foot .btn { min-height: 52px; }
+.foot .tiny { margin-top: -8px; }
 .foot .btn { width: calc(100% - 8px); margin: 0 4px; }
 
 /* 조제 */
-.stage { --bubble: #7be06a; position: relative; height: 590px; overflow: hidden; }
+.stage { --bubble: #7be06a; position: relative; height: 472px; flex-shrink: 0; overflow: hidden; }
+.pan { position: relative; width: 390px; height: 590px; margin: 0 auto; zoom: .8; }
+.wall { position: absolute; left: -100px; top: 0; width: 590px; height: 590px; }
 .liquid { position: absolute; left: 60px; top: 340px; width: 270px; height: 60px; }
 .fire { position: absolute; left: 110px; top: 495px; width: 170px; height: 70px; }
 .f0, .f1 { animation: flick .5s step-end infinite; }
@@ -56,20 +60,32 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .bubble { position: absolute; left: 24px; top: 28px; width: 342px; min-height: 104px; padding: 14px 16px; background: var(--paper); box-shadow: var(--box); color: var(--ink); display: flex; align-items: center; justify-content: center; text-align: center; }
 .bubble p { font-size: 24px; line-height: 1.45; }
 .bubble::after { content: ""; position: absolute; left: 163px; bottom: -16px; width: 16px; height: 16px; background: var(--paper); box-shadow: -4px 0 0 var(--ink), 4px 0 0 var(--ink), 0 4px 0 var(--ink); }
-.tray { flex: 1; padding: 20px 16px; border-top: 4px solid var(--ink); }
-.tray h1 { font-size: 17px; font-weight: 600; line-height: 1.5; }
-.tray p { font-size: 14px; line-height: 1.5; color: #d5cbee; }
-.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
-.slots button { min-height: 104px; padding: 10px 0; border: 0; border-bottom: 5px solid #94604a; background: #2f2553; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 500 15px/1.3 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
+.tray { flex: 1; padding: 12px 16px 6px; border-top: 4px solid var(--ink); }
+.tray h1 { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.tray p { line-height: 1.5; color: #d5cbee; }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.slots button { min-height: 90px; padding: 6px 0; border: 0; border-bottom: 5px solid #94604a; background: #2f2553; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 14px/1.3 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
 .slots button:hover img, .slots button:active img { transform: translateY(-4px); }
 .skip { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; color: #d5cbee; }
 .tray .recipe { margin-bottom: 18px; text-align: center; font-size: 16px; }
 .tray .btn { width: calc(100% - 8px); margin: 0 4px; }
 
+@media (min-height: 800px) {
+  .stage { height: 590px; }
+  .pan { zoom: 1; }
+  .foot { justify-content: flex-start; }
+}
+@media (max-height: 620px) {
+  .shelf { margin-top: -20px; }
+  .foot { padding-top: 10px; gap: 8px; }
+  .stage { height: 401px; }
+  .pan { zoom: .68; }
+}
+
 /* 처방전 */
 .rx { background: var(--dark) var(--tile) 0 0 / 102px 72px; image-rendering: pixelated; padding: 0 20px 28px; gap: 28px; }
 /* 방 그림은 네 장이 옆으로 이어져 있다 */
-.room { position: relative; height: 240px; margin: 0 -20px; flex-shrink: 0; background: var(--room) 0 0 / 1560px 240px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); animation: room 2.4s steps(4) infinite; }
+.room { position: relative; height: 192px; margin: 0 -20px; flex-shrink: 0; background: var(--room) 0 100% / 1560px 240px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); animation: room 2.4s steps(4) infinite; }
 .room.warmth { animation-duration: 3.6s; }
 .room.wisdom { animation-duration: 5.2s; }
 .room.adventure { animation-duration: 3.2s; }
@@ -159,10 +175,9 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 /* 애기. 누르는 자리는 머리만 하고 그림은 꼬리까지 그린다. 표정은 아홉 칸 */
 .aegi { --pose: 0; position: absolute; width: 72px; height: 54px; padding: 0; border: 0; background: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .aegi i { position: absolute; left: -24px; top: -6px; width: 102px; height: 138px; background: calc(var(--pose) * 100% / 8) 0 / 900% 100%; image-rendering: pixelated; pointer-events: none; }
-.on-shelf { left: 150px; top: 453px; width: 96px; }
-.on-shelf i { left: -3px; background-image: url(img/aegi-shelf.png); }
-.on-desk { left: 306px; top: 45px; }
-.on-desk i { background-image: url(img/aegi-desk.png); }
+.on-shelf { left: 276px; top: 117px; width: 102px; height: 60px; }
+.on-shelf i { left: 0; top: 0; background-image: url(img/aegi-shelf.png); }
+.hero .on-shelf { top: 105px; }
 .on-floor { left: 268px; top: 450px; width: 120px; height: 120px; }
 .on-floor i { left: -40px; top: -10px; width: 170px; height: 230px; background-image: url(img/aegi-floor.png); }
 .aegi.bite::after { content: "앙!"; position: absolute; left: 50%; top: -26px; padding: 0 6px; background: var(--paper); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); color: var(--ink); font: 700 16px/22px Galmuri, monospace; opacity: 0; animation: nip 2s steps(20, end); }
@@ -179,13 +194,13 @@ a:focus-visible, button:focus-visible { outline: 4px solid #46a5bb; outline-offs
 .worry { background: #4b2736 var(--tile) 0 0 / 102px 72px; image-rendering: pixelated; }
 .hero { position: relative; height: 162px; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 0 var(--ink); }
 .hello h1:focus { outline: none; }
-.panel { padding: 28px 24px 20px; display: flex; flex-direction: column; gap: 18px; }
-.letter { position: relative; padding: 18px 16px 0; background: #fff6de; box-shadow: var(--box); color: var(--ink); }
+.panel { padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px; }
+.letter { position: relative; padding: 14px 16px 0; background: #fff6de; box-shadow: var(--box); color: var(--ink); }
 /* 모서리에 붙인 발바닥 우표 */
 .letter::after { content: ""; position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; background: url(img/ing18.png) center / 32px 32px no-repeat #46a5bb; box-shadow: inset 0 0 0 3px #fff6de, 0 0 0 3px #1c5d75; image-rendering: pixelated; }
 .letter label { display: block; padding-right: 64px; font-size: 15px; line-height: 1.5; color: #46516b; }
 .letter label strong { display: block; margin-bottom: 4px; font: 700 20px/1.4 Galmuri, monospace; color: #8b2f4c; }
-.letter textarea { display: block; width: 100%; height: 178px; margin-top: 12px; padding: 0 2px; border: 0; border-radius: 0; resize: vertical; background: repeating-linear-gradient(transparent 0 30px, #e0c9a0 30px 32px) local; color: var(--ink); font: 16px/32px "IBM Plex Sans KR", sans-serif; }
+.letter textarea { display: block; width: 100%; height: 130px; margin-top: 10px; padding: 0 2px; border: 0; border-radius: 0; resize: vertical; background: repeating-linear-gradient(transparent 0 30px, #e0c9a0 30px 32px) local; color: var(--ink); font: 16px/32px "IBM Plex Sans KR", sans-serif; }
 .letter textarea::placeholder { color: #75684f; }
 textarea:focus-visible, select:focus-visible { outline: 4px solid #46a5bb; outline-offset: 4px; }
 .letter textarea:focus-visible { outline: none; }
@@ -200,7 +215,6 @@ textarea:focus-visible, select:focus-visible { outline: 4px solid #46a5bb; outli
 .choice span { color: #46516b; }
 button.skip { border: 0; background: none; font: 15px/1.5 "IBM Plex Sans KR", sans-serif; text-decoration: underline; cursor: pointer; }
 #desk { flex: 1; display: flex; flex-direction: column; }
-.desk { position: relative; margin-top: auto; flex-shrink: 0; }
 
 /* 내 처방전 */
 .diagnosis { margin: 0 4px; }

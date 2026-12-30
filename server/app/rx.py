@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, StringConstraints
 
-from . import engine, libraries, llm
+from . import engine, libraries, limits, llm
 from .crisis import has_risk_phrase
 from .symptoms import GROUPS, SHELF
 from .templating import templates
@@ -99,7 +99,11 @@ def create(request: Request, worry: Worry):
     owner = hashed(token)
     try:
         with connect() as db, httpx.Client() as client:
-            result = engine.prescribe(db, client, worry.text, worry.answer, owner, worry.request_id)
+            try:
+                result = engine.prescribe(db, client, worry.text, worry.answer, owner, worry.request_id)
+            except llm.LLMError:
+                limits.return_visit(db, owner)
+                raise
             if isinstance(result, engine.Prescribed):
                 group = db.execute('select "group" from prescriptions where id = %s', (result.id,)).fetchone()[0]
                 db.execute(CLEAN)

@@ -4,8 +4,8 @@ import psycopg
 from app import limits
 
 
-def test_eleventh_visit_blocked(db):
-    assert [limits.count_visit(db, "a") for _ in range(11)] == [True] * 10 + [False]
+def test_fourth_visit_blocked(db):
+    assert [limits.count_visit(db, "a") for _ in range(4)] == [True] * 3 + [False]
     assert limits.count_visit(db, "b")
 
 
@@ -20,7 +20,7 @@ def test_parallel_reservations_never_exceed_cap(db, database_url):
 
 def test_yesterday_does_not_count(db):
     db.execute(f"insert into usage_daily values ({limits.TODAY} - 1, 1000)")
-    db.execute(f"insert into visits_daily values ({limits.TODAY} - 1, 'a', 10)")
+    db.execute(f"insert into visits_daily values ({limits.TODAY} - 1, 'a', 3)")
     assert limits.reserve_cost(db, 1000) and limits.count_visit(db, "a")
 
 

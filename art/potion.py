@@ -21,8 +21,13 @@ def s_hex(d): d.polygon([(14,18),(30,18),(38,32),(30,46),(14,46),(6,32)],fill=25
 def s_tear(d): ell(d,22,34,13,12);d.polygon([(19,12),(25,12),(34,30),(10,30)],fill=255);d.rectangle((18,10,26,18),fill=255);return 18,26,10,27,(22,35)
 def s_long(d): d.rounded_rectangle((10,26,34,46),7,fill=255);d.rectangle((17,10,27,28),fill=255);return 17,27,10,24,(22,36)
 def s_dome(d): d.pieslice((5,14,39,48),180,360,fill=255);d.rounded_rectangle((5,30,39,46),3,fill=255);d.rectangle((17,9,27,18),fill=255);return 17,27,9,24,(22,35)
-SH=[s_round,s_cone,s_eye,s_square,s_vial,s_bell,s_hour,s_orb,s_heart,s_gourd,s_hex,s_tear,s_long,s_dome,s_bell,s_hex,s_orb,s_round,s_vial,s_dome]
-GR=[0,3,1,1,2,0,3,2,0,3,0,0,1,1,1,2,2,2,3,3]
+def s_jar(d): d.rounded_rectangle((6,17,38,46),7,fill=255);d.rectangle((12,11,32,20),fill=255);return 12,32,11,23,(22,34)
+def s_moon(d): ell(d,22,31,17,15);d.rectangle((18,8,26,20),fill=255);d.polygon([(5,40),(39,40),(34,46),(10,46)],fill=255);return 18,26,8,24,(22,33)
+def s_twin(d): ell(d,14,34,10,12);ell(d,30,34,10,12);d.rectangle((14,22,30,46),fill=255);d.rectangle((17,10,27,26),fill=255);return 17,27,10,26,(22,35)
+def s_urn(d): d.polygon([(11,17),(33,17),(39,27),(29,46),(15,46),(5,27)],fill=255);d.rectangle((16,9,28,20),fill=255);return 16,28,9,22,(22,31)
+SH=[s_round,s_cone,s_eye,s_square,s_vial,s_bell,s_hour,s_orb,s_heart,s_gourd,s_hex,s_tear,s_long,s_dome,s_bell,s_hex,s_orb,s_round,s_vial,s_dome,
+    s_jar,s_long,s_gourd,s_tear,s_moon,s_urn,s_square,s_twin,s_hex,s_dome,s_bell,s_urn,s_moon,s_jar,s_cone,s_square,s_dome,s_bell,s_twin,s_urn]
+GR=[0,3,1,1,2,0,3,2,0,3,0,0,1,1,1,2,2,2,3,3]+[0]*5+[1]*5+[2]*5+[3]*5
 M=['''
 ...ww.....
 ..wwwww...
@@ -194,7 +199,205 @@ wwkkwwkkwww
 wwwkwwwkwww
 .wwwwwwwww.
 .....www...
-......ww...''']
+......ww...''',
+# 여기부터 2026-12-30에 더한 20종
+'''
+.w.......w.
+.ww.....ww.
+.wwwwwwwww.
+wwwwwwwwwww
+wwkwwwwwkww
+wwkwwwwwkww
+wwwwwkwwwww
+.wwwkwkwww.
+..wwwwwww..''','''
+...w...w...
+....w.w....
+wwwwwwwwwww
+wkkkkkkkkww
+wkllkkkkkkw
+wklkkkkkkww
+wkkkkkkkkkw
+wkkkkkkkkww
+wwwwwwwwwww
+..ww...ww..''','''
+wwwwwwwww
+wkkkkkkkw
+wkkkllkkw
+wkkkllkkw
+wkwkkkkww
+wwwwkwwww
+wkkkkkkkw
+wwwwwwwww
+wwwwwwwww
+wwwwwwwww''','''
+....w....
+...www...
+...www...
+..wwwww..
+.wwwwwww.
+wwwwwwwww
+wlwwwwwww
+wllwwwwww
+.wllwwww.
+..wwwww..''','''
+.....w.....
+...wwwww...
+.wwwwwwwww.
+wwwwwwwwwww
+wwkwwkwwkww
+w....w....w
+.....w.....
+.....w.....
+...w.w.....
+...www.....''','''
+...wwwww...
+..wwwwwww..
+.wwwwkwwww.
+wwwwkkkkwww
+wwwkwkwwwww
+wwwwkkkwwww
+wwwwwkwkwww
+wwwkkkkwwww
+.wwwwkwwww.
+..wwwwwww..''','''
+wwwwwwwwwww
+wkkkkwkkkkw
+wkllkwwwwww
+wkllkwkkkkw
+wkkkkwwwwww
+wwwwwwwwwww
+wkkkkkkkkkw
+wwwwwwwwwww
+wkkkkkkkwww
+wwwwwwwwwww''','''
+..wwwwww..
+.ww....ww.
+ww..ww..ww
+w..wwww..w
+w.ww..w..w
+w.w..ww..w
+w.wwww..ww
+w......ww.
+ww....ww..
+.wwwwww...''','''
+.wwwwwwww.
+wwwwwwwwww
+wwkkwwkkww
+wwkkwwkkww
+wwwwwwwwww
+wwwwwwwwww
+wwwkkkkwww
+wwkwwwwkww
+wwwwwwwwww
+.wwwwwwww.''','''
+..wwwww....
+.ww...ww...
+ww.l...ww..
+w.l.....w..
+w.......w..
+ww.....ww..
+.ww...www..
+..wwwwwwww.
+.......wwww
+........www''','''
+....wwwwwww
+....wwwwwww
+....w.....w
+....w.....w
+....w.....w
+.wwww..wwww
+wwwww.wwwww
+wwwww.wwwww
+.www...www.''','''
+wwwwwwwwwww
+wkkkkkkkkkw
+wkllkkkkkkw
+wkllkkwkkkw
+wkkkkwwwkkw
+wkkwwwwwwkw
+wkwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww''','''
+...........ww
+....wwwww.www
+...wwwwwwwwl.
+..wwwwwwwwl..
+..wwkwwwllw..
+..wwwwllwww..
+..wllllwwkw..
+.lllwwwwww...
+www.wwwww....
+ww...........''','''
+..ww...ww..
+.wwww.wwww.
+.wwwwwwwww.
+..wwwwwww..
+....www....
+.....w.....
+.wwwwwwwww.
+..wwwwwww..
+..wwwwwww..
+...wwwww...''','''
+w.w.www.w.w
+wwwwwwwwwww
+wwwwwwwwwww
+.wwwwwwwww.
+..wwwwwww..
+..wwkkkww..
+..wkkkkkw..
+..wkkkkkw..
+.wwkkkkkww.
+wwwwwwwwwww''','''
+...wwwww...
+...w...w...
+wwwwwwwwwww
+wwwwwwwwwww
+.kkkkkkkkk.
+.wwwwwwwww.
+.wwwkkkwww.
+.wwwwwwwww.
+.wwwwwwwww.
+.wwwwwwwww.''','''
+...ww......
+...www.....
+...wkww....
+...wwkww...
+wwwwwwkwwww
+wwwwwwwwwww
+wwwwwwwwwww
+kkkkkkkkkkk
+wwwwwwwwwww''','''
+.........w.
+......www.w
+..wwwwwww.w
+wwwwwwwww.w
+wwwwwwwww.w
+wwwwwwwww.w
+..wwwwwww.w
+..ww..www.w
+..ww.....w.
+..ww.......''','''
+.....www...
+....wwwww..
+...wwkkwww.
+...wwkkwww.
+..wwwwwwww.
+.wwwwwwww..
+wwwwwwww...
+ww.www.....
+.l.ww......
+ll..w......''','''
+..w.....w..
+.ww.www.ww.
+..wwwwwww..
+.wwwwkwwww.
+.wwwwkwwww.
+.wwwwkkkww.
+.wwwwwwwww.
+.wwwwwwwww.
+..wwwwwww..
+.ww.....ww.''']
 def bottle(i,cork=True):
     base,dark,light=map(H,G[GR[i]]);m=Image.new('L',(W,HT));x0,x1,top,lv,(cx,cy)=SH[i](ImageDraw.Draw(m))
     im=Image.new('RGBA',(W,HT));out=m
@@ -241,7 +444,7 @@ def bottle(i,cork=True):
     else:
         if cork:d.rectangle((x0+1,top-6,x1-1,top),fill=H('#b9794f'),outline=H(O));d.line((x0+2,top-5,x1-2,top-5),fill=H('#e0a878'));px[x0+4,top-3]=px[x1-3,top-2]=H('#8a5240')
         d.rectangle((x0-2,top,x1+2,top+3),fill=mix(H('#2b2850'),light,.6),outline=H(O));d.line((x0-1,top+1,x1,top+1),fill=light)
-        if i in(0,3,5,9,11,14,17,19):                                                         # 목에 묶은 끈
+        if i in(0,3,5,9,11,14,17,19,22,25,27,31,34,37):                                                         # 목에 묶은 끈
             c=H(G[(GR[i]+3)%4][0]);d.rectangle((x0,top+6,x1,top+7),fill=c);d.line((x1,top+8,x1+2,top+11),fill=c);d.line((x1-2,top+8,x1-1,top+12),fill=c)
     return im
 def glow(im,x,y,r,c,a):
@@ -258,15 +461,15 @@ def web(d,x,y,s,r):
     for a in(0,.4,.8,1.2,1.57):d.line((x,y,x+s*r*math.cos(a),y+r*math.sin(a)),fill=c)
     for q in(.4,.75):
         p=[(x+s*r*q*math.cos(a),y+r*q*math.sin(a)) for a in(0,.4,.8,1.2,1.57)];d.line(p,fill=c)
-HEAD,ROW,SW=58,64,130;SHT=HEAD+ROW*5+3
-def scene(rows=5,glows=True,pose='idle',step=None):
+HEAD,ROW,SW=58,48,130
+def scene(rows=2,glows=True,pose='idle',step=None):
     SHT=HEAD+ROW*rows+3
     im=Image.new('RGBA',(SW,SHT),H('#2a2148'));d=ImageDraw.Draw(im);R=lambda a,c,o=None:d.rectangle(a,fill=H(c),outline=H(o) if o else None)
     for y in range(0,HEAD,8):                                                      # 돌벽
         for x in range(-(y//8%2)*9,SW,18):R((x,y,x+17,y+7),'#30264f','#231b3d')
     glow(im,29,46,40,'#7be06a',46)
     d.line((62,0,SW,0),fill=H('#6b4338'))
-    for x,c in((70,'#5f9a52'),(84,'#8d6cda'),(98,'#4e8a4a'),(112,'#d95f78')):        # 말린 약초
+    for x,c in((102,'#8d6cda'),(112,'#4e8a4a'),(122,'#d95f78')):        # 말린 약초
         d.line((x,0,x,4),fill=H('#c9a06a'));R((x-1,4,x+1,5),'#c9a06a')
         for a,b in((-3,7),(0,6),(3,7),(-2,10),(2,10),(0,12)):R((x+a-1,b,x+a,b+2),c);im.putpixel((x+a-1,b),H('#d6efb0' if c[1] in'45' else '#ffd6dc'))
     # 솥과 사서
@@ -283,19 +486,16 @@ def scene(rows=5,glows=True,pose='idle',step=None):
     for i in range(rows):
         y=HEAD+i*ROW
         d.rectangle((0,y,SW,y+3),fill=H('#0f0c20'))
-        for c in(0,1) if glows else():glow(im,35+c*60,y+30,27,G[GR[i*2+c]][0],62)
-        d=ImageDraw.Draw(im);p=y+48
-        if i%2==0:candle(im,63,p-1,(13,0,9,0,15)[i]);d=ImageDraw.Draw(im)
-        elif i==1:pass                                                             # 애기가 앉는 자리
-        else:                                                                      # 수정
-            for x,h,c in((62,12,'#8d6cda'),(66,16,'#c0a8f8'),(70,9,'#8d6cda')):d.polygon([(x-2,p-1),(x-2,p-h+3),(x,p-h),(x+2,p-h+3),(x+2,p-1)],fill=H(c),outline=H(O))
+        for c in(0,1,2) if glows else():glow(im,25+c*40,y+20,20,G[GR[i*3+c]][0],62)
+        p=y+33;candle(im,(43,83)[i%2],p-1,(13,9)[i%2]);d=ImageDraw.Draw(im)
+        for a in((83,43)[i%2],):                                                   # 수정
+            for x,h,c in((a-1,9,'#8d6cda'),(a+2,13,'#c0a8f8'),(a+5,7,'#8d6cda')):d.polygon([(x-2,p-1),(x-2,p-h+3),(x,p-h),(x+2,p-h+3),(x+2,p-1)],fill=H(c),outline=H(O))
         d.rectangle((0,p,SW,p+4),fill=H('#7a4a3c'));d.line((0,p,SW,p),fill=H('#c48a5e'));d.line((0,p+4,SW,p+4),fill=H('#4b2b2e'));d.line((0,p+5,SW,p+5),fill=H(O))
         for x in range(9+i*7,SW,31):d.line((x,p+2,x+7,p+2),fill=H('#5c3431'))
     for x in(0,SW-5):d.rectangle((x,HEAD,x+4,SHT),fill=H('#5c3431'),outline=H(O));d.line((x+1,HEAD,x+1,SHT),fill=H('#94604a'))
     d.rectangle((0,HEAD-3,SW,HEAD+2),fill=H('#94604a'),outline=H(O));d.line((0,HEAD-2,SW,HEAD-2),fill=H('#d9986a'))
-    web(d,SW-6,HEAD+3,-1,16);web(d,5,HEAD+3+ROW*(rows-2)+3,1,13)
+    web(d,SW-6,HEAD+3,-1,16);web(d,5,HEAD+3+ROW*(rows-1)+3,1,11)
     return im
 if __name__=='__main__':
-    B=[bottle(i) for i in range(20)];S=scene();S.save('potion_scene.png');P=S.copy()
-    for i,b in enumerate(B):b.save(f'potion{i}.png');i<10 and P.alpha_composite(b,(35-22+(i%2)*60,HEAD+i//2*ROW+1))
-    P.resize((SW*5,SHT*5),0).save('potion_prev.png')
+    for i in range(len(SH)):bottle(i).save(f'potion{i}.png')
+    scene().save('potion_scene.png')

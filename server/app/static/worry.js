@@ -60,7 +60,7 @@ async function send(answer = "") {
     show("ask");
     $("hello").focus();
   } else if (result.status === "limit") {
-    back("오늘 처방이 마감됐어요. 내일 다시 오거나 물약 찬장에서 골라 보세요.");
+    back("오늘 받을 수 있는 처방이 끝났어요. 내일 다시 오거나 물약 찬장에서 골라 보세요.");
   } else if (result.status === "short") {
     back("조금만 더 자세히 적어 주세요. 10자부터 500자까지 쓸 수 있어요.");
   } else {

@@ -13,9 +13,11 @@ import sys
 
 import httpx
 import psycopg
+from build_profiles import llm, load_env, rest  # server 폴더를 찾게 해 주므로 app보다 먼저 부른다
+
+# isort: split
 from app.engine import describe
 from app.symptoms import SYMPTOMS
-from build_profiles import llm, load_env, rest
 from check_sources import ROOT, SourceError
 from pydantic import BaseModel, Field
 

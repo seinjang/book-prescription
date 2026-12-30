@@ -215,7 +215,10 @@ def prescribe(
     need, spent = llm.complete_json(client, READ, question, Need)
     if need.risk or (need.ambiguous and not answer):
         limits.settle_cost(db, RESERVE_KRW, spent * KRW_PER_USD)
-        return Crisis() if need.risk else AskBack()
+        if need.risk:
+            return Crisis()
+        limits.return_visit(db, owner_hash)
+        return AskBack()
     if answer in GROUPS:
         need.group = answer
 

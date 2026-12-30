@@ -2,7 +2,7 @@
 
 import psycopg
 
-VISITS_PER_DAY = 10
+VISITS_PER_DAY = 3
 KRW_PER_DAY = 1000
 TODAY = "(now() at time zone interval '9 hours')::date"
 
@@ -15,6 +15,11 @@ def count_visit(db: psycopg.Connection, owner_hash: str) -> bool:
         (owner_hash,),
     ).fetchone()
     return row is not None
+
+
+def return_visit(db: psycopg.Connection, owner_hash: str) -> None:
+    """처방을 주지 못했으면 횟수를 돌려준다."""
+    db.execute(f"update visits_daily set count = count - 1 where day = {TODAY} and owner_hash = %s", (owner_hash,))
 
 
 def reserve_cost(db: psycopg.Connection, krw: float) -> bool:

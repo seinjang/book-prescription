@@ -26,7 +26,7 @@ const INGREDIENTS = [
 const BUBBLES = ["#f49aa8", "#c0a8f8", "#96e4ee", "#ffdf8a", "#7be06a"];
 const BREW_MS = 5000;
 const MAX_MS = 12000; // 재료를 계속 넣어도 이때는 완성한다
-const X = [-137, -46, 46, 137]; // 재료 칸에서 솥까지의 가로 거리
+const X = [-137, -46, 46, 137]; // 재료 칸에서 솥까지의 가로 거리. 장면을 줄인 화면에서는 줄인 만큼 늘린다
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -71,7 +71,7 @@ function toss(position, button) {
   drop.hidden = false;
   drop.getAnimations().forEach((animation) => animation.cancel());
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const x = X[position];
+    const x = (X[position] * 590) / stage.offsetHeight;
     drop.animate(
       [
         { transform: `translate(${x}px, 350px)`, opacity: 1 },

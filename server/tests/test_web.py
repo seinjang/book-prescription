@@ -26,7 +26,7 @@ def test_no_affiliation_words(path):
 
 
 def test_shelf_is_complete_and_books_never_repeat():
-    assert len(SYMPTOMS) == len({s.slug for s in SYMPTOMS}) == len(SHELF) == 20
+    assert len(SYMPTOMS) == len({s.slug for s in SYMPTOMS}) == len(SHELF) == 40
     isbns = [book.isbn for books in SHELF.values() for book in books]
     assert len(isbns) == len(set(isbns)) and all(re.fullmatch(r"97[89]\d{10}", isbn) for isbn in isbns)
     for s in SYMPTOMS:
@@ -72,16 +72,16 @@ def shelf(path):
 
 def test_shelves_show_everything_before_repeating():
     path, seen = "/", []
-    for _ in range(3):
+    for _ in range(6):
         page = client.get(path).text
         seen += re.findall(r'href="/symptoms/([a-z-]+)/brew"', page)
         path = re.search(r'href="(/\?seen=[^"]+)"', page).group(1)
-    assert len(seen) == len(set(seen)) == 18
-    page = client.get(path).text  # 마지막에는 남은 2개와 이미 본 4개
+    assert len(seen) == len(set(seen)) == 36
+    page = client.get(path).text  # 마지막에는 남은 4개와 이미 본 2개
     last = re.findall(r'href="/symptoms/([a-z-]+)/brew"', page)
     assert set(last) | set(seen) == {s.slug for s in SYMPTOMS} and len(last) == 6
     path = re.search(r'href="(/\?seen=[^"]+)"', page).group(1)
-    assert len(shelf(path)) == 6 and path.count(",") == 19
+    assert len(shelf(path)) == 6 and path.count(",") == 39
 
 
 def test_shelf_ignores_unknown_seen():
@@ -144,7 +144,7 @@ def test_about_opens_without_worry_page():
 def test_cat_faces_match_the_picture():
     """표정 이름의 수와 그림의 칸 수가 다르면 엉뚱한 얼굴이 나온다."""
     script = (STATIC / "cat.js").read_text(encoding="utf-8")
-    for name, cell, pictures in (("POSES", 48, ["cat-cabinet", "cat-brew"]), ("CALM", 34, ["aegi-shelf", "aegi-desk", "aegi-floor"])):
+    for name, cell, pictures in (("POSES", 48, ["cat-cabinet", "cat-brew"]), ("CALM", 34, ["aegi-shelf", "aegi-floor"])):
         count = re.search(rf"const {name} = \[(.*?)\]", script)[1].count(",") + 1
         for picture in pictures:
             width = int.from_bytes((STATIC / f"img/{picture}.png").read_bytes()[16:20], "big")
