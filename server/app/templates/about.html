@@ -35,6 +35,10 @@
 <h3>방문 기록</h3>
 <p>어떤 물약이 몇 번 열렸는지만 세고, 누가 열었는지는 남기지 않아요. 서버를 운영하는 Google Cloud(서울)에는 접속 기록이 남을 수 있고, 글꼴은 Google Fonts에서 받아와요.</p>
 </article>
-{% if contact %}<article class="card"><h2>문의</h2><p><a href="mailto:{{ contact }}">{{ contact }}</a></p></article>{% endif %}
+<article class="card">
+<h2>까미와 애기 소식</h2>
+<p>인스타그램 <a href="https://www.instagram.com/may_cause_reading/" target="_blank" rel="noopener">@may_cause_reading</a></p>
+{% if contact %}<h2>문의</h2><p><a href="mailto:{{ contact }}">{{ contact }}</a></p>{% endif %}
+</article>
 <div class="actions"><a class="btn" href="{{ url_for('cabinet').path }}">물약 찬장으로 가기</a></div>
 {% endblock %}
