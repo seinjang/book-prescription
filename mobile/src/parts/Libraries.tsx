@@ -18,8 +18,12 @@ let region = "";
 async function locate(): Promise<Spot> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) throw new Error("denied");
-  const slow = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("slow")), 10000));
-  const found = (await Location.getLastKnownPositionAsync({ maxAge: 600000 })) ?? (await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), slow]));
+  let found = await Location.getLastKnownPositionAsync({ maxAge: 600000 });
+  if (!found) {
+    // 기다리는 시간은 새로 찾을 때만 잰다. 미리 재면 이미 찾은 뒤에 오류가 뜬다
+    const slow = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("slow")), 10000));
+    found = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), slow]);
+  }
   return [found.coords.latitude, found.coords.longitude];
 }
 
@@ -170,7 +174,7 @@ function Row({ isbn, library, first }: { isbn: string; library: Library; first: 
         {!!library.lat && <Words accessibilityRole="link" style={link} onPress={() => open(`https://map.kakao.com/link/map/${encodeURIComponent(library.name.replaceAll(",", " "))},${library.lat},${library.lng}`)}>지도 보기</Words>}
         {/^[\d-]{7,}$/.test(library.tel) && <Words accessibilityRole="link" style={link} onPress={() => open(`tel:${library.tel}`)}>{library.tel}</Words>}
       </View>
-      {!!library.closed && <Words style={[line, { color: "#46516b" }]}>쉬는 날: {library.closed}</Words>}
+      {library.closed.length > 1 && <Words style={[line, { color: "#46516b" }]}>쉬는 날: {library.closed}</Words>}
     </View>
   );
 }
