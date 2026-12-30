@@ -41,6 +41,11 @@ def test_closed_without_keys(monkeypatch):
     assert "내 고민 직접 쓰기" not in TestClient(app).get("/").text
 
 
+def test_quoted_database_url_still_opens(me, database_url, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"'{database_url}'\n")
+    assert me.get("/my").status_code == 200
+
+
 def test_pages_open_with_every_file(me):
     assert "내 고민 직접 쓰기" in me.get("/").text
     for path in ("/worry", "/help", send(me).json()["url"]):
