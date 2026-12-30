@@ -14,13 +14,11 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
-from . import rx
+from . import rx, session
 
 log = logging.getLogger("login")
 AUTH = "https://kauth.kakao.com/oauth"
 API = "https://kapi.kakao.com/v1/user"
-STATE = "bp_state"
-LEAVE = "bp_leave"
 MARK = "k."  # 로그인한 쿠키는 이 글자로 시작한다
 
 
@@ -37,7 +35,7 @@ router = APIRouter(dependencies=[Depends(must_be_open)])
 
 
 def is_linked(request: Request) -> bool:
-    return request.cookies.get(rx.OWNER, "").startswith(MARK)
+    return session.read(request).owner.startswith(MARK)
 
 
 def token_for(kakao_id: int) -> str:
@@ -74,7 +72,7 @@ def start(request: Request) -> Response:
     back = str(request.url_for("finish"))
     query = {"client_id": os.environ["BP_KAKAO_KEY"], "redirect_uri": back, "response_type": "code", "state": state}
     response = RedirectResponse(f"{AUTH}/authorize?{urlencode(query)}", 303)
-    response.set_cookie(STATE, state, max_age=600, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+    session.write(response, request, session.read(request)._replace(state=state))
     return response
 
 
@@ -89,12 +87,12 @@ def ask_kakao(client: httpx.Client, code: str, back: str, leaving: bool) -> int:
 
 @router.get("/login/kakao/back")
 def finish(request: Request, code: str = "", state: str = "") -> Response:
-    leaving = LEAVE in request.cookies
+    now = session.read(request)
+    leaving = now.leaving
     response = RedirectResponse("/" if leaving else "/my?login=failed", 303)
-    response.delete_cookie(STATE)
-    response.delete_cookie(LEAVE)
+    session.write(response, request, session.Session(owner=now.owner))
     # 남이 만든 로그인 주소를 눌러 내 기록이 남의 계정으로 옮겨지는 일을 막는다
-    if not code or not hmac.compare_digest(state.encode(), request.cookies.get(STATE, " ").encode()):
+    if not code or not now.state or not hmac.compare_digest(state.encode(), now.state.encode()):
         return response
     try:
         with httpx.Client(timeout=10) as client:
@@ -105,17 +103,17 @@ def finish(request: Request, code: str = "", state: str = "") -> Response:
     if leaving:
         return response
     token = token_for(kakao_id)
-    if request.cookies.get(rx.OWNER) and not is_linked(request):  # 다른 계정의 기록은 합치지 않는다
+    if now.owner and not is_linked(request):  # 다른 계정의 기록은 합치지 않는다
         with rx.connect() as db:
             move(db, rx.owner_hash(request), rx.hashed(token))
     log.info("login")
-    response.headers["location"] = "/my?login=done"
-    rx.remember(response, request, token)
+    response = RedirectResponse("/my?login=done", 303)
+    session.write(response, request, session.Session(owner=token))
     return response
 
 
 @router.post("/logout")
-def logout() -> Response:
+def logout(request: Request) -> Response:
     response = RedirectResponse("/my", 303)
-    response.delete_cookie(rx.OWNER)
+    session.write(response, request, session.Session())
     return response

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import secrets
 from collections import Counter
 from typing import Annotated, Literal
@@ -12,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, StringConstraints
 
-from . import login, rx
+from . import login, rx, session
 from .symptoms import SHELF, SYMPTOMS
 from .templating import templates
 
@@ -71,6 +72,7 @@ def my(request: Request, came: Annotated[str, Query(alias="login")] = ""):
         "want": [book for book in books if book["state"] == "want"], "done": done,
         "title": reader_title([book["group"] for book in done]), "left": BEGINNER - len(done),
         "login": login.is_open(), "linked": login.is_linked(request), "came": came,
+        "moving": not os.environ.get("BP_ORIGIN"),
     }  # fmt: skip
     page = templates.TemplateResponse(request, "my.html", context)
     page.headers["Cache-Control"] = "private, no-store"
@@ -80,7 +82,7 @@ def my(request: Request, came: Annotated[str, Query(alias="login")] = ""):
 
 @router.put("/v1/my/{isbn}")
 def keep(request: Request, isbn: str, change: Change):
-    token = request.cookies.get(rx.OWNER) or secrets.token_urlsafe(32)
+    token = session.read(request).owner or secrets.token_urlsafe(32)
     owner = rx.hashed(token)
     with rx.connect() as db:
         title, author, group = find_book(db, isbn)
@@ -127,7 +129,5 @@ def forget(request: Request) -> Response:
         db.execute("delete from prescriptions where owner_hash = %s", (owner,))
     log.info("forget")
     response = Response(status_code=204)
-    response.delete_cookie(rx.OWNER)
-    if login.is_linked(request):
-        response.set_cookie(login.LEAVE, "1", max_age=600, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+    session.write(response, request, session.Session(leaving=login.is_linked(request)))
     return response

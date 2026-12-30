@@ -1,5 +1,5 @@
 import pytest
-from app import mybooks, rx
+from app import mybooks, session
 from app.main import app
 from app.symptoms import SHELF
 from fastapi.testclient import TestClient
@@ -72,7 +72,7 @@ def test_forget_everything(me, db):  # noqa: F811
     me.post(f"/v1/my/{CABINET.isbn}")
     assert me.delete("/v1/me").status_code == 204
     assert db.execute("select (select count(*) from my_books) + (select count(*) from prescriptions)").fetchone() == (0,)
-    assert me.get(url).status_code == 404 and rx.OWNER not in me.cookies
+    assert me.get(url).status_code == 404 and session.NAME not in me.cookies
 
 
 def test_old_records_are_cleaned(me, db):  # noqa: F811

@@ -16,13 +16,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, StringConstraints
 
-from . import engine, libraries, limits, llm
+from . import engine, libraries, limits, llm, session
 from .crisis import has_risk_phrase
 from .symptoms import GROUPS, SHELF
 from .templating import templates
 
 log = logging.getLogger("rx")
-OWNER = "bp_owner"
 POTIONS = {"warmth": "blanket-kick", "wisdom": "feed-overdose", "adventure": "same-day", "courage": "quit-urge"}
 
 
@@ -50,11 +49,11 @@ def hashed(token: str) -> str:
 
 
 def owner_hash(request: Request) -> str:
-    return hashed(request.cookies.get(OWNER, ""))
+    return hashed(session.read(request).owner)
 
 
 def remember(response: Response, request: Request, token: str) -> None:
-    response.set_cookie(OWNER, token, max_age=31536000, httponly=True, secure=request.url.scheme == "https", samesite="lax")
+    session.write(response, request, session.read(request)._replace(owner=token))
 
 
 # 오래된 기록은 새 처방이 나갈 때 함께 지운다. 안내 화면(about.html)에 적은 기간과 같아야 한다
@@ -95,7 +94,7 @@ def create(request: Request, worry: Worry):
     if has_risk_phrase(worry.text):  # DB가 멈춰도 안내는 나가야 한다
         log.info("rx crisis")
         return {"status": "crisis"}
-    token = request.cookies.get(OWNER) or secrets.token_urlsafe(32)
+    token = session.read(request).owner or secrets.token_urlsafe(32)
     owner = hashed(token)
     try:
         with connect() as db, httpx.Client() as client:

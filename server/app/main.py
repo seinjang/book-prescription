@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import login, mybooks, rx
 from .libraries import REGIONS
+from .origin import Origin
 from .symptoms import GROUPS, SHELF, SYMPTOMS, Symptom, swap
 from .templating import templates
 
@@ -28,6 +29,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # 요청 주소를 남기�
 log = logging.getLogger("cabinet")
 
 app = FastAPI(title="책 처방전", docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(Origin)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(rx.router)
 app.include_router(mybooks.router)
@@ -40,9 +42,9 @@ def find(slug: str) -> Symptom:
     return BY_SLUG[slug]
 
 
-@app.get("/healthz")
-def healthz() -> dict:
-    return {"status": "ok"}
+@app.get("/status")  # /healthz는 Cloud Run이 가로챈다
+def status(request: Request) -> dict:
+    return {"status": "ok", "forwarded_host": request.headers.get("x-forwarded-host")}
 
 
 @app.get("/")
@@ -103,17 +105,23 @@ def share(slug: str) -> Response:
     return Response(status_code=204)
 
 
+def not_found(request: Request):
+    page = templates.TemplateResponse(request, "404.html", {}, status_code=404)
+    page.headers["Cache-Control"] = "no-store"  # 앞단이 404를 10분 저장하면 막 공유한 처방전도 열리지 않는다
+    return page
+
+
 @app.exception_handler(StarletteHTTPException)
 def http_error(request: Request, error: StarletteHTTPException):
     if error.status_code != 404:
         return Response(status_code=error.status_code, headers=error.headers)
-    return templates.TemplateResponse(request, "404.html", {}, status_code=404)
+    return not_found(request)
 
 
 @app.exception_handler(RequestValidationError)
 def bad_request(request: Request, error: RequestValidationError):
     if request.method == "GET":
-        return templates.TemplateResponse(request, "404.html", {}, status_code=404)
+        return not_found(request)
     return JSONResponse({"status": "invalid"}, 422)  # 기본 응답에는 보낸 글이 그대로 들어 있어 쓰지 않는다
 
 

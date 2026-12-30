@@ -2,7 +2,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from app import login, rx
+from app import login, session
 from app.main import app
 from app.symptoms import SHELF
 from fastapi.testclient import TestClient
@@ -38,6 +38,10 @@ def enter(client, **change):
     query = {key: value[0] for key, value in parse_qs(urlsplit(there).query).items()}
     assert there.startswith("https://kauth.kakao.com/oauth/authorize?") and query["redirect_uri"] == "http://testserver/login/kakao/back"
     return client.get("/login/kakao/back", params={"code": "c", "state": query["state"], **change}, follow_redirects=False)
+
+
+def owner(client):
+    return client.cookies[session.NAME].split("~")[0]
 
 
 def test_closed_without_keys(me):  # noqa: F811
@@ -77,15 +81,15 @@ def test_other_people_and_logout(kakao, me):  # noqa: F811
     enter(me)
     assert FIRST.title in me.get("/my").text
     me.post("/logout")
-    assert rx.OWNER not in me.cookies and FIRST.title not in me.get("/my").text
+    assert session.NAME not in me.cookies and FIRST.title not in me.get("/my").text
 
 
 @pytest.mark.parametrize("change", [{"state": "남이 만든 값"}, {"state": ""}, {"code": ""}])
 def test_forged_or_cancelled_login_changes_nothing(kakao, me, change):  # noqa: F811
     me.post(f"/v1/my/{FIRST.isbn}")
-    before = me.cookies[rx.OWNER]
+    before = owner(me)
     assert enter(me, **change).headers["location"] == "/my?login=failed"
-    assert me.cookies[rx.OWNER] == before and kakao.calls == []
+    assert owner(me) == before and kakao.calls == []
 
 
 def test_kakao_failure_keeps_the_shelf(kakao, me, caplog):  # noqa: F811
@@ -102,5 +106,5 @@ def test_forget_also_unlinks_kakao(kakao, me, db):  # noqa: F811
     assert 'data-next="/login/kakao"' in me.get("/my").text
     assert me.delete("/v1/me").status_code == 204
     assert enter(me).headers["location"] == "/"
-    assert kakao.calls[-1] == "/v1/user/unlink" and rx.OWNER not in me.cookies and login.LEAVE not in me.cookies
+    assert kakao.calls[-1] == "/v1/user/unlink" and session.NAME not in me.cookies
     assert db.execute("select count(*) from my_books").fetchone() == (0,)

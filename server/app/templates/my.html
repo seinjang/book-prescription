@@ -14,7 +14,7 @@
 {% endmacro %}
 {% if login and not linked %}
 <div class="tie">
-<p role="status">{% if came == "failed" %}로그인하지 못했다냥. 다시 눌러 봐라냥{% elif want or done %}서재 잃어버리지 않게 카카오로 묶어 둘까냥?{% else %}묶어 둔 서재가 있으면 불러오겠다냥{% endif %}</p>
+<p role="status">{% if came == "failed" %}로그인하지 못했다냥. 다시 눌러 봐라냥{% elif want or done %}{{ "곧 새 주소로 이사 간다냥. " if moving }}서재 잃어버리지 않게 카카오로 묶어 둘까냥?{% else %}묶어 둔 서재가 있으면 불러오겠다냥{% endif %}</p>
 <a class="kakao" href="{{ url_for('start').path }}"><img src="{{ url_for('static', path='img/kakao-login.png') }}" alt="카카오 로그인" width="300" height="45"></a>
 </div>
 {% elif linked and came == "done" %}

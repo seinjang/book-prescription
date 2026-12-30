@@ -1,0 +1,6 @@
+{
+  "hosting": {
+    "public": "hosting",
+    "rewrites": [{ "source": "**", "run": { "serviceId": "book-prescription", "region": "asia-northeast3" } }]
+  }
+}
