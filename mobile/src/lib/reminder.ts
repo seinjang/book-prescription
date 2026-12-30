@@ -36,7 +36,7 @@ export async function turnOn(): Promise<boolean> {
 /** 끈다. 로그아웃이나 기록 지우기 뒤에는 다음에 다시 물어볼 수 있게 대답도 지운다 */
 export const turnOff = (on: false | null = false) => change(() => ({ on, asks: {} }));
 
-/** 처방전에서 꽂은 책 하나를 더한다 */
+/** 약봉투에 담은 책 하나를 더한다 */
 export const addAsk = (isbn: string) => change((saved) => (saved.on ? { ...saved, asks: match(saved.asks, [...Object.keys(saved.asks), isbn], Date.now()) } : saved));
 export const stillReading = (isbn: string) => change((saved) => ({ ...saved, asks: notYet(saved.asks, isbn, Date.now()) }));
 

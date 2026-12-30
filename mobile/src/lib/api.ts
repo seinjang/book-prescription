@@ -86,7 +86,7 @@ export const forgetMe = () => must("/v1/me", "DELETE");
 export const startKakao = (): Promise<{ url: string }> => must("/v1/login/kakao/start", "POST");
 export const finishKakao = (ticket: string) => must("/v1/login/kakao", "POST", { ticket });
 export const logout = () => must("/logout", "POST");
-/** 처방전에서 꽂는다. 이미 꽂은 책이면 읽은 기록을 건드리지 않는다 */
+/** 약봉투에 담는다. 이미 다 읽은 책이면 읽은 기록을 건드리지 않는다 */
 export async function keepBook(isbn: string): Promise<"ready" | "full" | "error"> {
   const { data } = await call(`/v1/my/${isbn}`, "POST");
   return data?.status === "ready" || data?.status === "full" ? data.status : "error";

@@ -77,21 +77,21 @@ export function BookCard({ book, dark, swap, note, children }: { book: Prescribe
   );
 }
 
-const KEEP = { "": "내 서재에 꽂기", busy: "꽂는 중이에요...", ready: "서재에 꽂았어요. 보러 가기", full: "서재가 가득 찼어요", error: "꽂지 못했어요. 다시 눌러 주세요" };
+const KEEP = { "": "약봉투에 담기", busy: "담는 중이에요...", ready: "약봉투에 담았어요. 보러 가기", full: "약봉투가 가득 찼어요", error: "담지 못했어요. 다시 눌러 주세요" };
 
 function Keep({ isbn }: { isbn: string }) {
   const router = useRouter();
   const [state, setState] = useState<keyof typeof KEEP>("");
   const [ask, setAsk] = useState<"" | "ask" | "on" | "denied">("");
   async function press() {
-    if (state === "ready") return router.push("/my");
+    if (state === "ready") return router.push({ pathname: "/my", params: { tab: "bag" } });
     if (state === "busy") return;
     setState("busy");
     const done = await keepBook(isbn).catch(() => "error" as const);
     setState(done);
     if (done !== "ready") return;
     cheer();
-    // 알림을 준비하지 못해도 책은 이미 꽂혔다
+    // 알림을 준비하지 못해도 책은 이미 담겼다
     const on = await answered().catch(() => false);
     if (on === null) setAsk("ask");
     if (on) addAsk(isbn).catch(() => {});
@@ -131,7 +131,7 @@ function Keep({ isbn }: { isbn: string }) {
           {ask === "on" && <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>2주 뒤 저녁 7시에 보자냥!</Dot>}
           {ask === "denied" && (
             <>
-              <Words style={{ fontSize: 15, lineHeight: 23, color: INK }}>휴대폰에서 알림이 꺼져 있어요. 설정에서 알림을 허용한 뒤 내 서재에서 켤 수 있어요.</Words>
+              <Words style={{ fontSize: 15, lineHeight: 23, color: INK }}>휴대폰에서 알림이 꺼져 있어요. 설정에서 알림을 허용한 뒤 약봉투에서 켤 수 있어요.</Words>
               <Button kind="paper" label="휴대폰 설정 열기" onPress={() => void Linking.openSettings().catch(() => {})} />
             </>
           )}

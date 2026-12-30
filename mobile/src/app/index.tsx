@@ -69,7 +69,7 @@ export default function Cabinet() {
         <Button label="내 고민 직접 쓰기" onPress={() => router.push("/worry")} />
         <View style={{ flexDirection: "row", gap: 10 }}>
           <Button kind="paper" label="다른 물약 보기" onPress={() => setJars(draw(symptoms, seen, ON_SHELF))} style={{ flex: 1 }} />
-          <Button kind="paper" label="내 서재" onPress={() => router.push("/my")} style={{ flex: 1 }} />
+          <Button kind="paper" label="약봉투와 서재" onPress={() => router.push("/my")} style={{ flex: 1 }} />
         </View>
       </View>
     </View>

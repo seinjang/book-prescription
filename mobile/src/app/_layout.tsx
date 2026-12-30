@@ -32,9 +32,9 @@ export default function Layout() {
   );
 }
 
-/** 재진 알림을 누르면 서재를 연다. 이미 서재를 보고 있어도 새로 읽게 누른 시각을 함께 보낸다 */
+/** 재진 알림을 누르면 약봉투를 연다. 이미 보고 있어도 새로 읽게 누른 시각을 함께 보낸다 */
 function Bell() {
   const router = useRouter();
-  useBellTap(() => router.navigate({ pathname: "/my", params: { at: Date.now() } }));
+  useBellTap(() => router.navigate({ pathname: "/my", params: { tab: "bag", at: Date.now() } }));
   return null;
 }

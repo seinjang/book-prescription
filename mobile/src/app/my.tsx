@@ -13,6 +13,7 @@ import { Libraries } from "@/parts/Libraries";
 import { Box, Button, cheer, Dot, INK, Pic, Sprite, tap, useStill, Words } from "@/parts/look";
 
 const HEAD = 192;
+type Tab = "bag" | "shelf"; // 약봉투는 읽을 책, 서재는 다 읽은 책
 const FAILED = "저장하지 못했어요. 잠시 뒤 다시 해 주세요.";
 const white = { fontSize: 15, lineHeight: 23, color: "#fff" } as const;
 
@@ -31,7 +32,10 @@ export default function My() {
   const still = useStill();
   const opened = shelf?.done.find((book) => book.isbn === open);
 
-  const { at } = useLocalSearchParams<{ at?: string }>(); // 알림을 누른 시각
+  const { at, tab: asked } = useLocalSearchParams<{ at?: string; tab?: Tab }>(); // at은 알림을 누른 시각
+  const [picked, setPicked] = useState<Tab | undefined>(asked);
+  useEffect(() => setPicked(asked), [asked, at]);
+  const tab = picked ?? (shelf?.done.length ? "shelf" : "bag"); // 다 읽은 책이 아직 없으면 약봉투부터 보여 준다
   const [bell, setBell] = useState<{ on: boolean; due: string[] }>({ on: false, due: [] });
 
   const load = useCallback(() => readShelf().then(
@@ -40,7 +44,7 @@ export default function My() {
       setShelf(now);
       setMessage("");
     },
-    () => setMessage("서재를 열지 못했어요. 인터넷 연결을 확인해 주세요."),
+    () => setMessage("책을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."),
   ), []);
   useFocusEffect(useCallback(() => void load(), [load, at]));
 
@@ -76,6 +80,15 @@ export default function My() {
     }
   }
 
+  /** 다 읽은 책은 약봉투에서 서재로 옮겨 꽂고, 감상을 묻는다 */
+  async function finish(isbn: string) {
+    if (!(await save(changeBook(isbn, { state: "done" })))) return;
+    cheer();
+    setPicked("shelf");
+    setOpen(isbn);
+    setGlad("서재에 꽂았다냥!");
+  }
+
   async function forget() {
     if (!sure) return setSure(true);
     setSure(false);
@@ -93,14 +106,14 @@ export default function My() {
     const done = await save(goKakao().then((ok) => (went = ok)), "로그인하지 못했다냥. 다시 눌러 봐라냥");
     if (!done || !went) return;
     cheer();
-    setGlad("서재를 카카오에 잘 묶어 뒀다냥!");
+    setGlad("카카오에 잘 묶어 뒀다냥!");
   }
 
   async function toggleBell() {
     if (bell.on) return (await save(turnOff())) && setGlad("이제 묻지 않아요.");
     let on = false;
     await save(turnOn().then((ok) => (on = ok)));
-    if (on) setGlad("책을 꽂고 2주 뒤 저녁 7시에 물어보겠다냥!");
+    if (on) setGlad("책을 담고 2주 뒤 저녁 7시에 물어보겠다냥!");
     else setMessage("휴대폰 설정에서 책 처방전의 알림을 먼저 허용해 주세요.");
   }
 
@@ -112,75 +125,82 @@ export default function My() {
         <View style={{ height: inset.top + HEAD, overflow: "hidden", borderBottomWidth: 4, borderColor: INK }}>
           <Sprite name="room-study" cell={frame} cells={4} across={2} w={roomW} h={roomW / 1.625} style={{ position: "absolute", bottom: 0, left: 0 }} />
           <View style={{ position: "absolute", left: 24, width: Math.min(width * 0.52, 240), top: inset.top + 28 }}>
-            <Words style={{ color: "#fff", fontSize: 16, fontWeight: "700", textShadowColor: INK, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } }}>내 서재</Words>
-            <Dot accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={{ fontSize: 30, lineHeight: 42, textShadowColor: INK, textShadowRadius: 1, textShadowOffset: { width: 3, height: 3 } }}>{shelf?.title ?? " "}</Dot>
+            <Words style={{ color: "#fff", fontSize: 16, fontWeight: "700", textShadowColor: INK, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } }}>{tab === "bag" ? "내 약봉투" : "내 서재"}</Words>
+            <Dot accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={{ fontSize: 30, lineHeight: 42, textShadowColor: INK, textShadowRadius: 1, textShadowOffset: { width: 3, height: 3 } }}>{!shelf ? " " : tab === "shelf" ? shelf.title : shelf.want.length ? `읽을 책 ${shelf.want.length}권` : "비어 있다냥"}</Dot>
           </View>
         </View>
         <View style={{ width: "100%", maxWidth: 480, alignSelf: "center", padding: 20, gap: 24 }}>
           {!shelf && (message ? <Button label="다시 열기" onPress={load} /> : <ActivityIndicator color="#f6c453" accessibilityLabel="서재를 여는 중" />)}
           {shelf && (
             <>
+              <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: 8 }}>
+                <Tab name="약봉투" count={shelf.want.length} on={tab === "bag"} press={() => setPicked("bag")} />
+                <Tab name="서재" count={shelf.done.length} on={tab === "shelf"} press={() => setPicked("shelf")} />
+              </View>
+              {tab === "bag" ? (
+                <>
+                  <View style={{ gap: 12 }}>
+                    <Packet count={shelf.want.length} />
+                    {shelf.want.map((book) => (
+                      <Box key={book.isbn} line={3} style={{ padding: 12, gap: 10 }}>
+                        <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+                          <Pic name={`book-${coverOf(book)}`} w={86} h={106} />
+                          <Words style={{ flex: 1, fontSize: 14, lineHeight: 21, color: "#46516b" }}>
+                            <Words style={{ fontWeight: "700", color: groups[book.group].dark }}>{groups[book.group].name}{"\n"}</Words>
+                            <Words style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: INK }}>{book.title}{"\n"}</Words>
+                            {book.author}
+                          </Words>
+                        </View>
+                        {bell.due.includes(book.isbn) ? (
+                          <View style={{ padding: 12, gap: 8, borderWidth: 3, borderColor: INK, backgroundColor: "#ffe7a8" }}>
+                            <Dot style={{ fontSize: 20, lineHeight: 28, color: INK, textAlign: "center" }}>약은 잘 들었냥?</Dot>
+                            <Button kind="paper" label="다 읽었어요" onPress={() => finish(book.isbn)} />
+                            <Button kind="paper" label="아직 읽는 중이에요" onPress={async () => (await save(stillReading(book.isbn))) && setGlad("천천히 읽어도 괜찮다냥")} />
+                            <Button kind="paper" label="안 맞았어요" onPress={async () => (await save(dropBook(book.isbn))) && setGlad("약봉투에서 뺐다냥. 다른 처방을 받아 볼까냥?")} />
+                          </View>
+                        ) : (
+                          <View style={{ flexDirection: "row", gap: 8 }}>
+                            <Button kind="paper" label="다 읽었어요" onPress={() => finish(book.isbn)} style={{ flex: 2 }} />
+                            <Button kind="paper" label="빼기" onPress={() => save(dropBook(book.isbn))} style={{ flex: 1 }} />
+                          </View>
+                        )}
+                        <Libraries isbn={book.isbn} />
+                      </Box>
+                    ))}
+                  </View>
+                  {shelf.prescriptions.length > 0 && (
+                    <View style={{ gap: 8 }}>
+                      <Title text="지난 처방전" count="" />
+                      {shelf.prescriptions.map((rx) => (
+                        <Pressable
+                          key={rx.id}
+                          accessibilityRole="button"
+                          onPress={() => {
+                            tap();
+                            router.push({ pathname: "/p/[id]", params: { id: rx.id } });
+                          }}
+                          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingHorizontal: 14, paddingVertical: 8, borderLeftWidth: 8, borderColor: groups[rx.group].base, backgroundColor: "#fff6de", opacity: pressed ? 0.7 : 1 })}
+                        >
+                          <Words style={{ flex: 1, fontSize: 16, lineHeight: 23, fontWeight: "700", color: INK }}>{rx.symptom}</Words>
+                          <Words style={{ fontSize: 14, color: "#46516b" }}>{rx.day}</Words>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </>
+              ) : (
+                <View style={{ gap: 12 }}>
+                  <Spines books={shelf.done} width={Math.min(width, 480) - 40} open={setOpen} />
+                  <Words style={white}>{shelf.left > 0 ? `${shelf.left}권을 더 읽으면 읽은 책에 어울리는 칭호가 생겨요.` : "칭호는 다 읽은 책의 종류로 정해요. 책을 더 읽으면 바뀔 수 있어요."}</Words>
+                </View>
+              )}
               {shelf.login && !shelf.linked && (
                 <Box style={{ padding: 14, gap: 12, alignItems: "center" }}>
-                  <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>{shelf.want.length + shelf.done.length ? "서재 잃어버리지 않게\n카카오로 묶어 둘까냥?" : "묶어 둔 서재가 있으면\n불러오겠다냥"}</Dot>
+                  <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>{shelf.want.length + shelf.done.length ? "책 잃어버리지 않게\n카카오로 묶어 둘까냥?" : "묶어 둔 책이 있으면\n불러오겠다냥"}</Dot>
                   <Pressable accessibilityRole="button" accessibilityLabel="카카오 로그인" onPress={tie} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
                     <Pic name="kakao-login" w={300} h={45} />
                   </Pressable>
                 </Box>
-              )}
-              <View style={{ gap: 12 }}>
-                <Title text="다 읽은 책" count={`${shelf.done.length}권`} />
-                <Spines books={shelf.done} width={Math.min(width, 480) - 40} open={setOpen} />
-                <Words style={white}>{shelf.left > 0 ? `${shelf.left}권을 더 읽으면 읽은 책에 어울리는 칭호가 생겨요.` : "칭호는 다 읽은 책의 종류로 정해요. 책을 더 읽으면 바뀔 수 있어요."}</Words>
-              </View>
-              <View style={{ gap: 12 }}>
-                <Title text="읽고 싶은 책" count={`${shelf.want.length}권`} />
-                {!shelf.want.length && <Words style={white}>처방전에서 "내 서재에 꽂기"를 누르면 여기에 모여요.</Words>}
-                {shelf.want.map((book) => (
-                  <Box key={book.isbn} line={3} style={{ padding: 12, gap: 10 }}>
-                    <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-                      <Pic name={`book-${coverOf(book)}`} w={86} h={106} />
-                      <Words style={{ flex: 1, fontSize: 14, lineHeight: 21, color: "#46516b" }}>
-                        <Words style={{ fontWeight: "700", color: groups[book.group].dark }}>{groups[book.group].name}{"\n"}</Words>
-                        <Words style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: INK }}>{book.title}{"\n"}</Words>
-                        {book.author}
-                      </Words>
-                    </View>
-                    {bell.due.includes(book.isbn) ? (
-                      <View style={{ padding: 12, gap: 8, borderWidth: 3, borderColor: INK, backgroundColor: "#ffe7a8" }}>
-                        <Dot style={{ fontSize: 20, lineHeight: 28, color: INK, textAlign: "center" }}>약은 잘 들었냥?</Dot>
-                        <Button kind="paper" label="다 읽었어요" onPress={async () => (await save(changeBook(book.isbn, { state: "done" }))) && setOpen(book.isbn)} />
-                        <Button kind="paper" label="아직 읽는 중이에요" onPress={async () => (await save(stillReading(book.isbn))) && setGlad("천천히 읽어도 괜찮다냥")} />
-                        <Button kind="paper" label="안 맞았어요" onPress={async () => (await save(dropBook(book.isbn))) && setGlad("서재에서 뺐다냥. 다른 처방을 받아 볼까냥?")} />
-                      </View>
-                    ) : (
-                      <View style={{ flexDirection: "row", gap: 8 }}>
-                        <Button kind="paper" label="다 읽었어요" onPress={async () => (await save(changeBook(book.isbn, { state: "done" }))) && setOpen(book.isbn)} style={{ flex: 2 }} />
-                        <Button kind="paper" label="빼기" onPress={() => save(dropBook(book.isbn))} style={{ flex: 1 }} />
-                      </View>
-                    )}
-                    <Libraries isbn={book.isbn} />
-                  </Box>
-                ))}
-              </View>
-              {shelf.prescriptions.length > 0 && (
-                <View style={{ gap: 8 }}>
-                  <Title text="지난 처방전" count="" />
-                  {shelf.prescriptions.map((rx) => (
-                    <Pressable
-                      key={rx.id}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        tap();
-                        router.push({ pathname: "/p/[id]", params: { id: rx.id } });
-                      }}
-                      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingHorizontal: 14, paddingVertical: 8, borderLeftWidth: 8, borderColor: groups[rx.group].base, backgroundColor: "#fff6de", opacity: pressed ? 0.7 : 1 })}
-                    >
-                      <Words style={{ flex: 1, fontSize: 16, lineHeight: 23, fontWeight: "700", color: INK }}>{rx.symptom}</Words>
-                      <Words style={{ fontSize: 14, color: "#46516b" }}>{rx.day}</Words>
-                    </Pressable>
-                  ))}
-                </View>
               )}
             </>
           )}
@@ -196,10 +216,10 @@ export default function My() {
                     <Words style={[white, { textAlign: "center" }]}>{test}</Words>
                   </>
                 )}
-                <Words style={[white, { textAlign: "center" }]}>{shelf.linked ? "카카오에 묶어 둔 서재예요. 웹이나 다른 기기에서도 로그인하면 볼 수 있어요." : "서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요."}</Words>
-                {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout().then(() => turnOff(null)), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 서재가 열려요.")} style={{ marginHorizontal: 4 }} />}
+                <Words style={[white, { textAlign: "center" }]}>{shelf.linked ? "카카오에 묶어 뒀어요. 웹이나 다른 기기에서도 로그인하면 볼 수 있어요." : "약봉투와 서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요."}</Words>
+                {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout().then(() => turnOff(null)), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 책이 다시 보여요.")} style={{ marginHorizontal: 4 }} />}
                 <Pressable accessibilityRole="button" onPress={forget} style={{ minHeight: 44, justifyContent: "center" }}>
-                  <Words style={[white, { textAlign: "center", textDecorationLine: "underline" }]}>{sure ? "처방전과 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요" : "내 기록 모두 지우기"}</Words>
+                  <Words style={[white, { textAlign: "center", textDecorationLine: "underline" }]}>{sure ? "처방전, 약봉투, 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요" : "내 기록 모두 지우기"}</Words>
                 </Pressable>
               </>
             )}
@@ -220,7 +240,7 @@ export default function My() {
       {(saving || !!message || !!glad) && ( // 어디를 보고 있어도 보이게 화면 아래에 띄운다
         <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: inset.bottom + 12, alignItems: "center" }}>
           <Box style={{ paddingVertical: 12, paddingHorizontal: 16 }} color={saving || glad ? "#ffe7a8" : undefined}>
-            <Words accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: saving || glad ? INK : "#8b2f4c" }}>{saving ? "까미가 서재를 정리하는 중이다냥..." : glad || message}</Words>
+            <Words accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: saving || glad ? INK : "#8b2f4c" }}>{saving ? "까미가 정리하는 중이다냥..." : glad || message}</Words>
           </Box>
         </View>
       )}
@@ -233,6 +253,35 @@ function Title({ text, count }: { text: string; count: string }) {
     <Words accessibilityRole="header" style={{ fontSize: 17, lineHeight: 25, fontWeight: "600", color: "#fff" }}>
       {text} <Words style={{ color: "#ffe7a8" }}>{count}</Words>
     </Words>
+  );
+}
+
+function Tab({ name, count, on, press }: { name: string; count: number; on: boolean; press: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={`${name} ${count}권`}
+      onPress={() => {
+        tap();
+        press();
+      }}
+      style={{ flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: INK, borderBottomWidth: on ? 6 : 3, borderBottomColor: on ? "#c98a2b" : INK, backgroundColor: on ? "#f6c453" : "#fff6de" }}
+    >
+      <Dot style={{ fontSize: 20, lineHeight: 28, color: INK }}>{name} {count}</Dot>
+    </Pressable>
+  );
+}
+
+/** 약봉투 겉면. 아래에 읽을 책이 이어진다 */
+function Packet({ count }: { count: number }) {
+  return (
+    <Box color="#fff6de" line={3} style={{ padding: 14, gap: 12, flexDirection: "row", alignItems: "center" }}>
+      <View style={{ width: 52, height: 52, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "#b8323f" }}>
+        <Dot style={{ fontSize: 26, lineHeight: 36, color: "#b8323f" }}>약</Dot>
+      </View>
+      <Words style={{ flex: 1, fontSize: 15, lineHeight: 23, color: INK }}>{count ? "처방받은 책을 담아 뒀어요. 다 읽으면 서재에 꽂혀요." : "처방전에서 \"약봉투에 담기\"를 누르면 읽을 책이 여기에 모여요."}</Words>
+    </Box>
   );
 }
 
@@ -323,7 +372,7 @@ function Review({ book, close, save }: { book: Kept; close: () => void; save: (c
           />
           <Button label="남기기" onPress={() => save(changeBook(book.isbn, { state: "done", stars, note }))} />
           <View style={{ flexDirection: "row", gap: 8 }}>
-            <Button kind="paper" label="아직 안 읽었어요" onPress={() => save(changeBook(book.isbn, { state: "want", stars, note }))} style={{ flex: 1 }} />
+            <Button kind="paper" label="약봉투로 되돌리기" onPress={() => save(changeBook(book.isbn, { state: "want", stars, note }))} style={{ flex: 1 }} />
             <Button kind="paper" label="서재에서 빼기" onPress={() => save(dropBook(book.isbn))} style={{ flex: 1 }} />
           </View>
           <Button kind="paper" label="닫기" onPress={close} />
