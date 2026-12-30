@@ -1,8 +1,9 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { useBellTap } from "@/lib/bell";
 import { DOT } from "@/parts/look";
 
 SplashScreen.preventAutoHideAsync();
@@ -17,6 +18,7 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
+      <Bell />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#191430" } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="brew/[slug]" options={{ animation: "fade" }} />
@@ -28,4 +30,11 @@ export default function Layout() {
       </Stack>
     </>
   );
+}
+
+/** 재진 알림을 누르면 서재를 연다. 이미 서재를 보고 있어도 새로 읽게 누른 시각을 함께 보낸다 */
+function Bell() {
+  const router = useRouter();
+  useBellTap(() => router.navigate({ pathname: "/my", params: { at: Date.now() } }));
+  return null;
 }

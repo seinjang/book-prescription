@@ -1,10 +1,11 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
 import { groups } from "@/lib/cabinet";
 import { goKakao } from "@/lib/kakao";
+import { soon, stillReading, syncAsks, turnOff, turnOn } from "@/lib/reminder";
 import { images } from "@/made/images";
 import { Cover, coverOf } from "@/parts/BookCard";
 import { Libraries } from "@/parts/Libraries";
@@ -28,14 +29,18 @@ export default function My() {
   const still = useStill();
   const opened = shelf?.done.find((book) => book.isbn === open);
 
+  const { at } = useLocalSearchParams<{ at?: string }>(); // 알림을 누른 시각
+  const [bell, setBell] = useState<{ on: boolean; due: string[] }>({ on: false, due: [] });
+
   const load = useCallback(() => readShelf().then(
-    (now) => {
+    async (now) => {
+      setBell(await syncAsks(now.want.map((book) => book.isbn)).catch(() => ({ on: false, due: [] })));
       setShelf(now);
       setMessage("");
     },
     () => setMessage("서재를 열지 못했어요. 인터넷 연결을 확인해 주세요."),
   ), []);
-  useFocusEffect(useCallback(() => void load(), [load]));
+  useFocusEffect(useCallback(() => void load(), [load, at]));
 
   useEffect(() => {
     if (still) return;
@@ -73,7 +78,7 @@ export default function My() {
     if (!sure) return setSure(true);
     setSure(false);
     const linked = shelf?.linked;
-    if (!(await save(forgetMe()))) return;
+    if (!(await save(forgetMe().then(() => turnOff(null))))) return;
     setGlad("기록을 모두 지웠어요.");
     if (!linked) return;
     const left = await goKakao().catch(() => false);
@@ -87,6 +92,14 @@ export default function My() {
     if (!done || !went) return;
     cheer();
     setGlad("서재를 카카오에 잘 묶어 뒀다냥!");
+  }
+
+  async function toggleBell() {
+    if (bell.on) return (await save(turnOff())) && setGlad("이제 묻지 않아요.");
+    let on = false;
+    await save(turnOn().then((ok) => (on = ok)));
+    if (on) setGlad("책을 꽂고 2주 뒤 저녁 7시에 물어보겠다냥!");
+    else setMessage("휴대폰 설정에서 책 처방전의 알림을 먼저 허용해 주세요.");
   }
 
   const roomW = Math.max(width, (inset.top + HEAD) * 1.625);
@@ -131,10 +144,19 @@ export default function My() {
                         {book.author}
                       </Words>
                     </View>
-                    <View style={{ flexDirection: "row", gap: 8 }}>
-                      <Button kind="paper" label="다 읽었어요" onPress={async () => (await save(changeBook(book.isbn, { state: "done" }))) && setOpen(book.isbn)} style={{ flex: 2 }} />
-                      <Button kind="paper" label="빼기" onPress={() => save(dropBook(book.isbn))} style={{ flex: 1 }} />
-                    </View>
+                    {bell.due.includes(book.isbn) ? (
+                      <View style={{ padding: 12, gap: 8, borderWidth: 3, borderColor: INK, backgroundColor: "#ffe7a8" }}>
+                        <Dot style={{ fontSize: 20, lineHeight: 28, color: INK, textAlign: "center" }}>약은 잘 들었냥?</Dot>
+                        <Button kind="paper" label="다 읽었어요" onPress={async () => (await save(changeBook(book.isbn, { state: "done" }))) && setOpen(book.isbn)} />
+                        <Button kind="paper" label="아직 읽는 중이에요" onPress={async () => (await save(stillReading(book.isbn))) && setGlad("천천히 읽어도 괜찮다냥")} />
+                        <Button kind="paper" label="안 맞았어요" onPress={async () => (await save(dropBook(book.isbn))) && setGlad("서재에서 뺐다냥. 다른 처방을 받아 볼까냥?")} />
+                      </View>
+                    ) : (
+                      <View style={{ flexDirection: "row", gap: 8 }}>
+                        <Button kind="paper" label="다 읽었어요" onPress={async () => (await save(changeBook(book.isbn, { state: "done" }))) && setOpen(book.isbn)} style={{ flex: 2 }} />
+                        <Button kind="paper" label="빼기" onPress={() => save(dropBook(book.isbn))} style={{ flex: 1 }} />
+                      </View>
+                    )}
                     <Libraries isbn={book.isbn} />
                   </Box>
                 ))}
@@ -165,8 +187,10 @@ export default function My() {
             <Button kind="line" label="물약 찬장으로 가기" onPress={() => router.dismissTo("/")} style={{ marginHorizontal: 4 }} />
             {shelf && (
               <>
+                <Button kind="line" label={bell.on ? "재진 알림 끄기" : "재진 알림 켜기"} onPress={toggleBell} style={{ marginHorizontal: 4 }} />
+                {__DEV__ && bell.on && <Button kind="line" label="(시험용) 1분 뒤에 묻기" onPress={() => save(soon())} style={{ marginHorizontal: 4 }} />}
                 <Words style={[white, { textAlign: "center" }]}>{shelf.linked ? "카카오에 묶어 둔 서재예요. 웹이나 다른 기기에서도 로그인하면 볼 수 있어요." : "서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요."}</Words>
-                {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout(), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 서재가 열려요.")} style={{ marginHorizontal: 4 }} />}
+                {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout().then(() => turnOff(null)), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 서재가 열려요.")} style={{ marginHorizontal: 4 }} />}
                 <Pressable accessibilityRole="button" onPress={forget} style={{ minHeight: 44, justifyContent: "center" }}>
                   <Words style={[white, { textAlign: "center", textDecorationLine: "underline" }]}>{sure ? "처방전과 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요" : "내 기록 모두 지우기"}</Words>
                 </Pressable>

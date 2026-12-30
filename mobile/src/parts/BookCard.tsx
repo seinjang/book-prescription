@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { keepBook } from "@/lib/api";
 import type { GroupKey } from "@/lib/cabinet";
+import { addAsk, answered, turnOff, turnOn } from "@/lib/reminder";
 import type { Reason } from "@/lib/shelf";
 import { images } from "@/made/images";
 import { Libraries } from "./Libraries";
-import { Box, Button, cheer, DOT, INK, Pic, Words } from "./look";
+import { Box, Button, cheer, Dot, DOT, INK, Pic, Words } from "./look";
 
 const REASONS: [Reason, string][] = [["read", "이미 읽었어요"], ["heavy", "너무 무거워요"], ["light", "너무 가벼워요"], ["other", "마음이 안 가요"]];
 const line = { fontSize: 16, lineHeight: 26, color: INK } as const;
@@ -81,13 +82,61 @@ const KEEP = { "": "내 서재에 꽂기", busy: "꽂는 중이에요...", ready
 function Keep({ isbn }: { isbn: string }) {
   const router = useRouter();
   const [state, setState] = useState<keyof typeof KEEP>("");
+  const [ask, setAsk] = useState<"" | "ask" | "on" | "denied">("");
   async function press() {
     if (state === "ready") return router.push("/my");
     if (state === "busy") return;
     setState("busy");
     const done = await keepBook(isbn).catch(() => "error" as const);
-    if (done === "ready") cheer();
     setState(done);
+    if (done !== "ready") return;
+    cheer();
+    // 알림을 준비하지 못해도 책은 이미 꽂혔다
+    const on = await answered().catch(() => false);
+    if (on === null) setAsk("ask");
+    if (on) addAsk(isbn).catch(() => {});
   }
-  return <Button kind="paper" label={KEEP[state]} onPress={press} style={state === "ready" && { backgroundColor: "#ffe7a8" }} />;
+  async function yes() {
+    try {
+      if (!(await turnOn())) return setAsk("denied");
+      await addAsk(isbn);
+      setAsk("on");
+    } catch {
+      setAsk("denied");
+    }
+  }
+  return (
+    <>
+      <Button kind="paper" label={KEEP[state]} onPress={press} style={state === "ready" && { backgroundColor: "#ffe7a8" }} />
+      {!!ask && (
+        <View accessibilityLiveRegion="polite" style={{ padding: 14, gap: 10, borderWidth: 3, borderColor: INK, backgroundColor: "#fff6de" }}>
+          {ask === "ask" && (
+            <>
+              <Dot style={{ fontSize: 20, lineHeight: 28, color: INK, textAlign: "center" }}>2주 뒤에 물어봐도 되냥?</Dot>
+              <Words style={{ fontSize: 15, lineHeight: 23, color: INK }}>저녁 7시에 "약은 잘 들었냥?" 하고 알림을 보내요. 책 제목이나 고민은 알림에 나오지 않아요.</Words>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Button kind="paper" label="물어봐 줘" onPress={yes} style={{ flex: 1, backgroundColor: "#ffe7a8" }} />
+                <Button
+                  kind="paper"
+                  label="괜찮아"
+                  onPress={() => {
+                    setAsk("");
+                    turnOff().catch(() => {});
+                  }}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            </>
+          )}
+          {ask === "on" && <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>2주 뒤 저녁 7시에 보자냥!</Dot>}
+          {ask === "denied" && (
+            <>
+              <Words style={{ fontSize: 15, lineHeight: 23, color: INK }}>휴대폰에서 알림이 꺼져 있어요. 설정에서 알림을 허용한 뒤 내 서재에서 켤 수 있어요.</Words>
+              <Button kind="paper" label="휴대폰 설정 열기" onPress={() => void Linking.openSettings().catch(() => {})} />
+            </>
+          )}
+        </View>
+      )}
+    </>
+  );
 }
