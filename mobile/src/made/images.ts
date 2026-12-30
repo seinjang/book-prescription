@@ -408,6 +408,8 @@ export const images: Record<string, number> = {
   "room-courage": require("../../assets/img/room-courage.png"),
   "room-warmth": require("../../assets/img/room-warmth.png"),
   "room-wisdom": require("../../assets/img/room-wisdom.png"),
+  "shelf-books": require("../../assets/img/shelf-books.png"),
+  "shelf-doors": require("../../assets/img/shelf-doors.png"),
   "tail-brew": require("../../assets/img/tail-brew.png"),
   "tail-cabinet": require("../../assets/img/tail-cabinet.png"),
   "tile-adventure": require("../../assets/img/tile-adventure.png"),

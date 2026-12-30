@@ -17,6 +17,8 @@ export default function Cabinet() {
   const inset = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const z = Math.min(width, 480) / 390;
+  const left = height - inset.top - 471 * z; // 물약 아래로 남는 높이
+  const roomy = left > 114 * z + inset.bottom + 76; // 작은 휴대폰에서는 책 칸을 뺀다
   const [jars, setJars] = useState(() => draw(symptoms, seen, ON_SHELF));
   const [words, setWords] = useState(HELLO);
   const [here, setHere] = useState(true);
@@ -61,7 +63,9 @@ export default function Cabinet() {
         ))}
         {here && <AegiCat sheet="shelf" z={z} friend={kkami} />}
       </View>
-      <View style={{ flex: 1, justifyContent: height > 780 ? "center" : "flex-start", paddingTop: 16, paddingHorizontal: 20, paddingBottom: inset.bottom + 12 }}>
+      {roomy && <Pic name="shelf-books" w={390 * z} h={114 * z} style={{ alignSelf: "center" }} />}
+      <View style={{ flex: 1, width: 390 * z, alignSelf: "center", overflow: "hidden", justifyContent: "center", paddingHorizontal: 28 * z, paddingBottom: inset.bottom }}>
+        <Pic name="shelf-doors" w={390 * z} h={390 * z} style={{ position: "absolute", left: 0, top: 0 }} />
         <Button label="다른 물약 보기" onPress={() => setJars(draw(symptoms, seen, ON_SHELF))} />
       </View>
     </View>

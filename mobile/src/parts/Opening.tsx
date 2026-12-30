@@ -3,7 +3,8 @@ import { Animated, Pressable, useWindowDimensions, View } from "react-native";
 import { groups, type GroupKey } from "@/lib/cabinet";
 import { INK, linear, Pic, thud } from "./look";
 
-const MS = 3300;
+const MS = 3300; // 아래 장면의 시간표 길이
+const FAST = 0.65; // 시간표를 이만큼으로 줄여 보여 준다
 // 연기: 퍼지는 가로, 세로, 크기, 늦게 나오는 정도
 const SMOKE = [[-60, -60, 44, 0], [30, -80, 36, 50], [-20, -120, 56, 100], [60, -130, 40, 150], [-80, -150, 36, 200], [0, -190, 48, 250], [48, -210, 32, 300], [-44, -220, 32, 300]];
 
@@ -13,8 +14,8 @@ export function Opening({ slug, cover, group, done }: { slug: string; cover: str
   const t = useRef(new Animated.Value(0)).current;
   const end = useRef(done);
   useEffect(() => {
-    const pop = setTimeout(thud, 800); // 마개가 튀는 순간
-    const go = Animated.timing(t, { toValue: MS, duration: MS, easing: linear, useNativeDriver: true });
+    const pop = setTimeout(thud, 800 * FAST); // 마개가 튀는 순간
+    const go = Animated.timing(t, { toValue: MS, duration: MS * FAST, easing: linear, useNativeDriver: true });
     go.start(({ finished }) => finished && end.current());
     return () => {
       clearTimeout(pop);
