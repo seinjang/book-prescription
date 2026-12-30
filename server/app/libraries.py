@@ -57,8 +57,8 @@ def places(db: psycopg.Connection, client: httpx.Client) -> list:
     """[위도, 경도, 시도 코드] 목록. 브라우저가 사용자의 시도를 스스로 찾는 데 쓴다."""
 
     def pick(body: dict) -> list:
-        libs = [row["lib"] for row in body["libs"]]
-        rows = [[round(float(x["latitude"]), 3), round(float(x["longitude"]), 3), region_of(x["address"])] for x in libs if x.get("latitude") and x.get("address")]  # 주소가 없는 도서관이 있다
+        libs = [row["lib"] for row in body["libs"] if row["lib"].get("latitude") and row["lib"].get("address")]  # 주소가 없는 도서관이 있다
+        rows = [[round(float(x["latitude"]), 3), round(float(x["longitude"]), 3), region_of(x["address"])] for x in libs]
         return [row for row in rows if row[2]]
 
     return _ask(db, client, "places", "libSrch", {"pageNo": 1, "pageSize": 3000}, pick)
