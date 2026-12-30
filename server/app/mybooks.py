@@ -57,20 +57,42 @@ def find_book(db: psycopg.Connection, isbn: str) -> tuple:
     return found
 
 
-@router.get("/my")
-def my(request: Request, came: Annotated[str, Query(alias="login")] = ""):
-    with rx.connect() as db:
-        rows = db.execute(
-            """select isbn13, title, author, "group", state, stars, note from my_books where owner_hash = %s
-            order by coalesce(done_at, added_at) desc""",
-            (rx.owner_hash(request),),
-        ).fetchall()
+def load(db: psycopg.Connection, owner: str) -> dict:
+    rows = db.execute(
+        """select isbn13, title, author, "group", state, stars, note from my_books where owner_hash = %s
+        order by coalesce(done_at, added_at) desc""",
+        (owner,),
+    ).fetchall()
     keys = ("isbn", "title", "author", "group", "state", "stars", "note")
     books = [dict(zip(keys, row), cover=rx.COVERS.get(row[0], f"blank-{row[3]}")) for row in rows]  # noqa: B905
     done = [book for book in books if book["state"] == "done"]
-    context = {
+    return {
         "want": [book for book in books if book["state"] == "want"], "done": done,
         "title": reader_title([book["group"] for book in done]), "left": BEGINNER - len(done),
+    }  # fmt: skip
+
+
+@router.get("/v1/my")
+def read(request: Request, response: Response) -> dict:
+    """앱이 읽는 서재. 지난 처방전도 다시 열 수 있게 함께 준다."""
+    owner = rx.owner_hash(request)
+    with rx.connect() as db:
+        shelf = load(db, owner)
+        rows = db.execute(
+            """select id, symptom, "group", to_char(created_at at time zone interval '9 hours', 'FMMM"월" FMDD"일"')
+            from prescriptions where owner_hash = %s order by created_at desc limit 20""",
+            (owner,),
+        ).fetchall()
+    response.headers["Cache-Control"] = "private, no-store"
+    return {**shelf, "prescriptions": [dict(zip(("id", "symptom", "group", "day"), row)) for row in rows]}  # noqa: B905
+
+
+@router.get("/my")
+def my(request: Request, came: Annotated[str, Query(alias="login")] = ""):
+    with rx.connect() as db:
+        shelf = load(db, rx.owner_hash(request))
+    context = {
+        **shelf,
         "login": login.is_open(), "linked": login.is_linked(request), "came": came,
         "moving": not os.environ.get("BP_ORIGIN"),
     }  # fmt: skip

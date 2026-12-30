@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "server"))
 from app.crisis import RISK  # noqa: E402
+from app.libraries import REGIONS  # noqa: E402
 from app.symptoms import GROUPS, SHELF, SYMPTOMS  # noqa: E402
 
 H, O = D.H, D.O
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         save(grow(Image.open(WEB / f"img/{name}.png"), times), name)
     for name, cells, across, times in (
         ("cat-cabinet", 15, 4, 9), ("tail-cabinet", 4, 2, 9), ("cat-brew", 15, 4, 10), ("tail-brew", 4, 2, 10),
-        ("aegi-shelf", 9, 3, 9), ("aegi-floor", 9, 3, 10), ("kkami-peek", 2, 2, 9), *((f"room-{g}", 4, 2, 9) for g in GROUPS),
+        ("aegi-shelf", 9, 3, 9), ("aegi-floor", 9, 3, 10), ("kkami-peek", 2, 2, 9), *((f"room-{g}", 4, 2, 9) for g in (*GROUPS, "study")),
     ):  # fmt: skip
         sheet(name, cells, across, times)
     save(grow(books(), 9), "shelf-books")
@@ -146,6 +147,7 @@ if __name__ == "__main__":
     data.mkdir(parents=True, exist_ok=True)
     cabinet = {
         "risk": RISK.pattern,
+        "regions": REGIONS,
         "groups": {key: {"name": g.name, "mark": g.mark, "base": g.base, "dark": g.dark, "light": g.light, "liquid": g.liquid} for key, g in GROUPS.items()},
         "symptoms": [{"slug": s.slug, "name": s.name, "group": s.group} for s in SYMPTOMS],
         "shelf": {slug: [b._asdict() for b in books] for slug, books in SHELF.items()},

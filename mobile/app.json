@@ -22,6 +22,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "책이 있는 가까운 도서관을 찾을 때만 써요. 위치는 이 휴대폰 안에서만 쓰고 서버로 보내지 않아요."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/icon.png",

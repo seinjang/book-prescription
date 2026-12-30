@@ -4,16 +4,13 @@ import { ActivityIndicator, Pressable, ScrollView, Share, View } from "react-nat
 import { readRx, replaceItem, setShared, SITE, type Item, type Rx } from "@/lib/api";
 import { groups, type GroupKey } from "@/lib/cabinet";
 import type { Reason } from "@/lib/shelf";
-import { images } from "@/made/images";
-import { BookCard } from "@/parts/BookCard";
+import { BookCard, coverOf } from "@/parts/BookCard";
 import { Finding } from "@/parts/Finding";
 import { Box, Button, Dot, INK, Pic, tap, Words } from "@/parts/look";
 import { HEAD, Room } from "@/parts/Room";
 
 const ROLES: Record<GroupKey, string> = { warmth: "마음을 알아주는 이야기", wisdom: "이유를 알려 주는 책", adventure: "시야를 넓혀 주는 책", courage: "해 볼 방법이 있는 책" };
 const white = { fontSize: 15, lineHeight: 23, color: "#fff", textAlign: "center" } as const;
-// 앱에 아직 없는 새 표지는 빈 표지로 보여 준다
-const coverOf = (item: Item) => (images[`book-${item.cover}`] ? item.cover : `blank-${item.group}`);
 
 export default function Page() {
   const router = useRouter();
@@ -106,6 +103,7 @@ function Prescription({ rx, setRx, fresh }: { rx: Rx; setRx: (rx: Rx) => void; f
   const card = (item: Item) => (
     <View key={item.id} onLayout={(event) => (tops.current[item.id] = event.nativeEvent.layout.y)}>
       <BookCard
+        key={item.isbn}
         book={{ ...item, text: item.reason, cover: coverOf(item) }}
         dark={groups[item.group].dark}
         swap={rx.left > 0 ? (reason) => change(item, reason) : undefined}

@@ -67,7 +67,10 @@ export default function Cabinet() {
       <View style={{ flex: 1, width: 390 * z, alignSelf: "center", overflow: "hidden", justifyContent: "center", gap: 10, paddingHorizontal: 28 * z, paddingBottom: inset.bottom }}>
         <Pic name="shelf-doors" w={390 * z} h={390 * z} style={{ position: "absolute", left: 0, top: 0 }} />
         <Button label="내 고민 직접 쓰기" onPress={() => router.push("/worry")} />
-        <Button kind="paper" label="다른 물약 보기" onPress={() => setJars(draw(symptoms, seen, ON_SHELF))} />
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <Button kind="paper" label="다른 물약 보기" onPress={() => setJars(draw(symptoms, seen, ON_SHELF))} style={{ flex: 1 }} />
+          <Button kind="paper" label="내 서재" onPress={() => router.push("/my")} style={{ flex: 1 }} />
+        </View>
       </View>
     </View>
   );

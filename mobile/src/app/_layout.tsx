@@ -23,6 +23,7 @@ export default function Layout() {
         <Stack.Screen name="rx/[slug]" options={{ animation: "fade" }} />
         <Stack.Screen name="worry" />
         <Stack.Screen name="p/[id]" options={{ animation: "fade" }} />
+        <Stack.Screen name="my" />
         <Stack.Screen name="help" options={{ animation: "fade", contentStyle: { backgroundColor: "#f3f7f8" } }} />
       </Stack>
     </>

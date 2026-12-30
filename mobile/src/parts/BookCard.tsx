@@ -1,11 +1,19 @@
+import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { keepBook } from "@/lib/api";
+import type { GroupKey } from "@/lib/cabinet";
 import type { Reason } from "@/lib/shelf";
-import { Box, Button, DOT, INK, Pic, Words } from "./look";
+import { images } from "@/made/images";
+import { Libraries } from "./Libraries";
+import { Box, Button, cheer, DOT, INK, Pic, Words } from "./look";
 
 const REASONS: [Reason, string][] = [["read", "이미 읽었어요"], ["heavy", "너무 무거워요"], ["light", "너무 가벼워요"], ["other", "마음이 안 가요"]];
 const line = { fontSize: 16, lineHeight: 26, color: INK } as const;
-export type Prescribed = { title: string; author: string; cover: string; text: string; dose: string; side: string };
+export type Prescribed = { isbn: string; title: string; author: string; cover: string; text: string; dose: string; side: string };
+
+// 앱에 아직 없는 새 표지는 빈 표지로 보여 준다
+export const coverOf = (book: { cover: string; group: GroupKey }) => (images[`book-${book.cover}`] ? book.cover : `blank-${book.group}`);
 
 /** 장면을 그리지 않은 책은 빈 표지에 제목을 적는다 */
 export function Cover({ cover, title }: { cover: string; title: string }) {
@@ -48,6 +56,8 @@ export function BookCard({ book, dark, swap, note, children }: { book: Prescribe
           <Words style={[line, { flex: 1 }]}>{text}</Words>
         </View>
       ))}
+      <Keep isbn={book.isbn} />
+      <Libraries isbn={book.isbn} />
       {swap && <Button kind="paper" label="이건 아니에요" onPress={() => setAsking(!asking)} />}
       {swap && asking && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -64,4 +74,20 @@ export function BookCard({ book, dark, swap, note, children }: { book: Prescribe
       {!!note && <Words accessibilityRole="alert" style={[line, { fontWeight: "600", color: "#8b2f4c" }]}>{note}</Words>}
     </Box>
   );
+}
+
+const KEEP = { "": "내 서재에 꽂기", busy: "꽂는 중이에요...", ready: "서재에 꽂았어요. 보러 가기", full: "서재가 가득 찼어요", error: "꽂지 못했어요. 다시 눌러 주세요" };
+
+function Keep({ isbn }: { isbn: string }) {
+  const router = useRouter();
+  const [state, setState] = useState<keyof typeof KEEP>("");
+  async function press() {
+    if (state === "ready") return router.push("/my");
+    if (state === "busy") return;
+    setState("busy");
+    const done = await keepBook(isbn).catch(() => "error" as const);
+    if (done === "ready") cheer();
+    setState(done);
+  }
+  return <Button kind="paper" label={KEEP[state]} onPress={press} style={state === "ready" && { backgroundColor: "#ffe7a8" }} />;
 }

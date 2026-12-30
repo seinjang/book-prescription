@@ -1,11 +1,12 @@
 import type { GroupKey } from "@/lib/cabinet";
+import type { Library } from "@/lib/places";
 import type { Reason } from "@/lib/shelf";
 
 export const SITE = "https://maycausereading.com";
 const API = process.env.EXPO_PUBLIC_API ?? SITE; // 시험할 때만 다른 서버로 바꾼다
 const WAIT_MS = 45000;
 
-export type Item = { id: number; group: GroupKey; reason: string; dose: string; side: string; title: string; author: string; cover: string };
+export type Item = { id: number; group: GroupKey; reason: string; dose: string; side: string; isbn: string; title: string; author: string; cover: string };
 export type Rx = { id: string; group: GroupKey; symptom: string; summary: string; shared: boolean; left: number; potion: string; items: Item[] };
 export type Answer = GroupKey | "skip" | "";
 export type Result = { status: "ready"; rx: Rx } | { status: "crisis" | "ask" | "limit" | "short" | "error" | "offline" };
@@ -69,6 +70,28 @@ export async function replaceItem(id: number, reason: Reason): Promise<"ready" |
   const { data } = await call(`/v1/items/${id}/replace`, "POST", { reason });
   return data?.status === "ready" || data?.status === "limit" ? data.status : "error";
 }
+
+export type Kept = { isbn: string; title: string; author: string; group: GroupKey; cover: string; stars: number; note: string };
+export type Shelf = { want: Kept[]; done: Kept[]; title: string; left: number; prescriptions: { id: string; symptom: string; group: GroupKey; day: string }[] };
+
+async function must(path: string, method = "GET", body?: object) {
+  const { code, data } = await call(path, method, body);
+  if (code >= 300) throw new Error(`${method} ${code}`);
+  return data;
+}
+export const readShelf = (): Promise<Shelf> => must("/v1/my");
+export const changeBook = (isbn: string, change: { state: "want" | "done"; stars?: number; note?: string }) => must(`/v1/my/${isbn}`, "PUT", change);
+export const dropBook = (isbn: string) => must(`/v1/my/${isbn}`, "DELETE");
+export const forgetMe = () => must("/v1/me", "DELETE");
+/** 처방전에서 꽂는다. 이미 꽂은 책이면 읽은 기록을 건드리지 않는다 */
+export async function keepBook(isbn: string): Promise<"ready" | "full" | "error"> {
+  const { data } = await call(`/v1/my/${isbn}`, "POST");
+  return data?.status === "ready" || data?.status === "full" ? data.status : "error";
+}
+
+export const readPlaces = (): Promise<[number, number, string][]> => must("/v1/places");
+export const readLibraries = (isbn: string, region: string): Promise<Library[]> => must(`/v1/books/${isbn}/libraries?region=${region}`);
+export const readLoan = (isbn: string, code: string): Promise<{ available: boolean }> => must(`/v1/books/${isbn}/libraries/${code}/loan`);
 
 /** 링크를 연 사람이 처방전을 볼 수 있게 하거나 막는다 */
 export async function setShared(id: string, on: boolean) {

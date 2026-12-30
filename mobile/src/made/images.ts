@@ -410,6 +410,7 @@ export const images: Record<string, number> = {
   "potion-what-to-eat": require("../../assets/img/potion-what-to-eat.png"),
   "room-adventure": require("../../assets/img/room-adventure.png"),
   "room-courage": require("../../assets/img/room-courage.png"),
+  "room-study": require("../../assets/img/room-study.png"),
   "room-warmth": require("../../assets/img/room-warmth.png"),
   "room-wisdom": require("../../assets/img/room-wisdom.png"),
   "shelf-books": require("../../assets/img/shelf-books.png"),

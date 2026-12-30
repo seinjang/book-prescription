@@ -29,7 +29,7 @@ function Prescription({ symptom }: { symptom: Symptom }) {
 
   return (
     <Room group={symptom.group} potion={symptom.slug} cover={book.cover} fresh={params.fresh === "1"} turn={book.isbn}>
-      <BookCard book={{ ...book, text: book.why }} dark={g.dark} swap={books.length > 1 ? (reason) => setBook(swap(books, book, reason)) : undefined}>
+      <BookCard key={book.isbn} book={{ ...book, text: book.why }} dark={g.dark} swap={books.length > 1 ? (reason) => setBook(swap(books, book, reason)) : undefined}>
         <Dot accessibilityRole="header" style={{ fontSize: 24, lineHeight: 34, color: INK }}>{symptom.name}</Dot>
       </BookCard>
       <Button label="처방전 공유하기" onPress={share} />

@@ -46,6 +46,22 @@ def test_keep_read_and_take_back(me):  # noqa: F811
     assert CABINET.title not in me.get("/my").text
 
 
+def test_app_reads_the_same_shelf(me):  # noqa: F811
+    url = send(me).json()["url"]
+    first, second = (book.isbn for book in SHELF["two-am"][:2])
+    me.post(f"/v1/my/{first}")
+    me.put(f"/v1/my/{second}", json={"state": "done", "stars": 3, "note": "좋았다"})
+    answer = me.get("/v1/my")
+    shelf = answer.json()
+    assert answer.headers["Cache-Control"] == "private, no-store"
+    assert [b["isbn"] for b in shelf["want"]] == [first] and shelf["want"][0]["cover"] == CABINET.cover
+    assert [(b["isbn"], b["stars"], b["note"]) for b in shelf["done"]] == [(second, 3, "좋았다")]
+    assert (shelf["title"], shelf["left"]) == ("견습 서재지기", 4)
+    assert [(p["id"], p["symptom"]) for p in shelf["prescriptions"]] == [(url[3:], "만성 방전")]
+    empty = TestClient(app).get("/v1/my").json()
+    assert empty["want"] == empty["done"] == empty["prescriptions"] == []
+
+
 def test_only_mine(me):  # noqa: F811
     me.post(f"/v1/my/{CABINET.isbn}")
     other = TestClient(app)
