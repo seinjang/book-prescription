@@ -41,7 +41,8 @@ router = APIRouter(dependencies=[Depends(must_be_open)])
 
 def connect() -> psycopg.Connection:
     # shortcut: 요청마다 새로 연결해 0.5초쯤 더 걸린다. 방문이 늘면 연결 풀로 바꾼다
-    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, connect_timeout=10, prepare_threshold=None)
+    url = os.environ["DATABASE_URL"].strip(" \r\n'\"")  # 배포 화면에 따옴표까지 붙여 넣어도 열리게 한다
+    return psycopg.connect(url, autocommit=True, connect_timeout=10, prepare_threshold=None)
 
 
 def hashed(token: str) -> str:

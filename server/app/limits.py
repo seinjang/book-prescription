@@ -3,7 +3,7 @@
 import psycopg
 
 VISITS_PER_DAY = 10
-KRW_PER_DAY = 5000
+KRW_PER_DAY = 1000
 TODAY = "(now() at time zone interval '9 hours')::date"
 
 

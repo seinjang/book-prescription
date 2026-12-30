@@ -12,14 +12,14 @@ def test_eleventh_visit_blocked(db):
 def test_parallel_reservations_never_exceed_cap(db, database_url):
     def reserve(_):
         with psycopg.connect(database_url, autocommit=True) as own:
-            return limits.reserve_cost(own, 1000)
+            return limits.reserve_cost(own, 200)
 
     with ThreadPoolExecutor(10) as pool:
         assert sum(pool.map(reserve, range(10))) == 5
 
 
 def test_yesterday_does_not_count(db):
-    db.execute(f"insert into usage_daily values ({limits.TODAY} - 1, 5000)")
+    db.execute(f"insert into usage_daily values ({limits.TODAY} - 1, 1000)")
     db.execute(f"insert into visits_daily values ({limits.TODAY} - 1, 'a', 10)")
     assert limits.reserve_cost(db, 1000) and limits.count_visit(db, "a")
 

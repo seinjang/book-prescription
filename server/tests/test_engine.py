@@ -31,7 +31,7 @@ def test_saves_needed_group_first(db, run):
 
 
 def test_rule_crisis_never_calls_ai_even_without_budget(db, run):
-    db.execute(f"insert into usage_daily values ({engine.limits.TODAY}, 5000)")
+    db.execute(f"insert into usage_daily values ({engine.limits.TODAY}, 1000)")
     ai = FakeAI()
     assert isinstance(run(ai, "이제 다 죽고싶어"), Crisis)
     assert ai.prompts == []
@@ -77,7 +77,7 @@ def test_inactive_book_is_never_a_candidate(db, run):
 
 
 def test_limits(db, run):
-    db.execute(f"insert into usage_daily values ({engine.limits.TODAY}, 4990)")
+    db.execute(f"insert into usage_daily values ({engine.limits.TODAY}, 990)")
     assert isinstance(run(FakeAI()), LimitReached)
 
 
