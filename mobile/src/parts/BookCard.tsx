@@ -8,7 +8,7 @@ const line = { fontSize: 16, lineHeight: 26, color: INK } as const;
 export type Prescribed = { title: string; author: string; cover: string; text: string; dose: string; side: string };
 
 /** 장면을 그리지 않은 책은 빈 표지에 제목을 적는다 */
-function Cover({ cover, title }: { cover: string; title: string }) {
+export function Cover({ cover, title }: { cover: string; title: string }) {
   const short = title.split(" : ")[0];
   const long = short.length > 11;
   return (
@@ -29,7 +29,7 @@ function Cover({ cover, title }: { cover: string; title: string }) {
 }
 
 /** 책 한 권의 처방. swap이 있으면 "이건 아니에요"로 다른 책을 받을 수 있다 */
-export function BookCard({ book, dark, swap, note, busy, children }: { book: Prescribed; dark: string; swap?: (reason: Reason) => void; note?: string; busy?: boolean; children?: ReactNode }) {
+export function BookCard({ book, dark, swap, note, children }: { book: Prescribed; dark: string; swap?: (reason: Reason) => void; note?: string; children?: ReactNode }) {
   const [asking, setAsking] = useState(false);
   return (
     <Box style={{ padding: 18, gap: 16 }}>
@@ -48,8 +48,8 @@ export function BookCard({ book, dark, swap, note, busy, children }: { book: Pre
           <Words style={[line, { flex: 1 }]}>{text}</Words>
         </View>
       ))}
-      {swap && !busy && <Button kind="paper" label="이건 아니에요" onPress={() => setAsking(!asking)} />}
-      {swap && !busy && asking && (
+      {swap && <Button kind="paper" label="이건 아니에요" onPress={() => setAsking(!asking)} />}
+      {swap && asking && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {REASONS.map(([reason, text]) => (
             <Button key={reason} kind="paper" label={text} style={{ flexBasis: "45%", flexGrow: 1 }}
@@ -61,7 +61,7 @@ export function BookCard({ book, dark, swap, note, busy, children }: { book: Pre
           ))}
         </View>
       )}
-      {!!note && <Words accessibilityLiveRegion="polite" style={[line, { color: "#46516b" }]}>{note}</Words>}
+      {!!note && <Words accessibilityRole="alert" style={[line, { fontWeight: "600", color: "#8b2f4c" }]}>{note}</Words>}
     </Box>
   );
 }

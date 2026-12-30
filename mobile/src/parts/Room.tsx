@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { Animated, Image, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { groups, type GroupKey } from "@/lib/cabinet";
@@ -8,17 +8,19 @@ import { Opening } from "./Opening";
 
 const ROOM_MS = { warmth: 900, wisdom: 1300, adventure: 800, courage: 600 }; // 방 그림이 한 칸 넘어가는 시간
 const FOLLOW = ["여기까지 쫓아왔다냥", "나도 옆에서 같이 읽었다냥", "다음에도 따라갈 거다냥"];
+export const HEAD = 192; // 방 그림의 높이. 위쪽 안전 영역은 따로 더한다
 type Props = {
   group: GroupKey;
   potion: string;
   cover: string;
   fresh: boolean; // 막 마셨으면 물약 여는 장면부터 보여 준다
   turn?: string; // 바뀌면 맨 위로 올라가 새 처방전을 보여 준다
+  scroller?: RefObject<ComponentRef<typeof ScrollView> | null>; // 화면이 직접 움직일 때 넘긴다
   children: ReactNode;
 };
 
 /** 처방전이 걸린 방. 위에는 처방별 방과 깃발, 맨 아래에는 따라온 까미가 있다 */
-export function Room({ group, potion, cover, fresh, turn, children }: Props) {
+export function Room({ group, potion, cover, fresh, turn, scroller, children }: Props) {
   const still = useStill();
   const inset = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -28,7 +30,8 @@ export function Room({ group, potion, cover, fresh, turn, children }: Props) {
   const [bye] = useState(() => FOLLOW[Math.floor(Math.random() * FOLLOW.length)]);
   const arrive = useRef(new Animated.Value(1)).current;
   const peek = useRef(new Animated.Value(0)).current;
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const own = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroll = scroller ?? own;
   const shown = useRef(turn);
   const g = groups[group];
 
@@ -46,7 +49,7 @@ export function Room({ group, potion, cover, fresh, turn, children }: Props) {
     scroll.current?.scrollTo({ y: 0, animated: !still });
     arrive.setValue(0);
     Animated.timing(arrive, { toValue: 1, duration: still ? 1 : 350, easing: steps(6), useNativeDriver: true }).start();
-  }, [arrive, still, turn]);
+  }, [arrive, scroll, still, turn]);
 
   return (
     <View style={{ flex: 1, backgroundColor: g.dark }}>
@@ -57,7 +60,7 @@ export function Room({ group, potion, cover, fresh, turn, children }: Props) {
         scrollEventThrottle={100}
         onScroll={({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }) => contentOffset.y + layoutMeasurement.height > contentSize.height - 60 && setNear(true)}
       >
-        <View style={{ height: inset.top + 192, overflow: "hidden", borderBottomWidth: 4, borderColor: INK }}>
+        <View style={{ height: inset.top + HEAD, overflow: "hidden", borderBottomWidth: 4, borderColor: INK }}>
           <Sprite name={`room-${group}`} cell={frame} cells={4} across={2} w={Math.max(width, (inset.top + 192) * 1.625)} h={Math.max(width / 1.625, inset.top + 192)} style={{ position: "absolute", bottom: 0, left: 0 }} />
           <View style={{ position: "absolute", top: inset.top, left: Math.max(0, (width - 390) / 2), width: 390, height: 192 }}>
             <Pic name={`flag-${group}`} w={128} h={160} style={{ position: "absolute", left: 20, top: 0 }} />

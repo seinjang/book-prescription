@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Share, View } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Share, View } from "react-native";
 import { readRx, replaceItem, setShared, SITE, type Item, type Rx } from "@/lib/api";
 import { groups, type GroupKey } from "@/lib/cabinet";
 import type { Reason } from "@/lib/shelf";
 import { images } from "@/made/images";
 import { BookCard } from "@/parts/BookCard";
+import { Finding } from "@/parts/Finding";
 import { Box, Button, Dot, INK, Pic, tap, Words } from "@/parts/look";
-import { Room } from "@/parts/Room";
+import { HEAD, Room } from "@/parts/Room";
 
 const ROLES: Record<GroupKey, string> = { warmth: "마음을 알아주는 이야기", wisdom: "이유를 알려 주는 책", adventure: "시야를 넓혀 주는 책", courage: "해 볼 방법이 있는 책" };
 const white = { fontSize: 15, lineHeight: 23, color: "#fff", textAlign: "center" } as const;
@@ -47,7 +48,10 @@ export default function Page() {
 function Prescription({ rx, setRx, fresh }: { rx: Rx; setRx: (rx: Rx) => void; fresh: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState<number | null>(null); // 책장에서 꺼내 본 책
-  const [busy, setBusy] = useState(false);
+  const [finding, setFinding] = useState<number | null>(null); // 바꾸는 중인 책
+  const [found, setFound] = useState<Item | null>(null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const tops = useRef<Record<number, number>>({}); // 책 카드가 있는 높이
   const [note, setNote] = useState<{ id: number; text: string } | null>(null);
   const [status, setStatus] = useState("");
   const main = rx.items.find((item) => item.group === rx.group) ?? rx.items[0];
@@ -56,19 +60,26 @@ function Prescription({ rx, setRx, fresh }: { rx: Rx; setRx: (rx: Rx) => void; f
 
   async function change(item: Item, reason: Reason) {
     const tell = (text: string) => setNote({ id: item.id, text });
-    setBusy(true);
-    tell("다른 책을 찾는 중이에요...");
+    setNote(null);
+    setFound(null);
+    setFinding(item.id);
     try {
       const done = await replaceItem(item.id, reason);
       const now = done === "ready" && (await readRx(rx.id));
       if (now) {
         setRx(now);
-        setNote(null);
-      } else tell(done === "limit" ? "오늘은 책을 더 바꿀 수 없어요." : "책을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.");
+        return setFound(now.items.find((other) => other.id === item.id) ?? now.items[0]);
+      }
+      tell(done === "limit" ? "오늘은 책을 더 바꿀 수 없어요." : "책을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.");
     } catch {
       tell("인터넷 연결이 불안정해요. 다시 눌러 주세요.");
     }
-    setBusy(false);
+    setFinding(null);
+  }
+
+  function read() {
+    scroller.current?.scrollTo({ y: HEAD + (tops.current[finding!] ?? 0) - 12, animated: false }); // 카드가 시계 바로 아래에 오게
+    setFinding(null);
   }
 
   async function share() {
@@ -93,56 +104,59 @@ function Prescription({ rx, setRx, fresh }: { rx: Rx; setRx: (rx: Rx) => void; f
   }
 
   const card = (item: Item) => (
-    <BookCard
-      key={item.id}
-      book={{ ...item, text: item.reason, cover: coverOf(item) }}
-      dark={groups[item.group].dark}
-      swap={rx.left > 0 ? (reason) => change(item, reason) : undefined}
-      busy={busy}
-      note={note?.id === item.id ? note.text : ""}
-    >
-      <Words style={{ fontSize: 15, lineHeight: 22, fontWeight: "700", color: groups[item.group].dark }}>{groups[item.group].name}, {ROLES[item.group]}</Words>
-    </BookCard>
+    <View key={item.id} onLayout={(event) => (tops.current[item.id] = event.nativeEvent.layout.y)}>
+      <BookCard
+        book={{ ...item, text: item.reason, cover: coverOf(item) }}
+        dark={groups[item.group].dark}
+        swap={rx.left > 0 ? (reason) => change(item, reason) : undefined}
+        note={note?.id === item.id ? note.text : ""}
+      >
+        <Words style={{ fontSize: 15, lineHeight: 22, fontWeight: "700", color: groups[item.group].dark }}>{groups[item.group].name}, {ROLES[item.group]}</Words>
+      </BookCard>
+    </View>
   );
   return (
-    <Room group={rx.group} potion={rx.potion} cover={coverOf(main)} fresh={fresh}>
-      <Box color="#fff6de" style={{ padding: 18, gap: 8 }}>
-        <Dot accessibilityRole="header" style={{ fontSize: 24, lineHeight: 34, color: INK }}>{rx.symptom}</Dot>
-        <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>{rx.summary}</Words>
-      </Box>
-      {card(main)}
-      {others.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Dot accessibilityRole="header" style={{ fontSize: 20, lineHeight: 28 }}>같이 처방한 책</Dot>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {others.map((item) => (
-              <Pressable
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: item.id === open }}
-                accessibilityLabel={`${groups[item.group].name}, ${item.title}`}
-                onPress={() => {
-                  tap();
-                  setOpen(item.id === open ? null : item.id);
-                }}
-                style={{ flex: 1, maxWidth: 130, alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4, backgroundColor: item.id === open ? "#5a4a8c" : "#2f2553", borderBottomWidth: 6, borderColor: "#94604a" }}
-              >
-                <Pic name={`book-${coverOf(item)}`} w={86} h={106} />
-                <Words style={{ fontSize: 14, lineHeight: 20, fontWeight: "700", color: groups[item.group].light }}>{groups[item.group].name}</Words>
-                <Words numberOfLines={2} style={{ fontSize: 14, lineHeight: 20, color: "#fff", textAlign: "center" }}>{item.title.split(" : ")[0]}</Words>
-              </Pressable>
-            ))}
+    <>
+      <Room group={rx.group} potion={rx.potion} cover={coverOf(main)} fresh={fresh} scroller={scroller}>
+        <Box color="#fff6de" style={{ padding: 18, gap: 8 }}>
+          <Dot accessibilityRole="header" style={{ fontSize: 24, lineHeight: 34, color: INK }}>{rx.symptom}</Dot>
+          <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>{rx.summary}</Words>
+        </Box>
+        {card(main)}
+        {others.length > 0 && (
+          <View style={{ gap: 10 }}>
+            <Dot accessibilityRole="header" style={{ fontSize: 20, lineHeight: 28 }}>같이 처방한 책</Dot>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {others.map((item) => (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: item.id === open }}
+                  accessibilityLabel={`${groups[item.group].name}, ${item.title}`}
+                  onPress={() => {
+                    tap();
+                    setOpen(item.id === open ? null : item.id);
+                  }}
+                  style={{ flex: 1, maxWidth: 130, alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4, backgroundColor: item.id === open ? "#5a4a8c" : "#2f2553", borderBottomWidth: 6, borderColor: "#94604a" }}
+                >
+                  <Pic name={`book-${coverOf(item)}`} w={86} h={106} />
+                  <Words style={{ fontSize: 14, lineHeight: 20, fontWeight: "700", color: groups[item.group].light }}>{groups[item.group].name}</Words>
+                  <Words numberOfLines={2} style={{ fontSize: 14, lineHeight: 20, color: "#fff", textAlign: "center" }}>{item.title.split(" : ")[0]}</Words>
+                </Pressable>
+              ))}
+            </View>
           </View>
-        </View>
-      )}
-      {opened && card(opened)}
-      <Words style={white}>{rx.left > 0 ? `책은 ${rx.left}번 더 바꿀 수 있어요.` : "책 바꾸기를 모두 썼어요."}</Words>
-      <Button label="처방전 공유하기" onPress={share} />
-      <Words style={white}>공유하면 증상 이름과 책, 복용법, 부작용만 보여요. 내가 쓴 고민과 추천 이유는 보이지 않아요.</Words>
-      {rx.shared && <Button kind="line" label="공유 그만하기" onPress={unshare} style={{ marginHorizontal: 4 }} />}
-      {!!status && <Words accessibilityLiveRegion="polite" style={white}>{status}</Words>}
-      <Button kind="line" label="다른 고민 쓰기" onPress={() => router.replace("/worry")} style={{ marginHorizontal: 4 }} />
-      <Button kind="line" label="물약 찬장으로 돌아가기" onPress={() => router.dismissTo("/")} style={{ marginHorizontal: 4 }} />
-    </Room>
+        )}
+        {opened && card(opened)}
+        <Words style={white}>{rx.left > 0 ? `책은 ${rx.left}번 더 바꿀 수 있어요.` : "책 바꾸기를 모두 썼어요."}</Words>
+        <Button label="처방전 공유하기" onPress={share} />
+        <Words style={white}>공유하면 증상 이름과 책, 복용법, 부작용만 보여요. 내가 쓴 고민과 추천 이유는 보이지 않아요.</Words>
+        {rx.shared && <Button kind="line" label="공유 그만하기" onPress={unshare} style={{ marginHorizontal: 4 }} />}
+        {!!status && <Words accessibilityLiveRegion="polite" style={white}>{status}</Words>}
+        <Button kind="line" label="다른 고민 쓰기" onPress={() => router.replace("/worry")} style={{ marginHorizontal: 4 }} />
+        <Button kind="line" label="물약 찬장으로 돌아가기" onPress={() => router.dismissTo("/")} style={{ marginHorizontal: 4 }} />
+      </Room>
+      {finding !== null && <Finding found={found && { ...found, cover: coverOf(found) }} close={read} />}
+    </>
   );
 }
