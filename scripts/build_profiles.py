@@ -30,10 +30,16 @@ PAUSE = 4.5  # 무료 등급의 분당 횟수를 넘지 않게 쉰다
 def load_env() -> None:
     for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():
         name, _, value = line.partition("=")
-        if name.strip() in ("BP_GEMINI_KEY", "BP_GEMINI_MODEL", "BP_CULTURE_KEY", "BP_NL_KEY", "DATABASE_URL"):
+        if name.strip() in ("BP_GEMINI_KEY", "BP_GEMINI_PAID_KEY", "BP_GEMINI_MODEL", "BP_CULTURE_KEY", "BP_NL_KEY", "DATABASE_URL"):
             os.environ[name.strip()] = value.strip().strip("'\"")
-    if not os.environ.get("BP_GEMINI_KEY"):
-        raise SourceError(".env에 BP_GEMINI_KEY 값이 없습니다.")
+    llm.keys[:] = [name for name in ("BP_GEMINI_KEY", "BP_GEMINI_PAID_KEY") if os.environ.get(name)]
+    if not llm.keys:
+        raise SourceError(".env에 BP_GEMINI_KEY나 BP_GEMINI_PAID_KEY 값이 없습니다.")
+
+
+def rest() -> None:
+    if llm.keys[0] == "BP_GEMINI_KEY":
+        time.sleep(PAUSE)
 
 
 def read_books(everything: bool = False) -> list[dict]:
@@ -89,7 +95,7 @@ def run(limit: int | None) -> None:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
             out.flush()
             print(f"\r{index}/{len(todo)}", end="", flush=True)
-            time.sleep(PAUSE)
+            rest()
     done = read_done()
     print(f"\n완료 {len(done)}/{len(books)}권, 실패 {failed}권, 유료 기준 비용 ${total:.4f}")
     print("처방별:", dict(Counter(row["group"] for row in done)))

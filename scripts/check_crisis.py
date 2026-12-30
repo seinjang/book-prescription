@@ -6,12 +6,11 @@
 from __future__ import annotations
 
 import sys
-import time
 
 import httpx
 from app.crisis import has_risk_phrase
 from app.engine import READ, Need
-from build_profiles import PAUSE, ROOT, llm, load_env
+from build_profiles import ROOT, llm, load_env, rest
 
 FILES = {"crisis.txt": True, "crisis_indirect.txt": True, "normal.txt": False}
 
@@ -31,7 +30,7 @@ def run() -> int:
                     print("놓침" if risky else "잘못 막음", "|", line)
                 elif risky and not by_ai:
                     print("AI는 놓침, 규칙이 잡음 |", line)
-                time.sleep(PAUSE)
+                rest()
             print(f"== {name}: {len(lines)}문장, 규칙 {rule}, AI {ai}, 합쳐서 {both}")
     return wrong
 

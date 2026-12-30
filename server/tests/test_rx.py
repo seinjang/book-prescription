@@ -13,7 +13,8 @@ WORRY = "비밀단어 회사에 다니는데 요즘 너무 지쳤어"
 
 @pytest.fixture
 def ai(db, books, database_url, monkeypatch):
-    for name, value in {"DATABASE_URL": database_url, "BP_GEMINI_KEY": "test-key", "BP_DATA4LIBRARY_KEY": "library-key"}.items():
+    keys = {"DATABASE_URL": database_url, "BP_GEMINI_PAID_KEY": "test-key", "BP_DATA4LIBRARY_KEY": "library-key"}
+    for name, value in keys.items():
         monkeypatch.setenv(name, value)
 
     def use(fake):
@@ -35,7 +36,7 @@ def send(client, text=WORRY, **more):
 
 
 def test_closed_without_keys(monkeypatch):
-    monkeypatch.delenv("BP_GEMINI_KEY", raising=False)
+    monkeypatch.delenv("BP_GEMINI_PAID_KEY", raising=False)
     assert TestClient(app).get("/worry").status_code == 404
     assert "내 고민 직접 쓰기" not in TestClient(app).get("/").text
 

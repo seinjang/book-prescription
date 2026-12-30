@@ -10,13 +10,12 @@ import json
 import os
 import re
 import sys
-import time
 
 import httpx
 import psycopg
 from app.engine import describe
 from app.symptoms import SYMPTOMS
-from build_profiles import PAUSE, llm, load_env
+from build_profiles import llm, load_env, rest
 from check_sources import ROOT, SourceError
 from pydantic import BaseModel, Field
 
@@ -91,7 +90,7 @@ def run(only: list[str]) -> None:
             shelf[symptom.slug] = mine
             SHELF.write_text(json.dumps(shelf, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(symptom.name, len(mine), flush=True)
-            time.sleep(PAUSE)
+            rest()
 
 
 if __name__ == "__main__":

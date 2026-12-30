@@ -57,7 +57,7 @@ python art/export.py <글꼴 폴더>
 
 ## 고민 처방 켜기
 
-`.env`에 `BP_GEMINI_KEY`, `DATABASE_URL`, `BP_DATA4LIBRARY_KEY`를 넣고 책 목록을 만든다. 앞의 두 값이 없으면 약장만 열린다.
+`.env`에 `BP_GEMINI_PAID_KEY`, `DATABASE_URL`, `BP_DATA4LIBRARY_KEY`를 넣고 책 목록을 만든다. 앞의 두 값이 없으면 약장만 열린다. `BP_GEMINI_KEY`에 무료 키를 넣으면 책 정리는 무료 한도부터 쓴다. 방문자의 고민은 유료 키로만 보낸다.
 
 ```bash
 python scripts/fetch_books.py      # 사서추천도서 받기

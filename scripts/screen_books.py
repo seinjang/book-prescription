@@ -7,12 +7,11 @@ from __future__ import annotations
 
 import json
 import sys
-import time
 from collections import Counter
 from typing import Literal
 
 import httpx
-from build_profiles import EXCLUDED, PAUSE, llm, load_env, read_books
+from build_profiles import EXCLUDED, llm, load_env, read_books, rest
 from check_sources import SourceError
 from pydantic import BaseModel, Field
 
@@ -72,7 +71,7 @@ def run() -> None:
             seen.update({book["isbn13"]: bad.get(number, "") for number, book in enumerate(batch, 1)})
             EXCLUDED.write_text(json.dumps(seen), encoding="utf-8")
             print(f"{start + len(batch)}/{len(todo)}", flush=True)
-            time.sleep(PAUSE)
+            rest()
     print("결과:", dict(Counter(reason or "남김" for reason in seen.values())))
 
 

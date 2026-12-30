@@ -29,7 +29,8 @@ def client(*replies):
 
 @pytest.fixture(autouse=True)
 def key(monkeypatch):
-    monkeypatch.setenv("BP_GEMINI_KEY", "test-key")
+    monkeypatch.setenv("BP_GEMINI_KEY", "free-key")
+    monkeypatch.setenv("BP_GEMINI_PAID_KEY", "test-key")
 
 
 def test_returns_answer_and_cost():
@@ -60,6 +61,23 @@ def test_bad_format_twice_is_error():
 def test_http_errors(status, error):
     with pytest.raises(error):
         llm.complete_json(client(status)[0], "s", "u", Answer)
+
+
+def test_server_uses_only_paid_key():
+    http, calls = client(json.dumps({"word": "안녕"}))
+    llm.complete_json(http, "s", "u", Answer)
+    assert [call.headers["x-goog-api-key"] for call in calls] == ["test-key"]
+
+
+def test_scripts_move_to_paid_key_when_free_runs_out(monkeypatch):
+    monkeypatch.setattr(llm, "keys", ["BP_GEMINI_KEY", "BP_GEMINI_PAID_KEY"])
+    word = json.dumps({"word": "안녕"})
+    http, calls = client(word, 429, word, word, 429)
+    for _ in range(3):
+        llm.complete_json(http, "s", "u", Answer)
+    with pytest.raises(llm.QuotaError):
+        llm.complete_json(http, "s", "u", Answer)
+    assert [call.headers["x-goog-api-key"] for call in calls] == ["free-key", "free-key", "test-key", "test-key", "test-key"]
 
 
 def test_embed_rejects_missing_vectors(monkeypatch):

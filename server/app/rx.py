@@ -28,7 +28,7 @@ POTIONS = {"warmth": "blanket-kick", "wisdom": "feed-overdose", "adventure": "sa
 
 def is_open() -> bool:
     """AI 키와 DB가 준비된 서버에서만 연다."""
-    return all(os.environ.get(name) for name in ("BP_GEMINI_KEY", "DATABASE_URL"))
+    return all(os.environ.get(name) for name in ("BP_GEMINI_PAID_KEY", "DATABASE_URL"))
 
 
 def must_be_open() -> None:
