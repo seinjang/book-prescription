@@ -84,7 +84,8 @@ def read(request: Request, response: Response) -> dict:
             (owner,),
         ).fetchall()
     response.headers["Cache-Control"] = "private, no-store"
-    return {**shelf, "prescriptions": [dict(zip(("id", "symptom", "group", "day"), row)) for row in rows]}  # noqa: B905
+    past = [dict(zip(("id", "symptom", "group", "day"), row)) for row in rows]  # noqa: B905
+    return {**shelf, "login": login.is_open(), "linked": login.is_linked(request), "prescriptions": past}
 
 
 @router.get("/my")

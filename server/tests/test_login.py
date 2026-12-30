@@ -108,3 +108,62 @@ def test_forget_also_unlinks_kakao(kakao, me, db):  # noqa: F811
     assert enter(me).headers["location"] == "/"
     assert kakao.calls[-1] == "/v1/user/unlink" and session.NAME not in me.cookies
     assert db.execute("select count(*) from my_books").fetchone() == (0,)
+
+
+def app_enter(phone, **change):
+    """앱에서 시작해 브라우저로 카카오에 다녀온다. 앱으로 돌아온 주소의 값을 준다."""
+    there = phone.post("/v1/login/kakao/start").json()["url"]
+    query = {key: value[0] for key, value in parse_qs(urlsplit(there).query).items()}
+    assert there.startswith("https://kauth.kakao.com/oauth/authorize?") and query["redirect_uri"] == "http://testserver/login/kakao/back"
+    params = {"code": "c", "state": query["state"], **change}
+    back = TestClient(app).get("/login/kakao/back", params=params, follow_redirects=False)
+    assert back.headers["location"].startswith("bookrx://login?") and "set-cookie" not in back.headers
+    return {key: value[0] for key, value in parse_qs(urlsplit(back.headers["location"]).query).items()}
+
+
+def test_app_and_web_share_the_shelf(kakao, me):  # noqa: F811
+    web = TestClient(app)
+    web.post(f"/v1/my/{FIRST.isbn}")
+    enter(web)
+    me.post(f"/v1/my/{SECOND.isbn}")
+    assert me.get("/v1/my").json()["linked"] is False
+    ticket = app_enter(me)["ticket"]
+    assert owner(web) not in ticket and owner(web)[2:] not in ticket  # 주소에 쿠키 값이 드러나지 않는다
+    assert me.post("/v1/login/kakao", json={"ticket": ticket}).json() == {"status": "ready"}
+    shelf = me.get("/v1/my").json()
+    assert owner(me) == owner(web) and shelf["linked"] is True
+    assert {book["isbn"] for book in shelf["want"]} == {FIRST.isbn, SECOND.isbn}
+    assert me.post("/v1/login/kakao", json={"ticket": ticket}).status_code == 400  # 한 번 쓴 표는 다시 못 쓴다
+
+
+def test_ticket_works_only_on_the_phone_that_asked(kakao, me, monkeypatch):  # noqa: F811
+    me.post(f"/v1/my/{FIRST.isbn}")
+    ticket = app_enter(me)["ticket"]
+    thief = TestClient(app)
+    assert thief.post("/v1/login/kakao", json={"ticket": ticket}).status_code == 400
+    thief.post("/v1/login/kakao/start")
+    assert thief.post("/v1/login/kakao", json={"ticket": ticket}).status_code == 400
+    head, body, tag = ticket.rsplit(".", 2)
+    for bad in ("", "a", "...", "가.나.다.라", f"{head}.{body[:-1]}{'0' if body[-1] != '0' else '1'}.{tag}", f"{head}9.{body}.{tag}"):
+        assert me.post("/v1/login/kakao", json={"ticket": bad}).status_code == 400
+    now = login.time.time()
+    monkeypatch.setattr(login.time, "time", lambda: now + 121)
+    assert me.post("/v1/login/kakao", json={"ticket": ticket}).status_code == 400
+    monkeypatch.setattr(login.time, "time", lambda: now)
+    assert me.post("/v1/login/kakao", json={"ticket": ticket}).status_code == 200
+
+
+def test_app_login_cancelled_or_broken_keeps_the_shelf(kakao, me):  # noqa: F811
+    me.post(f"/v1/my/{FIRST.isbn}")
+    assert app_enter(me, code="") == {"failed": "1"} and kakao.calls == []
+    kakao.down = True
+    assert app_enter(me) == {"failed": "1"}
+    assert [book["isbn"] for book in me.get("/v1/my").json()["want"]] == [FIRST.isbn]
+
+
+def test_app_forget_unlinks_and_can_start_again(kakao, me):  # noqa: F811
+    me.post("/v1/login/kakao", json={"ticket": app_enter(me)["ticket"]})
+    me.delete("/v1/me")
+    assert app_enter(me) == {"left": "1"} and kakao.calls[-1] == "/v1/user/unlink"
+    me.post("/logout")
+    assert "ticket" in app_enter(me)

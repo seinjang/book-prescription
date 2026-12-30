@@ -327,6 +327,7 @@ export const images: Record<string, number> = {
   "ing7": require("../../assets/img/ing7.png"),
   "ing8": require("../../assets/img/ing8.png"),
   "ing9": require("../../assets/img/ing9.png"),
+  "kakao-login": require("../../assets/img/kakao-login.png"),
   "kkami-peek": require("../../assets/img/kkami-peek.png"),
   "open-after-goodbye": require("../../assets/img/open-after-goodbye.png"),
   "open-blanket-kick": require("../../assets/img/open-blanket-kick.png"),

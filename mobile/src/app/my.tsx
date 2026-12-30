@@ -2,12 +2,13 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { changeBook, dropBook, forgetMe, readShelf, type Kept, type Shelf } from "@/lib/api";
+import { changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
 import { groups } from "@/lib/cabinet";
+import { goKakao } from "@/lib/kakao";
 import { images } from "@/made/images";
 import { Cover, coverOf } from "@/parts/BookCard";
 import { Libraries } from "@/parts/Libraries";
-import { Box, Button, Dot, INK, Pic, Sprite, tap, useStill, Words } from "@/parts/look";
+import { Box, Button, cheer, Dot, INK, Pic, Sprite, tap, useStill, Words } from "@/parts/look";
 
 const HEAD = 192;
 const FAILED = "저장하지 못했어요. 잠시 뒤 다시 해 주세요.";
@@ -19,6 +20,7 @@ export default function My() {
   const { width } = useWindowDimensions();
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [message, setMessage] = useState("");
+  const [glad, setGlad] = useState(""); // 잘 됐을 때의 말
   const [open, setOpen] = useState<string | null>(null); // 펼친 책
   const [saving, setSaving] = useState(false);
   const [sure, setSure] = useState(false);
@@ -42,21 +44,25 @@ export default function My() {
   }, [still]);
 
   useEffect(() => {
-    if (!message || !shelf) return;
-    const gone = setTimeout(() => setMessage(""), 5000);
+    if (!shelf || !(message || glad)) return;
+    const gone = setTimeout(() => {
+      setMessage("");
+      setGlad("");
+    }, 5000);
     return () => clearTimeout(gone);
-  }, [message, shelf]);
+  }, [glad, message, shelf]);
 
   /** 저장하고 서재를 다시 읽는다. 저장하지 못하면 알려 주고 그대로 둔다 */
-  async function save(change: Promise<unknown>) {
+  async function save(change: Promise<unknown>, failed = FAILED) {
     setMessage("");
+    setGlad("");
     setSaving(true);
     try {
       await change;
       await load();
       return true;
     } catch {
-      setMessage(FAILED);
+      setMessage(failed);
       return false;
     } finally {
       setSaving(false);
@@ -66,7 +72,21 @@ export default function My() {
   async function forget() {
     if (!sure) return setSure(true);
     setSure(false);
-    await save(forgetMe());
+    const linked = shelf?.linked;
+    if (!(await save(forgetMe()))) return;
+    setGlad("기록을 모두 지웠어요.");
+    if (!linked) return;
+    const left = await goKakao().catch(() => false);
+    await logout().catch(() => {}); // 카카오에 다녀오던 표시를 지운다
+    setGlad(left ? "기록을 모두 지우고 카카오 연결도 끊었어요." : "기록은 모두 지웠어요. 카카오 연결은 카카오톡 설정의 '연결된 서비스 관리'에서 끊을 수 있어요.");
+  }
+
+  async function tie() {
+    let went = false;
+    const done = await save(goKakao().then((ok) => (went = ok)), "로그인하지 못했다냥. 다시 눌러 봐라냥");
+    if (!done || !went) return;
+    cheer();
+    setGlad("서재를 카카오에 잘 묶어 뒀다냥!");
   }
 
   const roomW = Math.max(width, (inset.top + HEAD) * 1.625);
@@ -85,6 +105,14 @@ export default function My() {
           {!shelf && (message ? <Button label="다시 열기" onPress={load} /> : <ActivityIndicator color="#f6c453" accessibilityLabel="서재를 여는 중" />)}
           {shelf && (
             <>
+              {shelf.login && !shelf.linked && (
+                <Box style={{ padding: 14, gap: 12, alignItems: "center" }}>
+                  <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>{shelf.want.length + shelf.done.length ? "서재 잃어버리지 않게\n카카오로 묶어 둘까냥?" : "묶어 둔 서재가 있으면\n불러오겠다냥"}</Dot>
+                  <Pressable accessibilityRole="button" accessibilityLabel="카카오 로그인" onPress={tie} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                    <Pic name="kakao-login" w={300} h={45} />
+                  </Pressable>
+                </Box>
+              )}
               <View style={{ gap: 12 }}>
                 <Title text="다 읽은 책" count={`${shelf.done.length}권`} />
                 <Spines books={shelf.done} width={Math.min(width, 480) - 40} open={setOpen} />
@@ -137,7 +165,8 @@ export default function My() {
             <Button kind="line" label="물약 찬장으로 가기" onPress={() => router.dismissTo("/")} style={{ marginHorizontal: 4 }} />
             {shelf && (
               <>
-                <Words style={[white, { textAlign: "center" }]}>서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요.</Words>
+                <Words style={[white, { textAlign: "center" }]}>{shelf.linked ? "카카오에 묶어 둔 서재예요. 웹이나 다른 기기에서도 로그인하면 볼 수 있어요." : "서재는 지금 이 휴대폰에서만 보여요. 앱을 지우면 볼 수 없어요."}</Words>
+                {shelf.linked && <Button kind="line" label="로그아웃" onPress={async () => (await save(logout(), "로그아웃하지 못했어요. 다시 눌러 주세요.")) && setGlad("로그아웃했어요. 다시 로그인하면 서재가 열려요.")} style={{ marginHorizontal: 4 }} />}
                 <Pressable accessibilityRole="button" onPress={forget} style={{ minHeight: 44, justifyContent: "center" }}>
                   <Words style={[white, { textAlign: "center", textDecorationLine: "underline" }]}>{sure ? "처방전과 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요" : "내 기록 모두 지우기"}</Words>
                 </Pressable>
@@ -157,10 +186,10 @@ export default function My() {
           save={async (change) => (await save(change)) && setOpen(null)}
         />
       )}
-      {(saving || !!message) && ( // 어디를 보고 있어도 보이게 화면 아래에 띄운다
+      {(saving || !!message || !!glad) && ( // 어디를 보고 있어도 보이게 화면 아래에 띄운다
         <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: inset.bottom + 12, alignItems: "center" }}>
-          <Box style={{ paddingVertical: 12, paddingHorizontal: 16 }} color={saving ? "#ffe7a8" : undefined}>
-            <Words accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: saving ? INK : "#8b2f4c" }}>{saving ? "까미가 서재를 정리하는 중이다냥..." : message}</Words>
+          <Box style={{ paddingVertical: 12, paddingHorizontal: 16 }} color={saving || glad ? "#ffe7a8" : undefined}>
+            <Words accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: "700", color: saving || glad ? INK : "#8b2f4c" }}>{saving ? "까미가 서재를 정리하는 중이다냥..." : glad || message}</Words>
           </Box>
         </View>
       )}

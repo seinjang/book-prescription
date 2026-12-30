@@ -140,6 +140,8 @@ if __name__ == "__main__":
     for g in GROUPS:  # 벽돌은 화면에 되풀이해 까는 그림이라 크기를 이름에 적는다
         save(grow(Image.open(WEB / f"img/tile-{g}.png"), 9), f"tile-{g}@3x")
 
+    shutil.copy(WEB / "img/kakao-login.png", OUT)  # 카카오 공식 그림이라 손대지 않는다
+
     icon.sized(icon.icon(), 1024).save(APP / "assets/icon.png", optimize=True)
     icon.sized(icon.icon(True), 1024).save(APP / "assets/icon-android.png", optimize=True)
 

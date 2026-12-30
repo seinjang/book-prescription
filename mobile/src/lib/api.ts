@@ -72,7 +72,7 @@ export async function replaceItem(id: number, reason: Reason): Promise<"ready" |
 }
 
 export type Kept = { isbn: string; title: string; author: string; group: GroupKey; cover: string; stars: number; note: string };
-export type Shelf = { want: Kept[]; done: Kept[]; title: string; left: number; prescriptions: { id: string; symptom: string; group: GroupKey; day: string }[] };
+export type Shelf = { want: Kept[]; done: Kept[]; title: string; left: number; login: boolean; linked: boolean; prescriptions: { id: string; symptom: string; group: GroupKey; day: string }[] };
 
 async function must(path: string, method = "GET", body?: object) {
   const { code, data } = await call(path, method, body);
@@ -83,6 +83,9 @@ export const readShelf = (): Promise<Shelf> => must("/v1/my");
 export const changeBook = (isbn: string, change: { state: "want" | "done"; stars?: number; note?: string }) => must(`/v1/my/${isbn}`, "PUT", change);
 export const dropBook = (isbn: string) => must(`/v1/my/${isbn}`, "DELETE");
 export const forgetMe = () => must("/v1/me", "DELETE");
+export const startKakao = (): Promise<{ url: string }> => must("/v1/login/kakao/start", "POST");
+export const finishKakao = (ticket: string) => must("/v1/login/kakao", "POST", { ticket });
+export const logout = () => must("/logout", "POST");
 /** 처방전에서 꽂는다. 이미 꽂은 책이면 읽은 기록을 건드리지 않는다 */
 export async function keepBook(isbn: string): Promise<"ready" | "full" | "error"> {
   const { data } = await call(`/v1/my/${isbn}`, "POST");
