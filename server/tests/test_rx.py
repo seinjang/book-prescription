@@ -129,7 +129,7 @@ LIBRARY = {
 def data4library(monkeypatch):
     asked = []
     answers = {
-        "libSrch": {"libs": [{"lib": LIBRARY}, {"lib": {**LIBRARY, "latitude": ""}}]},
+        "libSrch": {"libs": [{"lib": LIBRARY}, {"lib": {**LIBRARY, "latitude": ""}}, {"lib": {"latitude": "35.8", "longitude": "128.5"}}]},
         "libSrchByBook": {"libs": [{"lib": LIBRARY}]},
         "bookExist": {"result": {"hasBook": "Y", "loanAvailable": "Y"}},
     }

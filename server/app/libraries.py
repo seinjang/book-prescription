@@ -58,7 +58,7 @@ def places(db: psycopg.Connection, client: httpx.Client) -> list:
 
     def pick(body: dict) -> list:
         libs = [row["lib"] for row in body["libs"]]
-        rows = [[round(float(x["latitude"]), 3), round(float(x["longitude"]), 3), region_of(x["address"])] for x in libs if x["latitude"]]
+        rows = [[round(float(x["latitude"]), 3), round(float(x["longitude"]), 3), region_of(x["address"])] for x in libs if x.get("latitude") and x.get("address")]  # 주소가 없는 도서관이 있다
         return [row for row in rows if row[2]]
 
     return _ask(db, client, "places", "libSrch", {"pageNo": 1, "pageSize": 3000}, pick)
@@ -70,7 +70,7 @@ def holders(db: psycopg.Connection, client: httpx.Client, isbn: str, region: str
         rows = []
         for lib in (row["lib"] for row in body["libs"]):
             row = {new: html.unescape(lib.get(old) or "") for new, old in fields.items()}
-            rows.append({**row, "lat": float(lib["latitude"] or 0), "lng": float(lib["longitude"] or 0)})
+            rows.append({**row, "lat": float(lib.get("latitude") or 0), "lng": float(lib.get("longitude") or 0)})
         return rows
 
     params = {"isbn": isbn, "region": region, "pageNo": 1, "pageSize": 1000}

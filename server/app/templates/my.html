@@ -17,7 +17,8 @@
 {% if done %}
 <div class="spines">
 {% for book in done %}
-<button type="button" class="spine" data-open="b{{ book.isbn }}" style="--base:{{ groups[book.group].base }};--dark:{{ groups[book.group].dark }};--light:{{ groups[book.group].light }};--tall:{{ 118 + (loop.index * 7) % 4 * 6 }}px" aria-label="{{ book.title }}, {{ groups[book.group].name }}, 별 {{ book.stars }}개"><span>{{ book.title.split(" : ")[0] }}</span></button>
+{% set tall = 118 + (loop.index * 7) % 4 * 6 %}{% set short = book.title.split(" : ")[0] | replace(" ", "") %}{% set fit = (tall - 26) // 15 %}
+<button type="button" class="spine" data-open="b{{ book.isbn }}" style="--base:{{ groups[book.group].base }};--dark:{{ groups[book.group].dark }};--light:{{ groups[book.group].light }};--tall:{{ tall }}px" aria-label="{{ book.title }}, {{ groups[book.group].name }}, 별 {{ book.stars }}개"><span>{{ short[:fit] }}</span></button>
 {% endfor %}
 </div>
 {% else %}
