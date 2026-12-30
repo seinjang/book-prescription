@@ -36,7 +36,7 @@
 {% endif %}
 {% if worry %}<div class="pair">{% endif %}
 <a class="{{ 'ghost' if worry else 'btn' }}" href="/?seen={{ seen | join(',') }}" rel="nofollow">다른 물약 보기</a>
-{% if worry %}<a class="ghost" href="{{ url_for('my').path }}">내 서재</a></div>{% endif %}
+{% if worry %}<a class="ghost" href="{{ url_for('my').path }}">약봉투와 서재</a></div>{% endif %}
 <a class="tiny" href="{{ url_for('about').path }}">책 처방전 소개와 개인정보 안내</a>
 </div>
 {% endblock %}

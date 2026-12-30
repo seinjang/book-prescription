@@ -58,7 +58,7 @@ def test_same_shelf_on_another_device(kakao, me):  # noqa: F811
     enter(other)
     for client in (me, other):
         page = client.get("/my").text
-        assert "다 읽은 책 <b>1권" in page and "읽고 싶은 책 <b>1권" in page and "로그아웃" in page
+        assert "서재 <b>1<" in page and "약봉투 <b>1<" in page and "로그아웃" in page
         assert client.get(url).status_code == 200
 
 

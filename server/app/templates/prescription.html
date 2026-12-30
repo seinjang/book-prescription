@@ -42,7 +42,7 @@
 {% if finder %}
 <button type="button" class="find" data-book="{{ b.isbn }}" aria-expanded="false">도서관 찾기</button>
 <div class="libs" hidden></div>
-<button type="button" class="keep" data-book="{{ b.isbn }}">내 서재에 꽂기</button>
+<button type="button" class="keep" data-book="{{ b.isbn }}">약봉투에 담기</button>
 {% endif %}
 {% if swaps and not gift %}
 <details class="swaps">
@@ -73,7 +73,7 @@
 </details>
 {% if not gift %}<button type="button" id="share" class="{{ 'ghost' if shared else 'btn' }}" data-url="{{ page }}&amp;from=share" data-beacon="{{ url_for('share', slug=s.slug).path }}" data-text="{{ s.name }}, 지금 필요한 건 {{ g.name }}. 너는 지금 뭐가 필요하냥?">처방전 공유하기</button>{% endif %}
 {% if not shared %}
-{% if finder %}<div class="pair">{% endif %}<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장{{ "" if finder else "으로 돌아가기" }}</a>{% if finder %}<a class="ghost" href="{{ url_for('my').path }}">내 서재</a></div>{% endif %}
+{% if finder %}<div class="pair">{% endif %}<a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장{{ "" if finder else "으로 돌아가기" }}</a>{% if finder %}<a class="ghost" href="{{ url_for('my').path }}">약봉투와 서재</a></div>{% endif %}
 {% endif %}
 <p id="shared" role="status"></p>
 </div>

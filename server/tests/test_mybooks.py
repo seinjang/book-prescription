@@ -36,12 +36,12 @@ def test_keep_read_and_take_back(me):  # noqa: F811
     isbn = CABINET.isbn
     assert me.post(f"/v1/my/{isbn}").status_code == 200
     page = me.get("/my").text
-    assert CABINET.title in page and "읽고 싶은 책 <b>1권" in page
+    assert CABINET.title in page and "약봉투 <b>1<" in page
     assert me.put(f"/v1/my/{isbn}", json={"state": "done", "stars": 4, "note": "<b>좋았다</b>"}).status_code == 200
     page = me.get("/my").text
-    assert "다 읽은 책 <b>1권" in page and "&lt;b&gt;좋았다" in page and "<b>좋았다" not in page
+    assert "서재 <b>1<" in page and "&lt;b&gt;좋았다" in page and "<b>좋았다" not in page
     me.post(f"/v1/my/{isbn}")  # 처방전에서 다시 눌러도 읽은 기록이 남아야 한다
-    assert "다 읽은 책 <b>1권" in me.get("/my").text
+    assert "서재 <b>1<" in me.get("/my").text
     assert me.delete(f"/v1/my/{isbn}").status_code == 204
     assert CABINET.title not in me.get("/my").text
 
@@ -99,4 +99,4 @@ def test_old_records_are_cleaned(me, db):  # noqa: F811
 
 
 def test_visitor_without_cookie_owns_nothing(me):  # noqa: F811
-    assert "읽고 싶은 책 <b>0권" in TestClient(app).get("/my").text
+    assert "약봉투 <b>0<" in TestClient(app).get("/my").text

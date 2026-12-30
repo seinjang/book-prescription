@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}내 서재: 책 처방전{% endblock %}
+{% block title %}약봉투와 서재: 책 처방전{% endblock %}
 {% block head %}<script src="{{ url_for('static', path='my.js') }}" defer></script>{% endblock %}
 {% block main %} class="rx my" style="--dark:#23405a;--tile:url({{ url_for('static', path='img/tile-warmth.png').path }})"{% endblock %}
 {% block body %}
 <div class="room study" style="--room:url({{ url_for('static', path='img/room-study.png').path }})">
-<div><p>내 서재</p><h1 class="dot">{{ title }}</h1></div>
+<div class="in-bag"><p>내 약봉투</p><h1 class="dot">{% if want %}읽을 책 {{ want | length }}권{% else %}비어 있다냥{% endif %}</h1></div>
+<div class="in-shelf"><p>내 서재</p><h1 class="dot">{{ title }}</h1></div>
 </div>
 {% macro picture(book, size=2) %}
 <figure>
@@ -14,14 +15,27 @@
 {% endmacro %}
 {% if login and not linked %}
 <div class="tie">
-<p role="status">{% if came == "failed" %}로그인하지 못했다냥. 다시 눌러 봐라냥{% elif want or done %}{{ "곧 새 주소로 이사 간다냥. " if moving }}서재 잃어버리지 않게 카카오로 묶어 둘까냥?{% else %}묶어 둔 서재가 있으면 불러오겠다냥{% endif %}</p>
+<p role="status">{% if came == "failed" %}로그인하지 못했다냥. 다시 눌러 봐라냥{% elif want or done %}{{ "곧 새 주소로 이사 간다냥. " if moving }}책 잃어버리지 않게 카카오로 묶어 둘까냥?{% else %}묶어 둔 책이 있으면 불러오겠다냥{% endif %}</p>
 <a class="kakao" href="{{ url_for('start').path }}"><img src="{{ url_for('static', path='img/kakao-login.png') }}" alt="카카오 로그인" width="300" height="45"></a>
 </div>
 {% elif linked and came == "done" %}
-<div class="tie"><p role="status">서재를 카카오에 잘 묶어 뒀다냥!</p></div>
+<div class="tie"><p role="status">카카오에 잘 묶어 뒀다냥!</p></div>
 {% endif %}
-<section>
-<h2>다 읽은 책 <b>{{ done | length }}권</b></h2>
+<fieldset class="tabs"><legend>약봉투와 서재</legend>
+<label class="dot"><input type="radio" name="tab" id="bag"{% if not done %} checked{% endif %}>약봉투 <b>{{ want | length }}</b></label>
+<label class="dot"><input type="radio" name="tab" id="shelf"{% if done %} checked{% endif %}>서재 <b>{{ done | length }}</b></label>
+</fieldset>
+<section class="in-bag">
+<p class="packet"><b class="dot" aria-hidden="true">약</b>{% if want %}처방받은 책을 담아 뒀어요. 다 읽으면 서재에 꽂혀요.{% else %}처방전에서 "약봉투에 담기"를 누르면 읽을 책이 여기에 모여요.{% endif %}</p>
+{% for book in want %}
+<article class="row" style="--dark:{{ groups[book.group].dark }}">
+{{ picture(book, 1) }}
+<div><em>{{ groups[book.group].name }}</em><strong>{{ book.title }}</strong><span>{{ book.author }}</span>
+<p><button type="button" class="read" data-book="{{ book.isbn }}">다 읽었어요</button><button type="button" class="remove" data-book="{{ book.isbn }}">빼기</button></p></div>
+</article>
+{% endfor %}
+</section>
+<section class="in-shelf">
 {% if done %}
 <div class="spines">
 {% for book in done %}
@@ -34,18 +48,6 @@
 {% endif %}
 <p class="notice">{% if left > 0 %}{{ left }}권을 더 읽으면 읽은 책에 어울리는 칭호가 생겨요.{% else %}칭호는 다 읽은 책의 종류로 정해요. 책을 더 읽으면 바뀔 수 있어요.{% endif %}</p>
 </section>
-<section>
-<h2>읽고 싶은 책 <b>{{ want | length }}권</b></h2>
-{% for book in want %}
-<article class="row" style="--dark:{{ groups[book.group].dark }}">
-{{ picture(book, 1) }}
-<div><em>{{ groups[book.group].name }}</em><strong>{{ book.title }}</strong><span>{{ book.author }}</span>
-<p><button type="button" class="read" data-book="{{ book.isbn }}">다 읽었어요</button><button type="button" class="remove" data-book="{{ book.isbn }}">빼기</button></p></div>
-</article>
-{% else %}
-<p class="notice">처방전에서 "내 서재에 꽂기"를 누르면 여기에 모여요.</p>
-{% endfor %}
-</section>
 {% for book in done %}
 <dialog id="b{{ book.isbn }}" class="card pick" style="--dark:{{ groups[book.group].dark }}" aria-labelledby="t{{ book.isbn }}">
 <form method="dialog" data-book="{{ book.isbn }}">
@@ -56,7 +58,7 @@
 </fieldset>
 <label class="memo">한줄평 <textarea name="note" maxlength="100" rows="2" placeholder="나만 볼 수 있어요">{{ book.note }}</textarea></label>
 <button class="btn" value="save">남기기</button>
-<div class="two"><button value="want">아직 안 읽었어요</button><button value="drop">서재에서 빼기</button></div>
+<div class="two"><button value="want">약봉투로 되돌리기</button><button value="drop">서재에서 빼기</button></div>
 <button class="shut" value="" aria-label="닫기">×</button>
 </form>
 </dialog>
@@ -66,10 +68,10 @@
 <a class="btn" href="{{ url_for('worry').path }}">새 처방 받기</a>
 <a class="ghost" href="{{ url_for('cabinet').path }}">물약 찬장으로 가기</a>
 {% if linked %}
-<p class="notice">카카오에 묶어 둔 서재예요. 다른 기기에서도 로그인하면 볼 수 있어요.</p>
+<p class="notice">카카오에 묶어 뒀어요. 다른 기기에서도 로그인하면 볼 수 있어요.</p>
 <form method="post" action="{{ url_for('logout').path }}"><button class="ghost">로그아웃</button></form>
 {% else %}
-<p class="notice">서재는 지금 쓰는 브라우저에서만 보여요. 쿠키를 지우거나 다른 기기에서 열면 볼 수 없어요.</p>
+<p class="notice">약봉투와 서재는 지금 쓰는 브라우저에서만 보여요. 쿠키를 지우거나 다른 기기에서 열면 볼 수 없어요.</p>
 {% endif %}
 <button type="button" class="tiny" id="forget"{% if login and linked %} data-next="{{ url_for('start').path }}"{% endif %}>내 기록 모두 지우기</button>
 </div>
