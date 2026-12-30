@@ -1,5 +1,8 @@
 """책마다 하나씩 그린 표지 장면. 실제 표지를 보지 않고 제목과 내용으로 새로 그렸다. 열쇠는 ISBN 뒤 다섯 자리다."""
 
+import math
+import random
+
 from covers import INK, X0, X1, Y0, Y1, bands, cloud, disc, person, stars
 from props import *
 
@@ -3671,3 +3674,1498 @@ def _(d):
         disc(d, x, y, 3, c, INK)
         dots(d, "#ffffff", (x, y - 1), (x, y + 1))
     rect(d, 15, 90, 73, 95, "#8a5240")
+
+
+# ── 남은 표지: 드라마 정주행 완료 ~ 비 오는 날 ──
+
+
+@scene("56743")  # 그리고 산이 울렸다: 골짜기로 메아리가 번지는 산과 연 날리는 아이
+def _(d):
+    sky(d, "dusk", 80)
+    mountain(d, 26, 80, 24, 34, "#8a5a8c", "#ffe3da", "#6d4473")
+    mountain(d, 62, 80, 26, 40, "#7a4c80", "#ffe3da", "#5f3a68")
+    for r in (6, 11, 16):
+        d.arc((44 - r, 62 - r, 44 + r, 62 + r), 200, 340, fill="#ffe7a8")
+    ground(d, 80, "#c9804a", INK)
+    person(d, 34, 92, "#46a5bb")
+    person(d, 43, 92, "#e8475f")
+    line(d, "#ffffff", 46, 84, 50, 70, 44, 58)
+    poly(d, "#e8475f", 44, 46, 49, 52, 44, 58, 39, 52)
+
+
+@scene("48975")  # 아쿠아리움이 문을 닫으면: 불 꺼진 수조의 문어와 대걸레를 든 사람
+def _(d):
+    room(d, "#1c3350", "#33476a", 88)
+    rect(d, 13, 42, 58, 86, "#5d6a88")
+    rect(d, 15, 44, 56, 84, "#2f8fa8")
+    for x, y in ((22, 50), (50, 56), (47, 49), (20, 62)):
+        disc(d, x, y, 1, "#c6ebf5")
+    for i, x in enumerate((24, 29, 34, 39, 44)):
+        line(d, INK, 34 + (x - 34) // 2, 68, x, 76, x + (3 if i > 2 else -3), 80, w=4)
+        line(d, "#e8734f", 34 + (x - 34) // 2, 68, x, 76, x + (3 if i > 2 else -3), 80, w=2)
+    oval(d, 34, 62, 9, 9, "#e8734f")
+    for x in (30, 38):
+        disc(d, x, 63, 2, "#ffffff", INK)
+        dots(d, INK, (x, 63))
+    person(d, 68, 94, "#f6c453", "#c2cad8")
+    line(d, "#a8694a", 74, 74, 74, 92, w=2)
+    d.rectangle((71, 92, 77, 95), fill="#fff4dc", outline=INK)
+
+
+@scene("49901")  # 바람을 만드는 사람: 초원에서 말을 타고 바람을 가르는 사람
+def _(d):
+    sky(d, "gold", 76)
+    for y, x in ((44, 12), (52, 40), (60, 16), (66, 50)):
+        d.arc((x, y - 6, x + 22, y + 4), 200, 340, fill="#ffffff")
+        line(d, "#ffffff", x + 8, y + 4, x + 24, y + 4)
+    ground(d, 76, "#c9a24a", INK)
+    grass(d, 82, "#8a6a2a", 20)
+    oval(d, 44, 78, 12, 6, "#8a5240")
+    poly(d, "#8a5240", 52, 76, 58, 64, 66, 68, 65, 72, 60, 72, 56, 80)
+    line(d, INK, 53, 74, 58, 63, w=2)
+    line(d, INK, 32, 76, 25, 72, w=2)
+    for x, k in ((35, -4), (39, 3), (49, -3), (53, 4)):
+        line(d, INK, x, 82, x + k, 92, w=2)
+    person(d, 44, 76, "#e8475f")
+    poly(d, "#d95f78", 42, 64, 30, 60, 32, 68)
+
+
+@scene("28057")  # 바느질하는 여자: 등잔 아래 천에 꽃을 꿰매는 손
+def _(d):
+    bands(d, 16, Y1, ("#4a2a3a", "#5d3546", "#704152"))
+    rect(d, 14, 60, 74, 95, "#fff4dc")
+    for y in (64, 91):
+        for x in range(17, 73, 4):
+            line(d, "#d95f78", x, y, x + 1, y)
+    for a in range(5):
+        disc(d, 34 + 5 * math.cos(a * 1.257), 78 + 5 * math.sin(a * 1.257), 3, "#f49aa8", "#d95f78")
+    disc(d, 34, 78, 2, "#f6c453")
+    line(d, "#4e8a4a", 40, 82, 46, 86, 52, 84)
+    line(d, "#d95f78", 52, 84, 60, 72, 58, 62)
+    line(d, "#dfe6f5", 58, 74, 66, 66, w=2)
+    d.rounded_rectangle((61, 54, 82, 64), 4, fill="#ffd9b0", outline=INK)
+    d.rounded_rectangle((60, 62, 72, 67), 2, fill="#ffd9b0", outline=INK)
+    candle(d, 20, 58, 10)
+    oval(d, 20, 59, 6, 2, "#c98a1f")
+
+
+@scene("89519")  # 소년은 철들지 않는다: 골목에서 굴렁쇠를 굴리는 아이
+def _(d):
+    sky(d, "gold", 78)
+    for x, c in ((9, "#c98a5e"), (58, "#b87850")):
+        rect(d, x, 56, x + 21, 82, c)
+        for y in range(60, 82, 5):
+            line(d, "#8a5240", x + 1, y, x + 20, y)
+        poly(d, "#5d6a88", x - 3, 56, x + 3, 49, x + 19, 49, x + 25, 56)
+    ground(d, 82, "#d9b070", INK)
+    disc(d, 52, 85, 8, None, INK)
+    disc(d, 52, 85, 7, None, "#8a5240")
+    line(d, "#8a5240", 40, 82, 46, 86, w=2)
+    person(d, 36, 92, "#ffffff", "#33384f")
+    d.rectangle((33, 87, 39, 89), fill="#46a5bb")
+    sun(d, 44, 62, 5, "#ff9f4a", False)
+
+
+@scene("61355")  # 그때, 우리 할머니: 은비녀 할머니와 귤이 놓인 아랫목
+def _(d):
+    room(d, "#f2cfa4", "#c98a4a", 84, "#eac294")
+    rect(d, 53, 43, 74, 64, "#a8694a")
+    d.rectangle((55, 45, 72, 62), fill="#fffaf0")
+    for x in (60, 66):
+        line(d, "#a8694a", x, 45, x, 62)
+    line(d, "#a8694a", 55, 53, 72, 53)
+    bust(d, 34, 88, "#f49aa8", "#dfe6f5", "shut", "smile")
+    disc(d, 45, 62, 4, "#dfe6f5", INK)
+    line(d, "#9aa9b8", 40, 60, 51, 64, w=2)
+    poly(d, "#fffaf0", 30, 77, 34, 84, 38, 77)
+    d.rounded_rectangle((12, 86, 56, 99), 4, fill="#d95f78", outline=INK)
+    for x in range(17, 54, 8):
+        disc(d, x, 92, 1, "#ffe7a8")
+    for x, y in ((63, 90), (70, 90), (66, 85)):
+        disc(d, x, y, 3, "#ff9f4a", INK)
+        dots(d, "#4e8a4a", (x, y - 3))
+
+
+@scene("18257")  # 광장시장 이야기: 천막 아래 김이 오르는 빈대떡 좌판
+def _(d):
+    room(d, "#5c3a48", "#8a6a5a", 90)
+    for i in range(9):
+        d.rectangle((9 + i * 8, 40, 16 + i * 8, 47), fill="#e8475f" if i % 2 else "#fff4dc")
+        d.pieslice((9 + i * 8, 43, 16 + i * 8, 51), 0, 180, fill="#e8475f" if i % 2 else "#fff4dc")
+    line(d, INK, X0, 40, X1, 40)
+    for x in (22, 44, 66):
+        line(d, INK, x, 48, x, 53)
+        disc(d, x, 55, 3, "#ffe59a", "#f6c453")
+    bust(d, 44, 86, "#6fbf5f", "#33384f", "open", "smile")
+    rect(d, 11, 80, 77, 96, "#a8694a")
+    d.rectangle((12, 81, 76, 83), fill="#d9986a")
+    for x in (22, 44, 66):
+        oval(d, x, 79, 9, 3, "#33384f")
+        oval(d, x, 78, 7, 2, "#f6c453")
+        dots(d, "#4e8a4a", (x - 3, 78), (x + 2, 77), (x + 4, 78))
+    for x in (18, 25, 63, 70):
+        steam(d, x, 74)
+
+
+@scene("73296")  # 이상 씨, 봄이 그렇게 좋아요?: 벚꽃 아래 중절모를 쓴 옛 문인
+def _(d):
+    sky(d, "rose", 86)
+    ground(d, 86, "#a5d380", INK)
+    line(d, INK, 68, 88, 66, 74, 50, 60, w=5)
+    line(d, "#8a5240", 68, 88, 66, 74, 50, 60, w=3)
+    for x, y, r in ((49, 56, 7), (59, 53, 8), (70, 58, 9), (64, 65, 6), (74, 68, 5)):
+        disc(d, x, y, r, "#ffc4d4", "#f49aa8")
+    for i in range(12):
+        dots(d, "#ffffff" if i % 2 else "#d95f78", (12 + i * 23 % 64, 54 + i * 11 % 32))
+    bust(d, 30, 94, "#5d4a3a", "#33384f", "open", "smile")
+    oval(d, 30, 69, 13, 2, "#8a6a4a")
+    d.rounded_rectangle((22, 59, 38, 69), 3, fill="#8a6a4a", outline=INK)
+    line(d, INK, 23, 67, 37, 67)
+    for x in (26, 34):
+        d.ellipse((x - 3, 72, x + 3, 78), outline=INK)
+
+
+@scene("00210")  # 시를 잊은 그대에게: 교실 칠판에서 떠오르는 나비와 꽃
+def _(d):
+    room(d, "#e8d4a8", "#a8694a", 88)
+    rect(d, 12, 42, 76, 74, "#a8694a")
+    rect(d, 14, 44, 74, 72, "#2f7a5c")
+    for y, w in ((49, 22), (54, 16), (59, 25), (64, 12)):
+        line(d, "#d2efe0", 19, y, 19 + w, y)
+    for x, y, c in ((54, 65, "#f6c453"), (61, 52, "#f49aa8"), (68, 66, "#ffffff")):
+        for s in (-1, 1):
+            oval(d, x + s * 3, y - 1, 3, 3, c)
+            oval(d, x + s * 2, y + 3, 2, 2, c)
+        line(d, INK, x, y - 3, x, y + 4)
+    rect(d, 12, 74, 76, 76, "#8a5240")
+    rect(d, 28, 84, 60, 97, "#c98a4a")
+    book(d, 44, 84, 12, edge="#d95f78")
+
+
+@scene("00905")  # 우리가 보낸 순간: 날마다 한 장씩 빨랫줄에 넌 글과 사진
+def _(d):
+    sky(d, "mint", 86)
+    ground(d, 86, "#6fbf5f", INK)
+    grass(d, 92, "#4e8a4a")
+    for x in (12, 76):
+        rect(d, x - 1, 46, x + 1, 90, "#8a5240")
+    line(d, INK, 12, 50, 28, 54, 44, 55, 60, 54, 76, 50)
+    for i, (x, c) in enumerate(((17, "#fffaf0"), (32, "#ffe59a"), (47, "#fffaf0"), (62, "#ffd0d8"))):
+        y = 53 + (i in (1, 2)) * 2
+        rect(d, x, y, x + 11, y + 17, c)
+        d.rectangle((x + 4, y - 2, x + 6, y + 1), fill="#e8475f")
+        if i % 2:
+            sun(d, x + 5, y + 7, 2, rays=False)
+            line(d, "#46a5bb", x + 2, y + 12, x + 9, y + 12)
+        else:
+            for k in range(4):
+                line(d, "#b9a58a", x + 2, y + 4 + k * 3, x + 9 - k % 2 * 3, y + 4 + k * 3)
+    cat(d, 44, 94, "#ffffff")
+
+
+@scene("53161")  # 소금 성자: 염전에서 해를 등지고 소금을 미는 사람
+def _(d):
+    sky(d, "dusk", 66)
+    sun(d, 44, 62, 9, "#ffd35c", False)
+    ground(d, 66, "#e8a08a", INK)
+    for y in (74, 85):
+        line(d, "#ffffff", X0, y, X1, y)
+    for a, b in ((36, 26), (52, 62)):
+        line(d, "#ffffff", a, 66, b, 98)
+    for x, y, r in ((18, 74, 6), (68, 76, 7), (20, 95, 9)):
+        poly(d, "#ffffff", x - r, y, x, y - r - 2, x + r, y)
+        line(d, "#c2cad8", x, y - r, x + r - 2, y - 1)
+    person(d, 46, 92, "#fff4dc", "#c2cad8")
+    poly(d, "#c98a4a", 38, 78, 46, 73, 54, 78)
+    line(d, "#8a5240", 50, 84, 64, 92, w=2)
+    line(d, INK, 60, 95, 68, 90, w=3)
+
+
+@scene("60135")  # 무진기행: 안개 속 방죽길과 멈춰 선 옛 버스
+def _(d):
+    sky(d, "grey", 74)
+    for x, h in ((14, 16), (24, 12), (68, 18), (76, 13)):
+        pine(d, x, 76, h + 8, "#7f93a0", "#6f8390")
+    ground(d, 76, "#7a8a78", INK)
+    path(d, 50, 76, 26, "#c9c4a8")
+    bus(d, 44, 86, "#5d8a78", 36)
+    for y, a, b in ((56, 9, 42), (62, 34, 79), (70, 9, 30), (78, 56, 79), (90, 9, 52), (94, 40, 79)):
+        d.rounded_rectangle((a, y, b, y + 3), 1, fill="#dfe6ee")
+    person(d, 70, 92, "#4a5a78")
+
+
+@scene("04207")  # 책읽기 좋은날: 비 갠 창가의 흔들의자와 담요, 책
+def _(d):
+    room(d, "#b8d8c4", "#a8694a", 86, "#accdb8")
+    window(d, 12, 42, 26, 30, "#a9def0", "#ffffff")
+    d.arc((13, 48, 45, 80), 200, 290, fill="#e8475f")
+    d.arc((15, 50, 43, 78), 200, 290, fill="#f6c453")
+    d.arc((17, 52, 41, 76), 200, 290, fill="#8d6cda")
+    bars(d, 12, 42, 26, 30, "#ffffff")
+    d.rounded_rectangle((52, 52, 68, 82), 4, fill="#c98a4a", outline=INK)
+    rect(d, 42, 76, 68, 82, "#d95f78")
+    d.arc((36, 72, 74, 95), 20, 160, fill=INK, width=2)
+    for x in (45, 65):
+        line(d, INK, x, 82, x, 91, w=2)
+    book(d, 53, 75, 8, edge="#46a5bb")
+    poly(d, "#f6c453", 59, 76, 70, 76, 70, 88, 62, 86)
+    stack(d, 21, 94, 3, 8)
+
+
+# ── 월급은 스쳐 갈 뿐 ~ 인생이 뭘까 ──
+
+
+@scene("48001")  # 아주 경제적인 하루: 커피부터 버스까지 값표가 붙은 하루
+def _(d):
+    bands(d, 16, Y1, ("#8fd3ea", "#c6ebf5", "#ffe59a"))
+    ground(d, 78, "#7f8aa5", INK)
+    block(d, 10, 78, 15, 28, "#8d6cda", seed=2)
+    block(d, 62, 78, 16, 32, "#5d8ac0", seed=1)
+    for x in range(12, 78, 9):
+        line(d, "#ffffff", x, 90, x + 4, 90)
+    bus(d, 44, 88, "#6fbf5f", 34)
+    mug(d, 36, 64, "#ffffff")
+    rect(d, 28, 64, 50, 66, "#a8694a")
+    line(d, INK, 39, 66, 39, 70)
+    for x, y in ((56, 58), (66, 91)):
+        poly(d, "#f6c453", x - 5, y, x - 2, y - 4, x + 7, y - 4, x + 7, y + 4, x - 2, y + 4)
+        dots(d, INK, (x - 2, y))
+        line(d, INK, x + 1, y - 1, x + 4, y - 1)
+        line(d, INK, x + 1, y + 1, x + 4, y + 1)
+
+
+@scene("29029")  # 경제 다반사: 찻상에 오른 동전 다식과 찻주전자
+def _(d):
+    room(d, "#cdbdf0", "#a8694a", 82, "#c2b0ea")
+    rect(d, 12, 80, 76, 85, "#8a5240")
+    for x in (18, 70):
+        rect(d, x - 2, 85, x + 2, 94, "#6b4338")
+    oval(d, 30, 70, 11, 9, "#6fbf9f")
+    poly(d, "#6fbf9f", 39, 70, 49, 62, 50, 65, 41, 75)
+    d.arc((10, 60, 24, 78), 90, 270, fill=INK, width=2)
+    disc(d, 30, 60, 2, "#4e8a7a", INK)
+    for i, (x, y) in enumerate(((56, 78), (66, 78), (61, 73))):
+        oval(d, x, y, 5, 3, "#f6c453")
+        oval(d, x, y, 2, 1, "#c98a1f", None)
+    steam(d, 50, 58)
+    steam(d, 54, 55)
+    disc(d, 60, 52, 6, "#ffe59a", "#c98a1f")
+    rect(d, 59, 51, 61, 53, "#c98a1f", None)
+
+
+@scene("61000")  # 세상을 바꾼 경제학: 지구를 굴리는 톱니바퀴들
+def _(d):
+    bands(d, 16, Y1, ("#33235c", "#443074", "#5a4090"))
+    stars(d, 31, 14, 42, 96)
+    gear(d, 20, 60, 9, "#f6c453")
+    gear(d, 66, 88, 9, "#e8734f")
+    gear(d, 68, 54, 7, "#6fbf9f")
+    gear(d, 18, 88, 7, "#96d9e4")
+    earth(d, 43, 72, 18)
+    for a in range(12):
+        x, y = 43 + 20 * math.cos(a * math.pi / 6), 72 + 20 * math.sin(a * math.pi / 6)
+        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill="#c2cad8")
+
+
+@scene("01095")  # 시간은 어떻게 돈이 되었는가?: 모래 대신 동전이 떨어지는 모래시계
+def _(d):
+    bands(d, 16, Y1, ("#4a3190", "#5f44a8", "#7a5cc0"))
+    ground(d, 92, "#33235c", INK)
+    for y in (46, 88):
+        rect(d, 25, y, 63, y + 4, "#c98a4a")
+    poly(d, "#dcecf8", 29, 50, 59, 50, 46, 69, 59, 88, 29, 88, 42, 69)
+    poly(d, "#8fd3ea", 33, 55, 55, 55, 45, 68, 43, 68, o=None)
+    for x, y in ((44, 72), (44, 78), (37, 85), (44, 85), (51, 85), (41, 82), (48, 82)):
+        oval(d, x, y, 3, 2, "#f6c453", "#8a4d12")
+    for x in (27, 61):
+        line(d, "#8a5240", x, 50, x, 88, w=2)
+
+
+@scene("60246")  # 영악한 경제학: 신문 뒤에서 꼬리를 드러낸 여우
+def _(d):
+    room(d, "#a5c8a0", "#8a5240", 88, "#98bc94")
+    line(d, INK, 60, 90, 74, 86, 73, 70, 66, 66, w=8)
+    line(d, "#e8734f", 60, 90, 74, 86, 73, 70, 66, 66, w=6)
+    disc(d, 67, 66, 3, "#ffffff")
+    for s in (-1, 1):
+        poly(d, "#e8734f", 41 + s * 12, 60, 41 + s * 11, 43, 41 + s * 2, 53)
+    oval(d, 41, 60, 14, 11, "#e8734f")
+    for x in (35, 47):
+        line(d, INK, x - 3, 58, x, 60, x + 2, 57)
+    paper(d, 17, 65, 65, 94, 1)
+    d.rectangle((21, 69, 40, 72), fill=INK)
+    for y in (77, 81, 85, 89):
+        line(d, "#b9a58a", 20, y, 39, y)
+    line(d, INK, 41, 65, 41, 94)
+    line(d, "#e8475f", 45, 88, 50, 82, 55, 85, 62, 72, w=2)
+    for x in (17, 65):
+        oval(d, x, 80, 3, 4, "#33384f")
+
+
+@scene("14475")  # 경제학 멘토링: 칠판 그래프를 짚어 주는 부엉이 선생
+def _(d):
+    room(d, "#e4d8f8", "#8a5240", 88)
+    rect(d, 11, 42, 56, 80, "#a8694a")
+    rect(d, 13, 44, 54, 78, "#2f5d50")
+    line(d, "#ffffff", 19, 48, 19, 73, 50, 73)
+    line(d, "#f6c453", 22, 52, 45, 70, w=2)
+    line(d, "#f49aa8", 22, 70, 45, 52, w=2)
+    disc(d, 33, 61, 2, "#ffffff")
+    oval(d, 66, 80, 10, 13, "#a8694a")
+    oval(d, 66, 84, 6, 8, "#f2cfa4")
+    for s in (-1, 1):
+        poly(d, "#a8694a", 66 + s * 9, 66, 66 + s * 8, 58, 66 + s * 2, 65)
+        disc(d, 66 + s * 4, 70, 4, "#ffffff", INK)
+        dots(d, INK, (66 + s * 4, 70), (66 + s * 4, 71))
+    poly(d, "#f6c453", 64, 73, 68, 73, 66, 77)
+    line(d, INK, 57, 78, 38, 63, w=2)
+
+
+@scene("63693")  # 엉망진창 나라의 앨리스: 거꾸로 선 집과 하늘로 솟는 길
+def _(d):
+    bands(d, 16, Y1, ("#f49aa8", "#ffc4d4", "#c0a8f8"))
+    for i in range(6):
+        for j in range(3):
+            if (i + j) % 2:
+                d.rectangle((9 + i * 12, 84 + j * 5, 20 + i * 12, 88 + j * 5), fill="#4a3190")
+    line(d, INK, X0, 84, X1, 84)
+    poly(d, "#f6c453", 20, 84, 30, 84, 38, 66, 56, 56, 79, 58, 79, 52, 53, 49, 31, 61)
+    rect(d, 14, 48, 32, 60, "#fff4dc")
+    poly(d, "#46a5bb", 11, 60, 35, 60, 23, 71)
+    rect(d, 20, 49, 24, 55, "#a8694a")
+    clock(d, 68, 74, 8, (-4, 2), (3, 4))
+    person(d, 48, 94, "#46a5dd", "#f6c453")
+    d.rectangle((46, 87, 50, 91), fill="#ffffff")
+    for x, y in ((13, 79), (52, 72)):
+        poly(d, "#e8475f", x, y - 5, x + 4, y, x, y + 5, x - 4, y)
+
+
+@scene("70066")  # 느리게 사는 것의 의미: 나뭇잎 위를 가는 달팽이
+def _(d):
+    sky(d, "mint", Y1)
+    sun(d, 64, 50, 6, "#ffd35c", False)
+    poly(d, "#4e8a4a", 9, 88, 24, 78, 52, 76, 79, 84, 60, 95, 30, 96)
+    line(d, "#a5d380", 12, 88, 40, 85, 76, 84)
+    for x in (28, 42, 56):
+        line(d, "#a5d380", x, 86, x - 6, 80)
+        line(d, "#a5d380", x, 86, x - 4, 93)
+    d.rounded_rectangle((24, 76, 62, 83), 3, fill="#f2cfa4", outline=INK)
+    d.rounded_rectangle((55, 66, 62, 82), 3, fill="#f2cfa4", outline=INK)
+    d.rectangle((54, 78, 60, 82), fill="#f2cfa4")
+    for x in (56, 62):
+        line(d, INK, x, 67, x + 1, 60)
+        disc(d, x + 1, 59, 1, INK)
+    disc(d, 39, 67, 12, "#d9774a", INK)
+    for r, c in ((9, "#8a4d12"), (6, "#8a4d12"), (3, "#8a4d12")):
+        d.arc((39 - r, 67 - r, 39 + r, 67 + r), 0, 300, fill=c)
+
+
+@scene("95182")  # 뇌 이야기: 자전거를 탄 뇌
+def _(d):
+    sky(d, "day", 86)
+    cloud(d, 14, 44, 16, "#ffffff", "#c6ebf5")
+    ground(d, 88, "#8d6cda", INK)
+    for x in (28, 60):
+        d.ellipse((x - 9, 74, x + 9, 92), outline=INK, width=2)
+        disc(d, x, 83, 1, INK)
+    line(d, "#e8475f", 28, 83, 38, 72, 55, 72, 44, 84, 28, 83, w=2)
+    line(d, "#e8475f", 38, 72, 44, 84, w=2)
+    line(d, "#e8475f", 60, 83, 54, 66, w=2)
+    line(d, INK, 51, 66, 58, 65, w=2)
+    line(d, INK, 41, 68, 44, 84, 48, 85, w=2)
+    line(d, INK, 48, 62, 55, 66, w=2)
+    brain(d, 41, 58, 12)
+    for x in (39, 47):
+        disc(d, x, 58, 2, "#ffffff", INK)
+
+
+@scene("01970")  # 불안 버리기: 검은 뭉치를 상자에 넣고 뚜껑을 닫는 사람
+def _(d):
+    room(d, "#ffe59a", "#c98a4a", 84, "#ffdc84")
+    bust(d, 30, 86, "#8d6cda", "#5c3431", "open", "smile")
+    rect(d, 46, 74, 74, 95, "#c98a5e")
+    d.rectangle((58, 75, 62, 94), fill="#f2cfa4")
+    disc(d, 60, 68, 8, "#33384f", INK)
+    for a in range(9):
+        line(d, INK, 60 + 7 * math.cos(a * 0.7), 68 + 7 * math.sin(a * 0.7), 60 + 11 * math.cos(a * 0.7 + 0.2), 68 + 11 * math.sin(a * 0.7 + 0.2))
+    for x in (57, 63):
+        d.rectangle((x, 66, x + 1, 67), fill="#ffffff")
+    rect(d, 45, 75, 75, 79, "#a8694a")
+    poly(d, "#d9986a", 44, 60, 70, 46, 73, 51, 47, 65)
+    line(d, INK, 41, 80, 47, 66, w=4)
+    line(d, "#8d6cda", 41, 80, 46, 68, w=2)
+
+
+@scene("65000")  # 잡동사니로부터의 자유: 짐 더미 위 새장을 열고 날아가는 새
+def _(d):
+    sky(d, "violet", 86)
+    ground(d, 86, "#4a3190", INK)
+    suitcase(d, 24, 92, "#c98a4a", 24, 14)
+    rect(d, 40, 78, 62, 92, "#e8734f")
+    clock(d, 68, 86, 7)
+    stack(d, 27, 76, 2, 9)
+    mug(d, 49, 78, "#6fbf5f", False)
+    d.rounded_rectangle((24, 44, 44, 68), 6, fill="#6a55ae", outline="#f6c453")
+    for x in (28, 32, 36):
+        line(d, "#f6c453", x, 45, x, 67)
+    rect(d, 22, 67, 46, 69, "#f6c453")
+    line(d, "#f6c453", 44, 52, 51, 49, 51, 63, 44, 66)
+    fly(d, 63, 50, 7, "#ffffff")
+    for x, y in ((52, 56), (56, 59)):
+        dots(d, "#ffffff", (x, y), (x + 1, y))
+
+
+@scene("05784")  # 단순한 뇌 복잡한 나: 머릿속 단추 하나와 엉킨 실
+def _(d):
+    bands(d, 16, Y1, ("#96d9e4", "#b8e8ee", "#d8f6fa"))
+    d.rounded_rectangle((20, 84, 58, 104), 6, fill="#8d6cda", outline=INK)
+    rect(d, 33, 76, 46, 88, "#ffd9b0")
+    d.rounded_rectangle((17, 44, 56, 80), 14, fill="#ffd9b0", outline=INK)
+    poly(d, "#ffd9b0", 55, 60, 61, 67, 55, 69)
+    line(d, "#ffd9b0", 55, 61, 55, 68, w=2)
+    d.rectangle((48, 58, 49, 61), fill=INK)
+    line(d, INK, 48, 73, 53, 72)
+    disc(d, 33, 58, 7, "#9aa9b8", INK)
+    disc(d, 33, 57, 4, "#e8475f", INK)
+    r = random.Random(4)
+    p = [(70 + r.randint(-8, 8), 58 + r.randint(-12, 12)) for _ in range(18)]
+    line(d, "#4a3190", 43, 58, *[v for q in p for v in q])
+
+
+@scene("11168")  # 오래된 연장통: 돌도끼와 뼈가 든 공구함
+def _(d):
+    bands(d, 16, Y1, ("#8a5a3a", "#a87048", "#c98a5e"))
+    for x, y in ((18, 48), (62, 46), (70, 58)):
+        d.arc((x - 5, y - 3, x + 5, y + 5), 180, 350, fill="#6b4338")
+        line(d, "#6b4338", x - 4, y + 2, x - 5, y + 6)
+        line(d, "#6b4338", x + 4, y + 2, x + 4, y + 6)
+    line(d, INK, 30, 82, 24, 54, w=5)
+    line(d, "#d9986a", 30, 82, 24, 54, w=3)
+    poly(d, "#9aa9b8", 14, 50, 32, 48, 34, 58, 18, 62)
+    line(d, INK, 54, 80, 60, 58, w=5)
+    line(d, "#fff4dc", 54, 80, 60, 58, w=3)
+    for x in (58, 62):
+        disc(d, x, 56, 2, "#fff4dc", INK)
+    poly(d, "#c2cad8", 42, 52, 47, 64, 44, 80, 39, 80, 37, 64)
+    rect(d, 14, 76, 74, 95, "#e8475f")
+    d.rectangle((15, 77, 73, 79), fill="#f49aa8")
+    rect(d, 39, 81, 49, 88, "#f6c453")
+
+
+@scene("56150")  # 생각에 관한 생각: 토끼와 거북이가 나란히 사는 머릿속
+def _(d):
+    bands(d, 16, Y1, ("#5f44a8", "#7a5cc0", "#9a7ed8"))
+    for s, c in ((180, "#ffd0a0"), (0, "#a9def0")):
+        d.pieslice((14, 42, 74, 100), s - 90, s + 90, fill=c, outline=INK)
+    line(d, INK, 44, 42, 44, 98, w=2)
+    oval(d, 29, 76, 8, 6, "#ffffff")
+    oval(d, 35, 68, 5, 5, "#ffffff")
+    for x in (33, 36):
+        rect(d, x - 1, 54, x + 1, 64, "#ffffff")
+    dots(d, INK, (37, 67))
+    for y in (68, 73, 78):
+        line(d, "#e8734f", 16, y, 20, y)
+    d.pieslice((49, 67, 67, 89), 180, 360, fill="#6f9f55", outline=INK)
+    line(d, INK, 49, 78, 67, 78)
+    oval(d, 69, 74, 3, 3, "#a5d380")
+    dots(d, INK, (70, 73))
+    for x in (53, 62):
+        rect(d, x, 79, x + 2, 82, "#a5d380")
+
+
+@scene("44808")  # 보이지 않는 영향력: 사람들 머리 위 투명한 실을 쥔 손
+def _(d):
+    sky(d, "teal", 84)
+    ground(d, 84, "#164a60", INK)
+    d.rounded_rectangle((30, 40, 58, 50), 4, fill="#dff4fa", outline="#96d9e4")
+    for x in (31, 38, 45, 52):
+        d.rounded_rectangle((x, 46, x + 5, 55), 2, fill="#dff4fa", outline="#96d9e4")
+    for i, x in enumerate((16, 30, 44, 58, 72)):
+        line(d, "#dff4fa", 34 + i * 5, 55, x, 76)
+        person(d, x, 92, "#e8475f" if i != 3 else "#f6c453")
+        d.pieslice((x - 5, 73, x + 5, 81), 180, 360, fill="#e8475f" if i != 3 else "#33384f", outline=INK)
+
+
+@scene("09323")  # 거짓말하는 착한 사람들: 천사 고리 아래 코가 길어진 사람
+def _(d):
+    room(d, "#b8e4d2", "#8a5240", 90, "#aadac6")
+    bust(d, 32, 92, "#ffffff", "#c98a4a", "open", "smile")
+    oval(d, 32, 53, 9, 3, None, "#c98a1f")
+    d.ellipse((24, 51, 40, 55), outline="#f6c453")
+    line(d, INK, 36, 75, 62, 72, w=5)
+    line(d, "#ffd9b0", 36, 75, 61, 72, w=3)
+    d.ellipse((59, 64, 66, 68), fill="#6fbf5f", outline="#4e8a4a")
+    line(d, "#4e8a4a", 60, 72, 62, 67)
+    rect(d, 54, 84, 74, 95, "#c98a5e")
+    for x, y in ((60, 82), (68, 82), (64, 78)):
+        disc(d, x, y, 3, "#d9986a", INK)
+        dots(d, "#5c3431", (x, y), (x - 1, y + 1))
+
+
+@scene("63800")  # 상상하지 말라: 눈가리개를 벗고 보는 발자국 흔적
+def _(d):
+    bands(d, 16, Y1, ("#f2dcb0", "#e8cc94", "#dcbc7c"))
+    for i in range(7):
+        x, y = 16 + i * 8, 94 - i * 6 + i % 2 * 5
+        d.ellipse((x, y - 2, x + 4, y + 1), fill="#a87048")
+        dots(d, "#a87048", (x + 6, y - 2), (x + 6, y))
+    disc(d, 47, 62, 15, "#d8f6fa", INK)
+    disc(d, 47, 62, 17, None, "#4a3190")
+    disc(d, 47, 62, 16, None, "#8d6cda")
+    d.ellipse((42, 58, 54, 66), fill="#a87048")
+    for x, y in ((56, 57), (57, 61), (56, 65)):
+        disc(d, x, y, 1, "#a87048")
+    line(d, INK, 59, 74, 72, 88, w=6)
+    line(d, "#8d6cda", 59, 74, 71, 87, w=4)
+    cloud(d, 11, 42, 14, "#c2cad8", "#a5b0c6")
+    line(d, "#e8475f", 12, 40, 26, 52, w=2)
+    line(d, "#e8475f", 26, 40, 12, 52, w=2)
+
+
+@scene("57934")  # 이렇게 재미있는 책이라면: 책 미끄럼틀을 타고 내려오는 아이
+def _(d):
+    sky(d, "gold", 88)
+    ground(d, 88, "#6fbf5f", INK)
+    stack(d, 22, 88, 8, 9)
+    poly(d, "#ffffff", 30, 54, 38, 55, 52, 78, 72, 84, 72, 90, 48, 86)
+    line(d, "#d95f78", 30, 54, 48, 86, 72, 90, w=2)
+    for x, y in ((38, 62), (43, 70), (50, 79), (60, 84)):
+        line(d, "#b9a58a", x, y, x + 6, y - 2)
+    person(d, 48, 74, "#46a5bb")
+    line(d, INK, 45, 65, 41, 60, w=2)
+    line(d, INK, 51, 65, 56, 60, w=2)
+    for x, y in ((62, 56), (70, 66), (60, 72)):
+        d.rectangle((x, y, x + 2, y + 2), fill="#e8475f")
+
+
+@scene("38077")  # 할아버지와 함께 걷기: 들소 언덕을 바라보며 걷는 두 사람
+def _(d):
+    sky(d, "dawn", 78)
+    hill(d, 24, 86, 30, 18, "#c9a24a")
+    hill(d, 66, 88, 30, 24, "#b98a3a")
+    ground(d, 84, "#a8742c", INK)
+    for x, y in ((62, 62), (72, 64)):
+        oval(d, x, y, 4, 3, "#5c3431", None)
+        oval(d, x - 4, y + 1, 2, 2, "#5c3431", None)
+        line(d, "#5c3431", x - 2, y + 3, x - 2, y + 5)
+        line(d, "#5c3431", x + 2, y + 3, x + 2, y + 5)
+    person(d, 30, 94, "#d95f78", "#ffffff")
+    person(d, 42, 94, "#46a5bb", "#33384f")
+    line(d, INK, 33, 87, 39, 88)
+    line(d, "#6b4338", 23, 80, 23, 95, w=2)
+    line(d, "#ffffff", 33, 78, 36, 72)
+    fly(d, 24, 50, 5, "#6b4338")
+
+
+@scene("93996")  # 하버드, 철학을 인터뷰하다: 대리석 흉상 앞에 놓인 마이크
+def _(d):
+    room(d, "#7a2f45", "#4a2a3a", 86, "#702a3e")
+    for x in (13, 69):
+        rect(d, x, 44, x + 7, 86, "#e8dcc8")
+        line(d, "#b9a58a", x + 3, 46, x + 3, 84)
+    rect(d, 30, 84, 58, 96, "#c2cad8")
+    bust(d, 44, 82, "#e8eef6", "#c2cad8", "none", "flat", skin="#e8eef6")
+    d.pieslice((36, 59, 52, 75), 10, 170, fill="#c2cad8", outline=INK)
+    for x in (40, 48):
+        line(d, INK, x - 1, 61, x + 1, 61)
+    line(d, INK, 62, 92, 57, 72, w=3)
+    d.rounded_rectangle((52, 64, 60, 74), 3, fill="#33384f", outline=INK)
+    dots(d, "#c2cad8", (54, 66), (56, 68), (58, 66), (54, 70), (58, 70))
+    bubble(d, 11, 58, 29, 68)
+    dots(d, INK, (16, 63), (20, 63), (24, 63))
+
+
+@scene("86327")  # 모든 것은 빛난다: 커피잔, 열쇠, 돌멩이에서 번지는 빛
+def _(d):
+    bands(d, 16, Y1, ("#33235c", "#4a3190", "#6a4cb0"))
+    table(d, 82, "#5f44a8", "#8d6cda", "#33235c")
+    for x, y, r in ((24, 76, 15), (45, 78, 12), (65, 78, 13)):
+        for a in range(10):
+            u, v = math.cos(a * math.pi / 5), math.sin(a * math.pi / 5)
+            line(d, "#ffe59a", x + (r - 3) * u, y + (r - 3) * v, x + r * u, y + r * v)
+    mug(d, 23, 82, "#f6c453")
+    oval(d, 45, 80, 6, 4, "#c0a8f8")
+    dots(d, "#ffffff", (43, 78), (44, 78))
+    d.ellipse((59, 73, 66, 80), outline="#f6c453", width=2)
+    line(d, "#f6c453", 66, 77, 73, 77, w=2)
+    dots(d, "#f6c453", (70, 79), (73, 79), (70, 80), (73, 80))
+    stars(d, 63, 12, 42, 62)
+
+
+@scene("49131")  # 무엇이 탁월한 삶인가: 돌산을 깎아 제 모습을 만드는 조각가
+def _(d):
+    sky(d, "day", 88)
+    ground(d, 88, "#c9b48a", INK)
+    poly(d, "#dfe6f0", 34, 90, 32, 66, 40, 50, 52, 45, 62, 52, 68, 72, 70, 90)
+    poly(d, "#c2cad8", 56, 90, 62, 54, 68, 72, 70, 90, o=None)
+    d.rounded_rectangle((42, 51, 54, 63), 4, fill="#f4f8fc", outline=INK)
+    d.rounded_rectangle((39, 63, 57, 78), 4, fill="#f4f8fc", outline=INK)
+    line(d, INK, 45, 56, 45, 58)
+    line(d, INK, 51, 56, 51, 58)
+    line(d, INK, 46, 60, 50, 60)
+    person(d, 22, 92, "#e8734f")
+    line(d, "#9aa9b8", 27, 81, 36, 76, w=2)
+    line(d, "#8a5240", 24, 72, 32, 70, w=2)
+    rect(d, 31, 67, 35, 73, "#5d6a88")
+    for x, y in ((35, 84), (30, 88), (38, 89), (33, 79)):
+        dots(d, "#ffffff", (x, y), (x + 1, y))
+
+
+# ── 취미가 뭐예요? ~ 역사 시간에 잤음 ──
+
+
+@scene("17146")  # 자유와 황홀, 육상: 트랙 끝 허들을 넘는 선수
+def _(d):
+    sky(d, "day", 72)
+    for i in range(24):
+        disc(d, 10 + i * 3, 66 + i % 2 * 3, 1, ("#e8475f", "#f6c453", "#8d6cda", "#fff4dc")[i % 4])
+    ground(d, 72, "#d9673f", INK)
+    for y in (79, 88):
+        line(d, "#ffffff", X0, y, X1, y)
+    for x in (18, 62):
+        line(d, INK, x, 80, x, 92)
+        line(d, INK, x + 12, 80, x + 12, 92)
+        rect(d, x - 1, 77, x + 13, 81, "#ffffff")
+        d.rectangle((x + 4, 78, x + 8, 80), fill="#e8475f")
+    line(d, INK, 42, 66, 56, 68, 62, 64, w=4)
+    line(d, INK, 40, 66, 30, 70, 28, 62, w=4)
+    line(d, INK, 45, 54, 40, 67, w=7)
+    line(d, "#e8475f", 45, 54, 40, 66, w=5)
+    line(d, INK, 45, 56, 53, 60, 57, 55, w=3)
+    line(d, INK, 43, 56, 35, 58, 32, 53, w=3)
+    disc(d, 48, 48, 4, "#ffd9b0", INK)
+    d.pieslice((44, 44, 52, 51), 150, 340, fill="#5c3431")
+
+
+@scene("92605")  # 버섯살이 곤충의 사생활: 버섯 집 창문으로 보이는 딱정벌레
+def _(d):
+    bands(d, 16, Y1, ("#1f5745", "#2f7a5c", "#4e9a6a"))
+    ground(d, 90, "#5c4030", INK)
+    grass(d, 92, "#6fbf5f")
+    rect(d, 32, 66, 54, 92, "#fff4dc")
+    d.pieslice((16, 46, 70, 92), 180, 360, fill="#e8734f", outline=INK)
+    line(d, INK, 16, 69, 70, 69)
+    for x, y, r in ((28, 60, 3), (42, 53, 4), (57, 60, 3)):
+        disc(d, x, y, r, "#fff4dc")
+    rect(d, 36, 74, 50, 84, "#ffe59a")
+    oval(d, 43, 81, 4, 3, "#4a3190")
+    line(d, "#c0a8f8", 43, 78, 43, 83)
+    line(d, INK, 41, 78, 39, 76)
+    line(d, INK, 45, 78, 47, 76)
+    for x, c in ((18, "#e8475f"), (68, "#46a5bb")):
+        oval(d, x, 89, 5, 4, c)
+        line(d, INK, x, 85, x, 92)
+        for k in (-3, 0, 3):
+            line(d, INK, x + k, 93, x + k, 94)
+        disc(d, x + 5, 89, 2, INK)
+
+
+@scene("38159")  # 책벌레와 메모광: 쌓인 고서 위에서 붓을 든 책벌레
+def _(d):
+    room(d, "#e8d4a8", "#8a5240", 88, "#e0ca9a")
+    for i, c in enumerate(("#46607a", "#7a5c3a", "#46607a", "#5d7a4a")):
+        rect(d, 14 + i % 2 * 2, 86 - i * 6, 52 + i % 2 * 2, 92 - i * 6, c)
+        d.rectangle((47 + i % 2 * 2, 87 - i * 6, 51 + i % 2 * 2, 91 - i * 6), fill="#fffaf0")
+    for x, y in ((20, 63), (27, 60), (34, 62)):
+        disc(d, x, y, 5, "#a5d380", INK)
+    disc(d, 41, 56, 7, "#c8e8a0", INK)
+    for x in (38, 45):
+        d.ellipse((x - 3, 53, x + 3, 59), outline=INK)
+        dots(d, INK, (x, 56))
+    line(d, INK, 39, 49, 36, 45)
+    line(d, INK, 43, 49, 46, 45)
+    line(d, INK, 48, 60, 64, 76, w=3)
+    line(d, "#d9986a", 48, 60, 62, 74)
+    for i in range(4):
+        x, y = 58 + i % 2 * 9, 72 + i * 5
+        rect(d, x, y, x + 9, y + 7, "#fffaf0")
+        line(d, INK, x + 2, y + 2, x + 6, y + 2)
+        line(d, INK, x + 2, y + 4, x + 5, y + 4)
+
+
+@scene("32350")  # 인형의 시간들: 선반에 나란히 앉은 곰, 나무, 헝겊 인형
+def _(d):
+    room(d, "#b8d8e8", "#a8694a", 88, "#aaccde")
+    clock(d, 66, 54, 7)
+    rect(d, 11, 86, 77, 90, "#c98a4a")
+    disc(d, 21, 64, 3, "#c98a5e", INK)
+    disc(d, 31, 64, 3, "#c98a5e", INK)
+    oval(d, 26, 79, 8, 7, "#c98a5e")
+    disc(d, 26, 69, 7, "#c98a5e", INK)
+    oval(d, 26, 72, 3, 2, "#fff4dc", None)
+    dots(d, INK, (23, 68), (29, 68), (26, 71))
+    oval(d, 45, 78, 7, 8, "#e8475f")
+    disc(d, 45, 67, 5, "#e8475f", INK)
+    disc(d, 45, 68, 3, "#ffd9b0")
+    dots(d, INK, (44, 68), (46, 68))
+    oval(d, 45, 80, 4, 4, "#f6c453", None)
+    poly(d, "#8d6cda", 58, 86, 65, 72, 72, 86)
+    for x in (59, 71):
+        line(d, "#e8734f", x, 69, x, 78, w=2)
+    disc(d, 65, 69, 6, "#fff4dc", INK)
+    d.pieslice((59, 62, 71, 74), 180, 360, fill="#e8734f", outline=INK)
+    dots(d, INK, (63, 70), (67, 70))
+
+
+@scene("73154")  # 명화를 결정짓는 다섯 가지 힘: 액자를 떠받친 다섯 빛깔 손
+def _(d):
+    room(d, "#dff4f0", "#8a5240", 90, "#d0eae6")
+    rect(d, 20, 42, 68, 74, "#f6c453")
+    rect(d, 23, 45, 65, 71, "#a9def0")
+    sun(d, 52, 54, 4, rays=False)
+    d.pieslice((22, 60, 48, 84), 200, 330, fill="#6fbf5f")
+    d.rectangle((24, 66, 64, 70), fill="#4e8a4a")
+    line(d, "#ffffff", 30, 70, 38, 62, 44, 66, w=2)
+    for i, c in enumerate(("#e8475f", "#ff9f4a", "#6fbf5f", "#46a5dd", "#8d6cda")):
+        x = 20 + i * 12
+        line(d, INK, x, 98, x, 80, w=7)
+        line(d, c, x, 98, x, 80, w=5)
+        d.rounded_rectangle((x - 4, 73, x + 4, 81), 2, fill="#ffd9b0", outline=INK)
+        for k in (-1, 2):
+            line(d, "#d9a07a", x + k, 74, x + k, 77)
+
+
+@scene("19398")  # 할 말 많은 미술관: 말풍선을 쏟아 내는 초상화들
+def _(d):
+    room(d, "#7a3a5a", "#4a2a3a", 88, "#703452")
+    for x, coat, hair, bg in ((23, "#46a5bb", "#f6c453", "#c6ebf5"), (62, "#6fbf5f", "#5c3431", "#ffe59a")):
+        rect(d, x - 13, 58, x + 13, 86, "#f6c453")
+        rect(d, x - 11, 60, x + 11, 84, bg)
+        d.pieslice((x - 10, 75, x + 10, 95), 180, 360, fill=coat, outline=INK)
+        d.rectangle((x - 13, 85, x + 13, 88), fill="#f6c453")
+        disc(d, x, 71, 6, "#ffd9b0", INK)
+        d.pieslice((x - 7, 63, x + 7, 76), 180, 360, fill=hair, outline=INK)
+        dots(d, INK, (x - 2, 71), (x + 2, 71))
+        d.rectangle((x - 1, 73, x + 1, 75), fill="#8b2f4c")
+    bubble(d, 11, 43, 34, 54)
+    for y in (46, 49):
+        line(d, INK, 14, y, 30, y)
+    bubble(d, 47, 43, 73, 54, "#ffe7a8", -1)
+    dots(d, INK, (54, 48), (60, 48), (66, 48), (54, 49), (60, 49), (66, 49))
+    line(d, "#7a3a5a", X0, 89, X1, 89)
+
+
+@scene("72458")  # 그림 속 드레스 이야기: 액자에서 치맛자락이 흘러나온 드레스
+def _(d):
+    room(d, "#cfe4d8", "#8a5240", 92, "#c2dacc")
+    rect(d, 19, 40, 69, 84, "#c98a1f")
+    rect(d, 22, 43, 66, 81, "#33475a")
+    rect(d, 41, 48, 47, 54, "#ffd9b0")
+    poly(d, "#e8475f", 35, 55, 40, 53, 44, 57, 48, 53, 53, 55, 49, 67, 39, 67)
+    poly(d, "#e8475f", 39, 67, 49, 67, 62, 84, 72, 95, 56, 97, 40, 95, 18, 97, 26, 84)
+    for a, b in ((41, 28), (44, 42), (47, 60)):
+        line(d, "#a82f48", a, 69, b, 94)
+    line(d, "#f6c453", 39, 67, 49, 67, w=2)
+    for x in (24, 34, 44, 54, 64):
+        disc(d, x, 95, 2, "#ffd0d8", "#d95f78")
+    for y in (58, 61, 64):
+        dots(d, "#ffe7a8", (44, y))
+
+
+@scene("98278")  # 그림의 맛: 물감 팔레트에 차린 음식
+def _(d):
+    bands(d, 16, Y1, ("#f2cfa4", "#eac294"))
+    for x in range(9, 80, 10):
+        line(d, "#ffffff", x, 38, x, 98)
+    oval(d, 44, 71, 31, 24, "#c98a4a")
+    oval(d, 44, 70, 28, 21, "#d9a86a", None)
+    disc(d, 62, 80, 4, "#eac294", INK)
+    oval(d, 27, 61, 6, 5, "#ffffff")
+    disc(d, 27, 61, 2, "#f6b02a")
+    poly(d, "#e8475f", 40, 54, 50, 54, 45, 64)
+    dots(d, "#ffe7a8", (43, 57), (47, 57), (45, 60))
+    line(d, "#4e8a4a", 42, 53, 48, 53, w=2)
+    disc(d, 62, 62, 5, "#6fbf5f", INK)
+    disc(d, 62, 62, 2, "#c8e8a0")
+    poly(d, "#f6c453", 22, 82, 36, 74, 36, 82)
+    dots(d, "#c98a1f", (32, 79), (28, 80))
+    d.pieslice((40, 74, 54, 90), 180, 360, fill="#e8734f", outline=INK)
+    line(d, INK, 40, 82, 54, 82)
+    line(d, INK, 72, 96, 76, 58, w=3)
+    line(d, "#46a5bb", 72, 96, 75, 68)
+    poly(d, "#8d6cda", 74, 60, 78, 60, 78, 50)
+
+
+@scene("62353")  # 미술 출장: 비행기에서 내려 미술관으로 가는 여행 가방
+def _(d):
+    sky(d, "day", 82)
+    plane(d, 28, 52)
+    ground(d, 86, "#c2cad8", INK)
+    rect(d, 40, 66, 76, 86, "#fff4dc")
+    poly(d, "#fff4dc", 37, 66, 58, 54, 79, 66)
+    for x in (43, 50, 63, 70):
+        rect(d, x, 68, x + 3, 86, "#dfe6f0")
+    rect(d, 55, 72, 61, 86, "#46a5bb")
+    disc(d, 58, 61, 2, "#f6c453")
+    suitcase(d, 25, 95, "#e8475f", 18, 14)
+    rect(d, 19, 88, 23, 92, "#ffe59a")
+    oval(d, 30, 91, 2, 2, "#96d9e4", None)
+    person(d, 40, 96, "#8d6cda")
+    line(d, INK, 37, 89, 29, 78)
+
+
+@scene("96163")  # 블랙홀 강의: 빛의 고리를 두른 검은 구멍으로 휘는 별빛
+def _(d):
+    d.rectangle((X0, 16, X1, Y1), fill="#0e1430")
+    stars(d, 96, 24, 40, 96)
+    for k, c in ((0, "#d9572a"), (2, "#ff9f4a"), (4, "#ffe59a")):
+        d.ellipse((14 + k, 62 + k // 2, 74 - k, 78 - k // 2), outline=c, width=2)
+    disc(d, 44, 69, 17, "#ff9f4a")
+    disc(d, 44, 69, 15, "#ffe59a")
+    disc(d, 44, 69, 13, "#05070f")
+    d.arc((14, 62, 74, 78), 0, 180, fill="#d9572a", width=2)
+    d.arc((16, 63, 72, 77), 0, 180, fill="#ffb84a", width=2)
+    line(d, "#c6ebf5", 12, 92, 24, 88, 32, 84)
+    line(d, "#c6ebf5", 76, 44, 66, 50, 58, 56)
+
+
+@scene("12872")  # 우주를 만지다: 잔물결 이는 밤하늘에 닿은 손끝
+def _(d):
+    bands(d, 16, Y1, ("#141c3c", "#223066", "#38509a"))
+    stars(d, 128, 20, 40, 92)
+    for r, c in ((22, "#4a6ac0"), (15, "#7a9ae0"), (8, "#c6dcff")):
+        d.ellipse((54 - r, 62 - r // 2, 54 + r, 62 + r // 2), outline=c)
+    line(d, INK, 12, 100, 34, 78, w=15)
+    line(d, "#e8734f", 10, 102, 24, 88, w=13)
+    line(d, "#ffd9b0", 24, 88, 35, 77, w=12)
+    line(d, INK, 34, 77, 52, 64, w=6)
+    line(d, "#ffd9b0", 34, 77, 51, 65, w=4)
+    for x, y in ((40, 82), (36, 87)):
+        d.ellipse((x - 5, y - 3, x + 3, y + 3), fill="#ffd9b0", outline=INK)
+    disc(d, 54, 61, 2, "#ffffff")
+
+
+@scene("47558")  # 그림 속 천문학: 이젤 그림에서 흘러나오는 토성과 혜성
+def _(d):
+    room(d, "#2a3868", "#5c4030", 88)
+    stars(d, 47, 10, 42, 84)
+    for a, b in ((30, 20), (58, 68)):
+        line(d, INK, a, 80, b, 97, w=3)
+    line(d, INK, 44, 80, 44, 95, w=3)
+    rect(d, 22, 46, 66, 82, "#fffaf0")
+    d.rectangle((25, 49, 63, 79), fill="#4a3a8a")
+    d.polygon([(25, 79), (25, 70), (38, 64), (50, 72), (63, 66), (63, 79)], fill="#1c5d75")
+    planet(d, 40, 58, 6, "#f6c453", "#ffe7a8", None, "#d9772a")
+    line(d, "#c6ebf5", 56, 60, 76, 44, w=3)
+    line(d, "#ffffff", 56, 60, 68, 50)
+    disc(d, 55, 61, 3, "#ffffff", "#96d9e4")
+    rect(d, 20, 82, 68, 84, "#c98a4a")
+    person(d, 13, 96, "#46a5bb")
+
+
+@scene("40849")  # 우주 다큐: 우주선 안을 떠다니는 양말, 샌드위치와 우주인
+def _(d):
+    room(d, "#c2cad8", "#8a96b0", 92, "#b2bccd")
+    disc(d, 62, 56, 12, "#5d6a88", INK)
+    disc(d, 62, 56, 10, "#141c3c")
+    earth(d, 64, 60, 6)
+    disc(d, 31, 58, 10, "#ffffff", INK)
+    d.rounded_rectangle((24, 53, 39, 64), 4, fill="#ffd9b0", outline=INK)
+    dots(d, INK, (29, 58), (34, 58))
+    line(d, INK, 30, 62, 33, 62)
+    d.rounded_rectangle((22, 67, 40, 84), 4, fill="#ffffff", outline=INK)
+    rect(d, 27, 72, 35, 77, "#46a5dd")
+    for a, b, u, v in ((22, 71, 13, 64), (40, 71, 49, 78), (26, 84, 19, 93), (36, 84, 43, 92)):
+        line(d, INK, a, b, u, v, w=6)
+        line(d, "#ffffff", a, b, u, v, w=4)
+    poly(d, "#f2cfa4", 54, 88, 66, 82, 68, 92)
+    line(d, "#6fbf5f", 56, 89, 67, 90)
+    poly(d, "#e8475f", 68, 72, 73, 72, 73, 78, 78, 80, 77, 84, 68, 81)
+
+
+@scene("10659")  # 겨우 존재하는 것들: 손바닥 위를 스쳐 가는 희미한 입자들
+def _(d):
+    bands(d, 16, Y1, ("#12304a", "#1c4a66", "#2a6480"))
+    for a in (20, 80, 140):
+        p = [(44 + 27 * math.cos(t / 6) * math.cos(math.radians(a)) - 9 * math.sin(t / 6) * math.sin(math.radians(a)), 66 + 27 * math.cos(t / 6) * math.sin(math.radians(a)) + 9 * math.sin(t / 6) * math.cos(math.radians(a))) for t in range(39)]
+        for q in p[::2]:
+            dots(d, "#7fc4d8", (round(q[0]), round(q[1])))
+        disc(d, *map(round, p[a // 9]), 2, "#ffe59a")
+    disc(d, 42, 65, 3, "#f49aa8", INK)
+    disc(d, 47, 65, 3, "#96d9e4", INK)
+    disc(d, 44, 69, 3, "#f6c453", INK)
+    d.pieslice((20, 72, 68, 104), 0, 180, fill="#ffd9b0", outline=INK)
+    for x in (20, 60):
+        d.rounded_rectangle((x, 82, x + 8, 92), 3, fill="#ffd9b0", outline=INK)
+
+
+@scene("87199")  # 꽃을 공부합니다: 돋보기와 이름표를 단 꽃 표본
+def _(d):
+    bands(d, 16, Y1, ("#fff4dc", "#f8e8c4"))
+    for x, c, h in ((19, "#e8475f", 26), (35, "#8d6cda", 30), (70, "#ff9f4a", 24)):
+        line(d, "#4e8a4a", x, 90, x, 90 - h, w=2)
+        for a in range(6):
+            disc(d, x + 5 * math.cos(a * 1.047), 90 - h + 5 * math.sin(a * 1.047), 3, c, INK)
+        disc(d, x, 90 - h, 3, "#f6c453", INK)
+        d.ellipse((x, 78, x + 7, 82), fill="#6fbf5f", outline="#4e8a4a")
+        rect(d, x - 6, 88, x + 6, 95, "#ffffff")
+        line(d, "#b9a58a", x - 4, 91, x + 3, 91)
+    lens(d, 51, 60, 11, "#d8f6fa")
+    for a in range(5):
+        disc(d, 51 + 5 * math.cos(a * 1.257), 60 + 5 * math.sin(a * 1.257), 3, "#f49aa8")
+    disc(d, 51, 60, 2, "#f6c453")
+
+
+@scene("47052")  # 식물의 시간은 천천히 흐른다: 덩굴이 감아 오른 괘종시계
+def _(d):
+    room(d, "#d2efe0", "#8a5240", 90, "#c4e6d4")
+    rect(d, 30, 44, 58, 94, "#a8694a")
+    poly(d, "#a8694a", 28, 46, 44, 36, 60, 46)
+    rect(d, 34, 68, 54, 90, "#5c3431")
+    clock(d, 44, 57, 9, (0, -5), (-4, 1))
+    line(d, "#f6c453", 44, 69, 47, 81)
+    disc(d, 47, 83, 3, "#f6c453", INK)
+    p = [28, 95, 26, 86, 38, 80, 56, 76, 62, 68, 58, 62, 34, 70, 26, 62, 30, 50, 24, 44]
+    line(d, "#4e8a4a", *p, w=2)
+    for x, y in ((25, 88), (40, 79), (60, 72), (60, 64), (36, 70), (25, 60), (29, 52), (22, 44), (50, 77)):
+        oval(d, x, y, 3, 2, "#6fbf5f", "#4e8a4a")
+    disc(d, 23, 43, 2, "#f49aa8", INK)
+    pot(d, 70, 95)
+
+
+@scene("25070")  # 씨앗의 자연사: 땅속 씨앗에서 나무까지, 바람에 나는 민들레 씨
+def _(d):
+    sky(d, "day", 66)
+    ground(d, 66, "#8a5a3a", INK)
+    d.rectangle((X0, 84, X1, Y1), fill="#6b4338")
+    tree(d, 66, 66, 8)
+    sprout(d, 40, 66, 7)
+    for x, y, c in ((20, 78, "#f2cfa4"), (40, 76, "#f2cfa4"), (62, 80, "#d9986a")):
+        oval(d, x, y, 5, 4, c)
+        dots(d, "#8a5240", (x - 1, y), (x, y - 1))
+    line(d, "#fff4dc", 40, 80, 38, 86, 41, 91)
+    line(d, "#fff4dc", 40, 71, 40, 67)
+    for u in (-9, -3, 4, 9):
+        line(d, "#d9986a", 66, 67, 66 + u, 76)
+    disc(d, 14, 92, 2, "#c2cad8", INK)
+    disc(d, 56, 94, 3, "#c2cad8", INK)
+    for x, y in ((18, 48), (30, 54), (46, 44)):
+        line(d, "#ffffff", x, y, x, y + 7)
+        for u in (-3, 0, 3):
+            line(d, "#ffffff", x, y + 2, x + u, y - 2)
+        disc(d, x, y + 8, 1, "#8a5240")
+
+
+@scene("65732")  # 자연에는 이야기가 있다: 모닥불가에 모여 듣는 숲속 동물들
+def _(d):
+    sky(d, "night", 80)
+    moon(d, 62, 58, 4, "#2a3868")
+    for x, h in ((14, 34), (26, 28), (74, 32)):
+        pine(d, x, 82, h, "#1f5745", "#123a30")
+    ground(d, 82, "#33475a", INK)
+    flame(d, 45, 92, 16)
+    line(d, "#8a5240", 38, 94, 52, 91, w=3)
+    line(d, "#a8694a", 38, 91, 52, 94, w=3)
+    cat(d, 23, 95, "#e8734f")
+    oval(d, 65, 90, 7, 6, "#c2cad8")
+    disc(d, 62, 82, 5, "#c2cad8", INK)
+    for x in (60, 64):
+        rect(d, x - 1, 69, x + 1, 78, "#c2cad8")
+    dots(d, INK, (60, 82), (63, 82))
+    for x, y, c in ((40, 68, "#f6c453"), (48, 62, "#f49aa8"), (42, 55, "#96d9e4")):
+        disc(d, x, y, 2, c)
+
+
+@scene("80233")  # 빛을 먹는 존재들: 햇살을 향해 입 벌린 듯 잎을 펼친 식물
+def _(d):
+    bands(d, 16, Y1, ("#ffe59a", "#ffd97c", "#ffcb60"))
+    sun(d, 66, 48, 8, "#ff9f4a", False)
+    for u, v in ((40, 60), (46, 68), (52, 74)):
+        for t in range(0, 10, 2):
+            x, y = 60 + (u - 60) * t / 10, 54 + (v - 54) * t / 10
+            line(d, "#ffffff", x, y, x - 2, y + 1, w=2)
+    line(d, "#4e8a4a", 34, 92, 36, 78, 32, 66, w=3)
+    d.pieslice((18, 48, 46, 76), 20, 300, fill="#6fbf5f", outline=INK)
+    d.pieslice((22, 52, 42, 72), 20, 300, fill="#e8475f")
+    disc(d, 27, 56, 2, "#ffffff", INK)
+    for x, y, s in ((36, 84, 1), (34, 86, -1)):
+        poly(d, "#6fbf5f", x, y, x + s * 10, y - 8, x + s * 18, y - 4, x + s * 8, y + 2)
+        line(d, "#a5d380", x + s * 3, y - 1, x + s * 14, y - 4)
+    poly(d, "#d9774a", 24, 88, 46, 88, 42, 98, 28, 98)
+    line(d, "#f2b088", 26, 90, 44, 90)
+
+
+@scene("85485")  # 역사는 식탁에서 이루어진다: 왕관과 투구가 마주 앉은 식탁
+def _(d):
+    room(d, "#7a2f45", "#5c3431", 88, "#702a3e")
+    for x in (24, 64):
+        line(d, "#f6c453", x, 38, x, 44)
+        disc(d, x, 46, 2, "#ffe59a")
+    bust(d, 22, 84, "#8d6cda", "#5c3431", "open", "flat")
+    poly(d, "#f6c453", 14, 58, 14, 48, 18, 53, 22, 46, 26, 53, 30, 48, 30, 58)
+    bust(d, 66, 84, "#9aa9b8", "#9aa9b8", "open", "flat")
+    d.pieslice((56, 50, 76, 72), 180, 360, fill="#c2cad8", outline=INK)
+    line(d, "#e8475f", 66, 50, 66, 44, 72, 42, w=3)
+    rect(d, 9, 80, 79, 98, "#fff4dc")
+    for x in range(12, 79, 8):
+        line(d, "#e8d4a8", x, 86, x, 97)
+    oval(d, 44, 79, 11, 3, "#c2cad8")
+    oval(d, 44, 74, 8, 6, "#c98a4a")
+    line(d, "#d9a86a", 40, 71, 45, 70)
+    candle(d, 44, 67, 6)
+    for x in (30, 58):
+        d.pieslice((x - 3, 66, x + 3, 76), 0, 180, fill="#a82f48", outline=INK)
+        line(d, INK, x, 76, x, 80)
+
+
+@scene("22088")  # 음식으로 읽는 한국 생활사: 뚝배기와 놋그릇이 놓인 소반
+def _(d):
+    room(d, "#e8d4a8", "#c98a4a", 82, "#dfc892")
+    rect(d, 54, 42, 73, 66, "#fffaf0")
+    for y in (46, 50, 54, 58):
+        line(d, INK, 63, y, 68, y)
+        line(d, INK, 57, y, 60, y + 1)
+    oval(d, 44, 80, 32, 7, "#8a5240")
+    oval(d, 44, 78, 31, 6, "#a8694a", None)
+    for x in (20, 68):
+        line(d, INK, x, 84, x - (4 if x < 44 else -4), 97, w=4)
+        line(d, "#8a5240", x, 84, x - (4 if x < 44 else -4), 96, w=2)
+    d.pieslice((16, 58, 38, 82), 0, 180, fill="#5c3431", outline=INK)
+    oval(d, 27, 70, 11, 3, "#e8573f")
+    dots(d, "#fff4dc", (22, 70), (23, 70), (30, 71), (31, 71))
+    dots(d, "#6fbf5f", (26, 69), (27, 69))
+    steam(d, 24, 65)
+    steam(d, 30, 63)
+    d.pieslice((42, 62, 60, 82), 0, 180, fill="#f6c453", outline=INK)
+    d.pieslice((43, 64, 59, 80), 180, 360, fill="#ffffff", outline=INK)
+    oval(d, 66, 77, 5, 2, "#ffffff")
+    d.rectangle((63, 74, 68, 76), fill="#e8475f")
+
+
+@scene("93842")  # 옛그림 속 양반의 한평생: 두루마리에 이어진 아이, 어른, 노인
+def _(d):
+    bands(d, 16, Y1, ("#5d7a6a", "#4e6a5c"))
+    rect(d, 13, 50, 75, 90, "#f2dcb0")
+    for x in (11, 77):
+        rect(d, x - 3, 46, x + 2, 94, "#8a5240")
+        d.rectangle((x - 2, 48, x + 1, 50), fill="#f6c453")
+    line(d, "#b9a58a", 16, 84, 72, 84)
+    line(d, "#6f8390", 18, 66, 28, 57, 36, 64, 46, 55, 56, 65, 70, 58)
+    for x, c, h in ((25, "#e8475f", "#33384f"), (45, "#ffffff", "#33384f"), (64, "#c2cad8", "#ffffff")):
+        poly(d, c, x - 6, 84, x - 3, 74, x + 3, 74, x + 6, 84)
+        disc(d, x, 71, 3, "#ffd9b0", INK)
+        if x == 25:
+            line(d, h, x - 3, 69, x + 3, 69, w=2)
+        else:
+            oval(d, x, 68, 7, 1, INK)
+            rect(d, x - 2, 63, x + 2, 68, INK)
+    line(d, "#ffffff", 64, 74, 64, 78, w=2)
+    line(d, "#8a5240", 72, 74, 72, 84)
+    rect(d, 17, 53, 21, 57, "#e8475f", None)
+
+
+@scene("50882")  # 한국 근대의 풍경: 전차가 지나는 옛 서울 거리
+def _(d):
+    sky(d, "gold", 82)
+    poly(d, "#5d6a88", 9, 58, 14, 52, 38, 52, 43, 58)
+    rect(d, 13, 58, 39, 82, "#c98a5e")
+    for x in (17, 30):
+        rect(d, x, 64, x + 5, 74, "#fff4dc")
+    rect(d, 60, 48, 77, 82, "#b86a5a")
+    poly(d, "#4a7a78", 58, 48, 68, 38, 79, 48)
+    clock(d, 68, 57, 5, (0, -2), (2, 1))
+    rect(d, 65, 68, 72, 82, "#8a5240")
+    ground(d, 82, "#c9b48a", INK)
+    line(d, INK, X0, 46, X1, 50)
+    line(d, INK, 48, 60, 44, 48)
+    rect(d, 24, 64, 66, 88, "#4e8a6a")
+    d.rectangle((25, 79, 65, 81), fill="#f6c453")
+    for i in range(5):
+        rect(d, 27 + i * 8, 67, 32 + i * 8, 76, "#ffe59a")
+    rect(d, 22, 60, 68, 64, "#33384f")
+    for x in (33, 57):
+        disc(d, x, 89, 3, "#33384f", INK)
+    line(d, "#8a7a5a", X0, 93, X1, 93)
+    person(d, 74, 97, "#ffffff", "#33384f")
+
+
+@scene("15058")  # 고대 로마인의 24시간: 해시계와 콜로세움의 하루
+def _(d):
+    sky(d, "dawn", 74)
+    sun(d, 20, 58, 6)
+    ground(d, 74, "#d9b070", INK)
+    d.pieslice((36, 50, 84, 100), 180, 360, fill="#e8c890", outline=INK)
+    d.rectangle((36, 75, X1, 84), fill="#e8c890")
+    line(d, INK, 36, 75, 36, 84, X1, 84)
+    for y in (64, 74):
+        for x in range(42, 78, 8):
+            d.rounded_rectangle((x, y, x + 4, y + 7), 2, fill="#8a5a3a")
+    line(d, "#b98a4a", 38, 72, X1, 72)
+    oval(d, 24, 90, 13, 6, "#dfe6f0")
+    for a in range(8):
+        dots(d, INK, (round(24 + 10 * math.cos(a * 0.785)), round(90 + 4 * math.sin(a * 0.785))))
+    poly(d, "#c98a1f", 24, 91, 24, 80, 32, 91)
+    line(d, "#7f8aa5", 24, 91, 16, 92)
+    person(d, 52, 96, "#ffffff")
+    line(d, "#e8475f", 50, 88, 54, 94, w=2)
+
+
+# ── 책상 위 지층 발견 ~ 시간 도둑 검거 실패 ──
+
+
+@scene("18440")  # 작은 집을 예찬한다: 찻잔 속에 지은 작은 집
+def _(d):
+    sky(d, "rose", 88)
+    table(d, 88)
+    d.arc((60, 66, 78, 84), 270, 100, fill=INK, width=3)
+    house(d, 42, 72, 18, 14, "#fff4dc", "#e8734f")
+    pine(d, 26, 72, 16)
+    bush(d, 56, 72)
+    d.pieslice((18, 48, 66, 92), 0, 180, fill="#ffffff", outline=INK)
+    oval(d, 42, 71, 24, 3, "#a5d380")
+    house(d, 42, 71, 18, 14, "#fff4dc", "#e8734f")
+    line(d, "#46a5bb", 23, 80, 61, 80, w=2)
+    oval(d, 42, 93, 22, 2, "#dfe6f0")
+    steam(d, 48, 44)
+
+
+@scene("58220")  # 단순한 것이 아름답다: 빈 방의 꽃 한 송이와 그림자
+def _(d):
+    room(d, "#fff4dc", "#d9b48a", 82)
+    poly(d, "#ffe59a", 46, 40, 74, 40, 62, 82, 34, 82, o=None)
+    line(d, "#e8d4a8", 60, 40, 48, 82, w=2)
+    line(d, "#e8d4a8", 40, 60, 68, 60, w=2)
+    poly(d, "#46a5bb", 26, 78, 32, 78, 35, 92, 23, 92)
+    line(d, "#4e8a4a", 29, 78, 30, 62, 34, 54, w=2)
+    oval(d, 26, 66, 3, 2, "#6fbf5f", "#4e8a4a")
+    for a in range(5):
+        disc(d, 35 + 4 * math.cos(a * 1.257), 52 + 4 * math.sin(a * 1.257), 2, "#ffffff", "#d95f78")
+    disc(d, 35, 52, 2, "#f6c453")
+    line(d, "#b98a5e", 36, 92, 58, 95, 66, 94, w=2)
+
+
+@scene("04047")  # 소비 사회 탈출기: 쇼핑백 산을 뒤로하고 자전거로 떠나는 사람
+def _(d):
+    sky(d, "day", 82)
+    ground(d, 82, "#a5d380", INK)
+    path(d, 52, 82, 24)
+    for i, (x, y, c) in enumerate(((10, 82, "#e8475f"), (22, 82, "#8d6cda"), (34, 82, "#f6c453"), (16, 68, "#46a5bb"), (28, 68, "#ff9f4a"), (22, 54, "#d95f78"))):
+        d.arc((x + 2, y - 17, x + 8, y - 8), 180, 360, fill=INK)
+        rect(d, x, y - 12, x + 11, y, c)
+        d.rectangle((x + 3, y - 7, x + 7, y - 5), fill="#ffffff")
+    for x in (52, 70):
+        disc(d, x, 90, 5, None, INK)
+    line(d, "#e8475f", 52, 90, 58, 83, 67, 83, 61, 91, 52, 90, w=2)
+    line(d, "#e8475f", 70, 90, 66, 80, w=2)
+    person(d, 60, 84, "#46a5bb")
+    line(d, INK, 62, 76, 67, 79, w=2)
+    rect(d, 47, 79, 54, 84, "#a8694a")
+
+
+@scene("75027")  # 우리는 소박하게 산다: 텃밭 옆 긴 식탁에 둘러앉은 이웃들
+def _(d):
+    sky(d, "mint", 70)
+    house(d, 62, 70, 20, 14)
+    tree(d, 20, 70, 8)
+    ground(d, 70, "#a5d380", INK)
+    for x, c in ((24, "#e8475f"), (38, "#f6c453"), (52, "#8d6cda"), (64, "#46a5bb")):
+        person(d, x, 84, c)
+    rect(d, 15, 80, 73, 85, "#c98a4a")
+    for x in (18, 68):
+        rect(d, x, 85, x + 2, 95, "#8a5240")
+    oval(d, 44, 78, 6, 3, "#e8734f")
+    for x in (31, 58):
+        rect(d, x - 1, 78, x + 1, 80, "#ffffff")
+    for x in (30, 40, 50, 60):
+        dots(d, "#4e8a4a", (x - 1, 91), (x + 1, 91), (x, 90))
+        d.polygon([(x - 2, 92), (x + 2, 92), (x, 97)], fill="#ff9f4a")
+
+
+@scene("34877")  # 신발이 내 몸을 망친다: 구두 덫을 벗고 풀밭을 디딘 맨발
+def _(d):
+    sky(d, "day", 80)
+    ground(d, 80, "#6fbf5f", INK)
+    grass(d, 95, "#4e8a4a", 24)
+    for x in (20, 40):
+        rect(d, x, 42, x + 9, 76, "#ffd9b0")
+        d.rounded_rectangle((x, 74, x + 22, 84), 4, fill="#ffd9b0", outline=INK)
+        d.rectangle((x + 1, 70, x + 8, 78), fill="#ffd9b0")
+        for k in range(3):
+            line(d, "#d9a07a", x + 13 + k * 3, 78, x + 13 + k * 3, 82)
+        d.rectangle((x - 1, 38, x + 10, 50), fill="#46a5bb", outline=INK)
+    poly(d, "#a82f48", 54, 92, 54, 84, 59, 86, 72, 92, 76, 96, 62, 96)
+    line(d, INK, 55, 92, 55, 97, w=2)
+    for x in range(58, 72, 4):
+        poly(d, "#ffffff", x, 87 + (x - 58) // 3, x + 3, 88 + (x - 58) // 3, x + 1, 83 + (x - 58) // 3)
+
+
+@scene("70181")  # 어떻게 원하는 것을 얻는가: 저울 위 사과와 별을 맞바꾸는 두 손
+def _(d):
+    bands(d, 16, Y1, ("#ffb86a", "#ffcf90", "#ffe3b8"))
+    rect(d, 43, 52, 45, 90, "#a8694a")
+    line(d, INK, 20, 56, 68, 56, w=3)
+    disc(d, 44, 52, 3, "#f6c453", INK)
+    for x in (20, 68):
+        line(d, INK, x, 57, x - 8, 72)
+        line(d, INK, x, 57, x + 8, 72)
+        d.pieslice((x - 10, 64, x + 10, 80), 0, 180, fill="#f6c453", outline=INK)
+    disc(d, 20, 67, 5, "#e8475f", INK)
+    line(d, "#4e8a4a", 20, 62, 22, 59)
+    poly(d, "#8d6cda", 68, 60, 70, 65, 75, 65, 71, 68, 73, 73, 68, 70, 63, 73, 65, 68, 61, 65, 66, 65)
+    poly(d, "#8a5240", 34, 94, 44, 88, 54, 94)
+    d.rounded_rectangle((5, 88, 30, 95), 3, fill="#ffd9b0", outline=INK)
+    d.rounded_rectangle((58, 88, 84, 95), 3, fill="#c98a5e", outline=INK)
+
+
+@scene("11026")  # 설득을 이기는 설명의 힘: 엉킨 실을 그림 하나로 푸는 사람
+def _(d):
+    room(d, "#ffe3b8", "#a8694a", 88)
+    rect(d, 34, 43, 76, 76, "#ffffff")
+    r = random.Random(11)
+    line(d, "#7f8aa5", *[v for _ in range(12) for v in (r.randint(38, 48), r.randint(50, 66))])
+    line(d, "#7f8aa5", 48, 59, 56, 59, w=2)
+    poly(d, "#7f8aa5", 55, 55, 60, 59, 55, 63, o=None)
+    house(d, 67, 68, 9, 8, "#fff4dc", "#e8475f")
+    for x in (42, 68):
+        line(d, INK, x, 76, x + (x > 50) * 4 - 2, 92, w=2)
+    bust(d, 20, 92, "#dfa03d", "#5c3431", "open", "smile")
+    line(d, INK, 30, 84, 40, 72, w=4)
+    line(d, "#dfa03d", 30, 84, 38, 74, w=2)
+
+
+@scene("59671")  # 성공대화론: 무대 위 마이크 앞에서 어깨를 편 사람과 청중
+def _(d):
+    d.rectangle((X0, 16, X1, Y1), fill="#4a2a3a")
+    for x in (9, 67):
+        d.rectangle((x, 38, x + 12, 80), fill="#c43a50")
+        for k in (3, 7, 11):
+            line(d, "#8b2f4c", x + k, 38, x + k, 80)
+    poly(d, "#8a6a5a", 40, 38, 48, 38, 62, 80, 26, 80, o=None)
+    rect(d, X0, 79, X1, 84, "#c98a4a")
+    bust(d, 44, 78, "#46a5bb", "#5c3431", "open", "open")
+    d.rectangle((X0 + 1, 80, X1 - 1, 83), fill="#c98a4a")
+    line(d, INK, 57, 80, 57, 66, 52, 63, w=2)
+    disc(d, 52, 62, 2, "#c2cad8", INK)
+    for i in range(6):
+        disc(d, 14 + i * 12, 93 + i % 2 * 2, 5, ("#33384f", "#5c3431", "#8a5240")[i % 3], INK)
+        d.rectangle((9 + i * 12, 97, 19 + i * 12, 98), fill="#2a1a24")
+
+
+@scene("06533")  # 옥스퍼드는 어떻게 답을 찾는가: 뾰족탑 사이 물음표 미로
+def _(d):
+    sky(d, "dusk", 74)
+    for x, h in ((14, 26), (30, 20), (58, 20), (74, 26)):
+        rect(d, x - 5, 76 - h, x + 5, 76, "#e8c890")
+        poly(d, "#a8742c", x - 5, 76 - h, x, 64 - h, x + 5, 76 - h)
+        rect(d, x - 1, 81 - h, x + 1, 87 - h, "#5c3a78")
+    rect(d, 34, 62, 54, 76, "#e8c890")
+    d.pieslice((38, 65, 50, 85), 180, 360, fill="#5c3a78", outline=INK)
+    ground(d, 76, "#6fbf5f", INK)
+    for x0, y0, x1, y1 in ((14, 81, 74, 82), (14, 81, 15, 96), (73, 81, 74, 96), (14, 95, 40, 96), (48, 95, 74, 96), (22, 86, 56, 87), (22, 86, 23, 91), (62, 86, 63, 96), (32, 90, 56, 91)):
+        d.rectangle((x0, y0, x1, y1), fill="#2f7a5c")
+    person(d, 44, 98, "#e8475f")
+    disc(d, 44, 57, 6, "#ffffff", INK)
+    line(d, INK, 42, 54, 45, 54, 46, 56, 44, 58)
+    dots(d, INK, (44, 60))
+
+
+@scene("24029")  # 협상의 심리학: 체스판을 사이에 두고 속마음이 비치는 두 사람
+def _(d):
+    room(d, "#5d6a88", "#4a3a3a", 88)
+    bust(d, 21, 88, "#e8475f", "#33384f", "open", "smile")
+    bust(d, 67, 88, "#6fbf5f", "#c98a4a", "open", "smile")
+    for x in (21, 67):
+        d.rounded_rectangle((x - 9, 42, x + 9, 53), 4, fill="#ffffff", outline=INK)
+        dots(d, "#ffffff", (x, 55))
+    heart(d, 21, 47, 1)
+    disc(d, 67, 47, 3, "#f6c453", "#c98a1f")
+    rect(d, 30, 82, 58, 97, "#8a5240")
+    for i in range(6):
+        for j in range(3):
+            d.rectangle((32 + i * 4, 84 + j * 4, 35 + i * 4, 87 + j * 4), fill="#fff4dc" if (i + j) % 2 else "#5c3431")
+    for x, c in ((38, "#ffffff"), (50, "#33384f")):
+        poly(d, c, x - 3, 86, x - 1, 77, x + 1, 77, x + 3, 86)
+        disc(d, x, 75, 2, c, INK)
+
+
+@scene("84351")  # 어웨이크: 알을 깨고 눈뜬 새
+def _(d):
+    sky(d, "dawn", 86)
+    sun(d, 44, 64, 24, "#ffe59a", False)
+    ground(d, 86, "#a87048", INK)
+    for x in range(20, 70, 7):
+        line(d, "#6b4338", x, 92, x + 9, 87, w=2)
+        line(d, "#c98a5e", x, 87, x + 9, 93, w=2)
+    disc(d, 44, 66, 12, "#f6c453", INK)
+    for x in (39, 49):
+        disc(d, x, 64, 3, "#ffffff", INK)
+        dots(d, INK, (x, 64))
+    poly(d, "#e8734f", 42, 68, 46, 68, 44, 72)
+    line(d, "#f6c453", 44, 54, 42, 50, w=2)
+    d.pieslice((28, 62, 60, 94), 0, 180, fill="#fff4dc", outline=INK)
+    poly(d, "#fff4dc", 28, 78, 32, 72, 36, 77, 40, 71, 44, 77, 48, 71, 52, 77, 56, 72, 60, 78, o=None)
+    line(d, INK, 28, 78, 32, 72, 36, 77, 40, 71, 44, 77, 48, 71, 52, 77, 56, 72, 60, 78)
+    poly(d, "#fff4dc", 60, 60, 66, 50, 72, 54, 70, 62, 66, 59, 64, 64)
+
+
+@scene("59257")  # 창조의 탄생: 실패작 비행기 더미 옆 날아오른 한 대
+def _(d):
+    sky(d, "day", 84)
+    cloud(d, 14, 60, 14, "#ffffff", "#c6ebf5")
+    ground(d, 84, "#c9a24a", INK)
+    for x, y, c in ((18, 94, "#c2cad8"), (30, 88, "#f49aa8"), (36, 95, "#a5d380"), (24, 84, "#ffe59a")):
+        poly(d, c, x - 9, y, x + 7, y - 5, x + 1, y + 2)
+        line(d, INK, x - 2, y - 2, x - 6, y + 4)
+    person(d, 56, 95, "#dfa03d")
+    line(d, INK, 58, 86, 64, 80, w=2)
+    for i in range(6):
+        dots(d, "#ffffff", (62 - i, 78 - i * 3), (63 - i, 78 - i * 3))
+    poly(d, "#ffffff", 34, 62, 72, 50, 54, 68)
+    poly(d, "#c2cad8", 48, 62, 72, 50, 52, 72)
+
+
+@scene("58686")  # 드림 레시피: 꿈을 끓이는 냄비와 조리법 쪽지
+def _(d):
+    room(d, "#b8e4d2", "#a8694a", 84, "#aadac6")
+    paper(d, 55, 44, 75, 72, 6)
+    d.rectangle((63, 42, 67, 46), fill="#e8475f")
+    flame(d, 32, 96, 8)
+    flame(d, 24, 96, 7)
+    flame(d, 40, 96, 7)
+    rect(d, 14, 70, 50, 88, "#e8734f")
+    d.rectangle((15, 72, 49, 74), fill="#ffb088")
+    for x in (10, 50):
+        rect(d, x, 74, x + 4, 78, "#33384f")
+    oval(d, 32, 70, 18, 3, "#ffe59a")
+    line(d, "#a8694a", 40, 70, 47, 56, w=3)
+    poly(d, "#f6c453", 26, 52, 28, 57, 33, 57, 29, 60, 31, 65, 26, 62, 21, 65, 23, 60, 19, 57, 24, 57)
+    moon(d, 38, 49, 4, "#b8e4d2")
+    boat(d, 65, 94, "#8a5240")
+
+
+@scene("84708")  # 내 인생 5년 후: 다섯 칸 계단 위에서 손 흔드는 미래의 나
+def _(d):
+    sky(d, "gold", Y1)
+    for i, c in enumerate(("#8a4d12", "#a8642a", "#c98a1f", "#dfa03d", "#f6c453")):
+        x, y = 14 + i * 13, 92 - i * 7
+        rect(d, x, y, 79, 98, c)
+        for k in range(i + 1):
+            d.rectangle((x + 2 + k * 2, y + 3, x + 2 + k * 2, y + 6), fill="#fff4dc")
+    person(d, 20, 92, "#46a5bb")
+    person(d, 72, 64, "#e8475f")
+    line(d, INK, 69, 56, 65, 50, w=2)
+    line(d, "#ffffff", 24, 78, 34, 68, 44, 62, 56, 56)
+    poly(d, "#ffffff", 55, 53, 61, 54, 57, 59, o=None)
+
+
+@scene("61331")  # 우리, 독립청춘: 골목에 제 가게를 연 젊은이들
+def _(d):
+    sky(d, "rose", 86)
+    ground(d, 86, "#c2a88a", INK)
+    for i, (x, w, a) in enumerate(((10, "#fff4dc", "#e8475f"), (33, "#d2efe0", "#46a5bb"), (56, "#ffe59a", "#8d6cda"))):
+        rect(d, x, 50 + i % 2 * 4, x + 22, 88, w)
+        for k in range(4):
+            rect(d, x + k * 6 - 1, 62, x + k * 6 + 4, 68, a if k % 2 else "#ffffff", None)
+        line(d, INK, x - 1, 61, x + 23, 61)
+        line(d, INK, x - 1, 69, x + 23, 69)
+        rect(d, x + 3, 73, x + 11, 82, "#a9def0")
+        rect(d, x + 14, 73, x + 20, 88, "#8a5240")
+        rect(d, x + 5, 53 + i % 2 * 3, x + 17, 59 + i % 2, "#ffffff")
+    mug(d, 20, 59, "#a8694a", False)
+    for x, c in ((20, "#46a5bb"), (43, "#e8475f"), (66, "#6fbf5f")):
+        person(d, x, 97, c)
+        line(d, INK, x + 3, 88, x + 6, 84, w=2)
+
+
+@scene("72159")  # 버리고 시작하라: 짐을 떨구며 떠오르는 열기구
+def _(d):
+    sky(d, "day", Y1)
+    cloud(d, 58, 62, 16, "#ffffff", "#c6ebf5")
+    cloud(d, 11, 82, 16, "#ffffff", "#c6ebf5")
+    disc(d, 42, 58, 17, "#e8475f", INK)
+    d.ellipse((34, 41, 50, 75), fill="#f6c453", outline=INK)
+    d.ellipse((39, 41, 45, 75), fill="#e8475f", outline=INK)
+    for a, b in ((32, 37), (52, 47)):
+        line(d, INK, a, 72, b, 81)
+    rect(d, 36, 80, 48, 88, "#a8694a")
+    line(d, "#d9986a", 37, 83, 47, 83)
+    for x, y, c in ((60, 86, "#8d6cda"), (26, 91, "#6fbf5f"), (68, 95, "#46a5bb")):
+        rect(d, x - 4, y - 4, x + 4, y + 4, c)
+        line(d, "#ffffff", x - 2, y - 9, x - 2, y - 6)
+        line(d, "#ffffff", x + 2, y - 10, x + 2, y - 6)
+
+
+@scene("02252")  # 슬로씽킹: 천천히 우러나는 찻주전자 속 전구
+def _(d):
+    room(d, "#e8d8b8", "#a8694a", 84)
+    d.rounded_rectangle((24, 48, 60, 90), 8, fill="#e4f3f9", outline=INK)
+    d.rectangle((25, 64, 59, 83), fill="#f2b85a")
+    d.pieslice((25, 74, 59, 89), 0, 180, fill="#f2b85a")
+    d.arc((52, 55, 76, 80), 270, 90, fill=INK, width=3)
+    poly(d, "#e4f3f9", 25, 58, 12, 52, 15, 49, 25, 53)
+    rect(d, 30, 44, 54, 49, "#a8694a")
+    disc(d, 42, 42, 3, "#a8694a", INK)
+    line(d, INK, 42, 49, 42, 60)
+    bulb(d, 42, 70, 7, False)
+    disc(d, 42, 70, 6, "#ffe48a")
+    line(d, "#d9772a", 40, 74, 40, 70, 42, 72, 44, 70, 44, 74)
+    rect(d, 20, 90, 64, 93, "#8a5240")
+    clock(d, 70, 90, 6, (0, -3), (-3, 0))
+
+
+@scene("66193")  # 스마트한 성공들: 해먹에 누운 사람과 스스로 도는 톱니바퀴
+def _(d):
+    sky(d, "day", 82)
+    ground(d, 82, "#a5d380", INK)
+    gear(d, 32, 54, 7, "#f6c453")
+    gear(d, 47, 49, 5, "#e8734f")
+    gear(d, 55, 59, 4, "#8d6cda")
+    tree(d, 14, 90, 8, h=26)
+    tree(d, 74, 90, 8, h=26)
+    d.arc((14, 56, 74, 86), 15, 165, fill=INK, width=3)
+    d.arc((14, 55, 74, 84), 15, 165, fill="#dfa03d", width=2)
+    line(d, "#46a5bb", 36, 80, 56, 79, w=5)
+    disc(d, 31, 76, 4, "#ffd9b0", INK)
+    d.pieslice((27, 71, 35, 79), 130, 310, fill="#5c3431")
+    line(d, INK, 56, 78, 63, 72, w=2)
+    cup(d, 44, 97)
+
+
+@scene("75213")  # 왜 기본에 집중할까: 탑의 맨 아래 주춧돌을 다지는 사람
+def _(d):
+    sky(d, "mint", 90)
+    ground(d, 90, "#a8742c", INK)
+    for i, (w, c) in enumerate(((22, "#8a96b0"), (17, "#dfa03d"), (13, "#e8734f"), (9, "#46a5bb"), (5, "#f6c453"))):
+        y = 90 - i * 9
+        rect(d, 50 - w, y - 9, 50 + w, y, c)
+        line(d, "#ffffff", 52 - w, y - 7, 47 + w // 2, y - 7)
+    person(d, 18, 95, "#8d6cda")
+    line(d, INK, 21, 87, 26, 82, w=2)
+    rect(d, 24, 78, 30, 83, "#a8694a")
+    for x, y in ((25, 92), (30, 94), (22, 76)):
+        dots(d, "#ffffff", (x, y), (x + 1, y - 1))
+
+
+@scene("10690")  # 인생을 라이팅하라: 연필이 지나간 자리마다 길이 되는 공책
+def _(d):
+    bands(d, 16, Y1, ("#f8d58c", "#f2c468"))
+    poly(d, "#fffaf0", 12, 58, 43, 54, 43, 94, 12, 97)
+    poly(d, "#fffaf0", 45, 54, 76, 58, 76, 97, 45, 94)
+    line(d, INK, 44, 54, 44, 95, w=2)
+    for y in (64, 70, 76, 82):
+        line(d, "#b9a58a", 16, y, 39 - y % 4 * 3, y - 2)
+    poly(d, "#a5d380", 48, 78, 58, 70, 66, 74, 73, 70, 73, 93, 48, 91, o=None)
+    line(d, "#e8c890", 50, 90, 58, 84, 54, 78, 62, 74, 58, 66, w=3)
+    tree(d, 68, 86, 5)
+    house(d, 66, 72, 8, 6)
+    pencil(d, 57, 67, 16, "#e8475f")
+
+
+@scene("64870")  # 8초 인류: 휴대폰 어항 속을 맴도는 금붕어
+def _(d):
+    bands(d, 16, Y1, ("#6e430f", "#8a5a1f", "#a8742c"))
+    d.rounded_rectangle((25, 42, 63, 97), 5, fill="#1b2440", outline=INK)
+    d.rectangle((28, 47, 60, 90), fill="#8fd3ea")
+    d.rectangle((28, 47, 60, 52), fill="#c6ebf5")
+    d.rectangle((28, 85, 60, 90), fill="#f2cfa4")
+    line(d, "#ffffff", 40, 94, 48, 94, w=2)
+    poly(d, "#ff9f4a", 38, 68, 30, 61, 32, 69, 30, 77)
+    oval(d, 45, 69, 9, 6, "#ff9f4a")
+    poly(d, "#e8734f", 41, 63, 48, 63, 44, 58)
+    disc(d, 49, 68, 2, "#ffffff", INK)
+    for x, y in ((56, 63), (54, 57), (57, 53)):
+        disc(d, x, y, 1, "#ffffff")
+    line(d, "#4e8a4a", 33, 88, 32, 82, 34, 78, w=2)
+    disc(d, 64, 47, 8, "#e8475f", INK)
+    disc(d, 64, 45, 2, None, "#ffffff")
+    disc(d, 64, 49, 2, None, "#ffffff")
