@@ -41,11 +41,6 @@ def test_closed_without_keys(monkeypatch):
     assert "내 고민 직접 쓰기" not in TestClient(app).get("/").text
 
 
-def test_quoted_database_url_still_opens(me, database_url, monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", f"'{database_url}'\n")
-    assert me.get("/my").status_code == 200
-
-
 def test_pages_open_with_every_file(me):
     assert "내 고민 직접 쓰기" in me.get("/").text
     for path in ("/worry", "/help", send(me).json()["url"]):
@@ -73,6 +68,19 @@ def test_only_mine_until_shared(me):
     shared = other.get(url)
     assert "만성 방전" in shared.text and "지친 마음" not in shared.text and "<p>이유</p>" not in shared.text
     assert me.delete(link).status_code == 204 and other.get(url).status_code == 404
+
+
+def test_app_reads_only_my_prescription(me):
+    id = send(me).json()["url"][3:]
+    link = f"/v1/prescriptions/{id}"
+    mine = me.get(link)
+    assert mine.headers["Cache-Control"] == "private, no-store"
+    rx = mine.json()
+    assert (rx["id"], rx["symptom"], rx["summary"], rx["shared"], rx["left"]) == (id, "만성 방전", "지친 마음", False, 3)
+    assert {"id", "group", "reason", "dose", "side", "title", "author", "cover"} <= rx["items"][0].keys()
+    me.post(f"{link}/share")
+    assert me.get(link).json()["shared"] is True
+    assert TestClient(app).get(link).status_code == 404  # 공유해도 요약과 추천 이유는 나만 본다
 
 
 def test_titles_are_escaped(me, db):

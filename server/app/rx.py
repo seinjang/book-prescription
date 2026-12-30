@@ -118,8 +118,7 @@ def create(request: Request, worry: Worry):
     return response
 
 
-@router.get("/p/{id}")
-def show(request: Request, id: UUID):
+def load(request: Request, id: UUID) -> dict:
     with connect() as db:
         rx = db.execute(
             'select "group", symptom, summary, owner_hash = %s, shared_at is not null, cardinality(seen) from prescriptions where id = %s',
@@ -133,13 +132,28 @@ def show(request: Request, id: UUID):
             (id,),
         ).fetchall()
     keys = ("id", "group", "reason", "dose", "side", "isbn", "title", "author")
-    context = {
-        "id": id, "group": rx[0], "g": GROUPS[rx[0]], "symptom": rx[1], "summary": rx[2], "mine": rx[3], "shared": rx[4],
-        "left": engine.REPLACES - rx[5], "potion": POTIONS[rx[0]], "regions": libraries.REGIONS,
+    return {
+        "id": id, "group": rx[0], "symptom": rx[1], "summary": rx[2], "mine": rx[3], "shared": rx[4],
+        "left": engine.REPLACES - rx[5], "potion": POTIONS[rx[0]],
         "items": [dict(zip(keys, item), cover=COVERS.get(item[5], f"blank-{item[1]}")) for item in items],  # noqa: B905
     }  # fmt: skip
-    log.info("rx view %s", "mine" if rx[3] else "share")
-    page = templates.TemplateResponse(request, "rx.html", context)
+
+
+@router.get("/v1/prescriptions/{id}")
+def read(request: Request, response: Response, id: UUID) -> dict:
+    """앱이 읽는 처방전. 요약과 추천 이유가 들어 있어 만든 사람에게만 준다."""
+    rx = load(request, id)
+    if not rx["mine"]:
+        raise HTTPException(404)
+    response.headers["Cache-Control"] = "private, no-store"
+    return rx
+
+
+@router.get("/p/{id}")
+def show(request: Request, id: UUID):
+    rx = load(request, id)
+    log.info("rx view %s", "mine" if rx["mine"] else "share")
+    page = templates.TemplateResponse(request, "rx.html", {**rx, "g": GROUPS[rx["group"]], "regions": libraries.REGIONS})
     page.headers["X-Robots-Tag"] = "noindex"
     page.headers["Cache-Control"] = "private, no-store"
     return page

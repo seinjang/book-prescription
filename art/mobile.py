@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "server"))
+from app.crisis import RISK  # noqa: E402
 from app.symptoms import GROUPS, SHELF, SYMPTOMS  # noqa: E402
 
 H, O = D.H, D.O
@@ -125,7 +126,7 @@ if __name__ == "__main__":
     names = {"cabinet": 9, "brew-scene": 10, "brew-ladle": 10, "brew-fire0": 10, "brew-fire1": 10, "brew-note": 9}
     names |= {f"brew-liq{i}": 10 for i in range(5)} | {f"ing{i}": 9 for i in range(22)} | {f"flag-{g}": 1 for g in GROUPS}
     names |= {f"{kind}-{s.slug}": 9 for s in SYMPTOMS for kind in ("potion", "open")}
-    names |= {f"book-{b.cover}": 6 for books in SHELF.values() for b in books}
+    names |= {f"book-{b.cover}": 6 for books in SHELF.values() for b in books} | {f"book-blank-{g}": 6 for g in GROUPS}
     for name, times in names.items():
         save(grow(Image.open(WEB / f"img/{name}.png"), times), name)
     for name, cells, across, times in (
@@ -144,6 +145,7 @@ if __name__ == "__main__":
     data = APP / "src/made"
     data.mkdir(parents=True, exist_ok=True)
     cabinet = {
+        "risk": RISK.pattern,
         "groups": {key: {"name": g.name, "mark": g.mark, "base": g.base, "dark": g.dark, "light": g.light, "liquid": g.liquid} for key, g in GROUPS.items()},
         "symptoms": [{"slug": s.slug, "name": s.name, "group": s.group} for s in SYMPTOMS],
         "shelf": {slug: [b._asdict() for b in books] for slug, books in SHELF.items()},

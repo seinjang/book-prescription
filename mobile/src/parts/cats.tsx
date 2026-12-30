@@ -174,7 +174,7 @@ const QUIET: Step<Calm>[][] = [
 const SPOT = { shelf: [276, 117, 102, 60, 0, 0, 102, 138], floor: [268, 450, 120, 120, -40, -10, 170, 230] };
 
 /** 애기. 얌전하고 말이 없다. 기분이 좋아지면 살짝 문다. z는 장면을 줄이거나 키운 비율 */
-export function AegiCat({ sheet, z, friend }: { sheet: keyof typeof SPOT; z: number; friend: React.RefObject<Kkami | null> }) {
+export function AegiCat({ sheet, z, friend, sleepy }: { sheet: keyof typeof SPOT; z: number; sleepy?: boolean; friend: React.RefObject<Kkami | null> }) {
   const still = useStill();
   const { pose, setPose, play, wait } = usePoses<Calm>("idle");
   const strokes = useRef(0);
@@ -183,9 +183,10 @@ export function AegiCat({ sheet, z, friend }: { sheet: keyof typeof SPOT; z: num
   const rest = useCallback(() => {
     setPose("idle");
     if (still) return wait(1e9, () => {});
+    if (sleepy) return play([["sleep", 1500], ["breathe", 1500]], rest);
     // 둘이 한꺼번에 움직이면 정신없어서 까미가 쉴 때 움직인다
     wait(3000 + Math.random() * 4000, () => (friend.current?.busy() ? rest() : play(pick(QUIET), rest)));
-  }, [friend, play, setPose, still, wait]);
+  }, [friend, play, setPose, sleepy, still, wait]);
   useEffect(rest, [rest]);
 
   function pet() {
