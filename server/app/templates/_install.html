@@ -1,0 +1,8 @@
+{# 홈 화면에 두기를 권한다. 설치할 수 있는 기기에서만 보이고, 닫으면 다시 나오지 않는다 #}
+<script type="module" src="{{ url_for('static', path='install.js') }}"></script>
+<aside class="install" id="install" aria-label="홈 화면에 추가하기" hidden>
+<img class="px" src="{{ url_for('static', path='img/icon-192.png') }}" alt="" width="72" height="72">
+<p class="dot">나를 홈 화면에<br>데려가 주겠냥?</p>
+<p id="install-how" hidden>공유 단추 <svg viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="네모에서 위로 나가는 화살표"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>를 누르고 <b>홈 화면에 추가</b>를 골라 주세요. 공유 단추가 안 보이면 <b>···</b>를 먼저 눌러요.{% if login_open() %} 홈 화면에서 처음 열면 서재가 비어 보일 수 있어요. 카카오로 묶어 둔 서재는 로그인하면 그대로 나와요.{% endif %}</p>
+<div><button type="button" id="install-yes">홈 화면에 추가</button><button type="button" id="install-no">괜찮아</button></div>
+</aside>

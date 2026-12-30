@@ -8,7 +8,7 @@ from pathlib import Path
 import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -34,6 +34,7 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(rx.router)
 app.include_router(mybooks.router)
 app.include_router(login.router)
+templates.env.globals["login_open"] = login.is_open
 
 
 def find(slug: str) -> Symptom:
@@ -47,9 +48,17 @@ def status(request: Request) -> dict:
     return {"status": "ok", "forwarded_host": request.headers.get("x-forwarded-host")}
 
 
+@app.get("/sw.js")
+def service_worker():
+    """/static 아래에 두면 다른 화면을 맡을 수 없어 맨 위에서 내보낸다."""
+    return FileResponse(HERE / "static/sw.js", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/")
 def cabinet(request: Request, seen: str = ""):
     """물약을 무작위로 진열한다. seen에 방금 본 증상을 쉼표로 적으면 그 밖의 것부터 고른다."""
+    if request.query_params.get("from") == "app":
+        log.info("open app")
     skip = set(seen.split(",")) & set(BY_SLUG)
     if len(skip) == len(SYMPTOMS):  # 다 봤으면 처음부터
         skip = set()

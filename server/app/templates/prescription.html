@@ -77,5 +77,6 @@
 {% endif %}
 <p id="shared" role="status"></p>
 </div>
+{% if not shared %}{% include "_install.html" %}{% endif %}
 {% include "_follow.html" %}
 {% endblock %}

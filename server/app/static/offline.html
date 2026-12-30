@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="robots" content="noindex">
+<title>인터넷 연결을 확인해 주세요</title>
+<style>
+@font-face { font-family: Galmuri; src: url(/static/fonts/Galmuri11-Bold.woff2) format("woff2"); }
+body { margin: 0; background: #191430; color: #fff; font: 16px/1.6 sans-serif; word-break: keep-all; }
+main { width: 390px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+img { image-rendering: pixelated; }
+h1 { margin: 0; font: 700 24px/1.4 Galmuri, sans-serif; }
+p { margin: 0; color: #e4dcf7; }
+button { width: 100%; min-height: 56px; margin-top: 8px; border: 0; background: #f6c453; box-shadow: 0 -4px 0 #17203a, 0 4px 0 #17203a, -4px 0 0 #17203a, 4px 0 0 #17203a; color: #17203a; font: 700 24px/1.3 Galmuri, sans-serif; cursor: pointer; }
+button:focus-visible { outline: 4px solid #46a5bb; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<img src="/static/img/offline.png" alt="" width="270" height="270">
+<h1>지금은 도서관 문이 닫혔다냥</h1>
+<p>인터넷에 연결되지 않았어요.<br>연결을 확인하고 다시 열어 주세요.</p>
+<button type="button" onclick="location.reload()">다시 열기</button>
+</main>
+<script>addEventListener("online", () => location.reload());</script>
+</body>
+</html>

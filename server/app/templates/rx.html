@@ -82,6 +82,7 @@
 <p id="shared" role="status"></p>
 <p class="notice">책 정보: 국립중앙도서관 사서추천도서. 도서관 정보: 도서관 정보나루.</p>
 </div>
+{% if mine %}{% include "_install.html" %}{% endif %}
 {% include "_follow.html" %}
 {% include "_finder.html" %}
 {% endblock %}

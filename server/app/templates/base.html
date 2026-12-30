@@ -5,7 +5,12 @@
 {# 도트 그림의 배율이 깨지지 않게 휴대폰에서도 시안과 같은 너비로 그린다 #}
 <meta name="viewport" content="width=390">
 <title>{% block title %}책 처방전{% endblock %}</title>
-<link rel="icon" href="{{ url_for('static', path='img/potion-sunday-sigh.png') }}">
+<link rel="icon" href="{{ url_for('static', path='img/icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', path='img/icon-180.png') }}">
+<link rel="manifest" href="{{ url_for('static', path='app.webmanifest') }}">
+<meta name="theme-color" content="#191430">
+<meta name="apple-mobile-web-app-title" content="책 처방전">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -16,5 +21,6 @@
 <main{% block main %}{% endblock %}>
 {% block body %}{% endblock %}
 </main>
+<script>navigator.serviceWorker?.register("/sw.js").catch(() => {});</script>
 </body>
 </html>

@@ -327,3 +327,13 @@ dialog form { display: flex; flex-direction: column; gap: 16px; }
 #present { position: fixed; inset: 0; z-index: 10; width: 390px; margin: 0 auto; padding: 0 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; background: radial-gradient(circle at 50% 50%, #7a3a5c 0 110px, #4a2848 110px 190px, #2c1c3a 190px 270px, #191430 270px); text-align: center; }
 #present p { font-size: 28px; line-height: 1.45; }
 #present img { animation: shake 1.8s steps(8, end) infinite; }
+
+/* 홈 화면에 두기 */
+.install { margin: 4px 4px 24px; padding: 14px; background: var(--paper); box-shadow: var(--box); color: var(--ink); display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
+.install .dot { font-size: 18px; line-height: 1.5; }
+#install-how, .install div { grid-column: 1 / -1; }
+#install-how { font-size: 15px; }
+#install-how svg { vertical-align: -4px; }
+.install div { display: flex; gap: 10px; }
+.install button { flex: 1; min-height: 48px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 600 16px/1.4 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
+#install-yes { background: #f6c453; }

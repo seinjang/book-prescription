@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "책 처방전",
+  "short_name": "책 처방전",
+  "description": "고양이 사서가 지금 마음에 맞는 책을 처방해 줘요",
+  "lang": "ko",
+  "start_url": "/?from=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#191430",
+  "theme_color": "#191430",
+  "categories": ["books", "lifestyle"],
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/static/img/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
