@@ -47,6 +47,14 @@ if (just) {
   document.querySelector(`dialog[id="${CSS.escape(just)}"]`)?.showModal();
 }
 
+document.querySelector(".kakao")?.addEventListener("click", async (event) => {
+  event.preventDefault();
+  const link = event.currentTarget;
+  const age = await askAge();
+  if (age === "child") status.textContent = "카카오 로그인은 만 14세부터 쓸 수 있어요.";
+  else if (age) location.assign(link.href);
+});
+
 const forget = document.getElementById("forget");
 forget.addEventListener("click", async () => {
   if (!forget.dataset.sure) {
@@ -54,6 +62,10 @@ forget.addEventListener("click", async () => {
     forget.textContent = "처방전, 약봉투, 서재가 모두 사라지고 되돌릴 수 없어요. 한 번 더 누르면 지워요";
     return;
   }
+  if (!(await send("DELETE", "/v1/me"))) return;
+  try {
+    localStorage.removeItem(AGE); // 나이도 다음에 다시 묻는다
+  } catch {}
   // 카카오로 로그인했으면 카카오에 들러 연결까지 끊고 첫 화면으로 온다
-  if (await send("DELETE", "/v1/me")) location.assign(forget.dataset.next || "/");
+  location.assign(forget.dataset.next || "/");
 });

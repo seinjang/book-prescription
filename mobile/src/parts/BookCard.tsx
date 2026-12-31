@@ -1,11 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Linking, View } from "react-native";
+import { readAge, type Age } from "@/lib/age";
 import { keepBook } from "@/lib/api";
 import type { GroupKey } from "@/lib/cabinet";
 import { addAsk, answered, turnOff, turnOn } from "@/lib/reminder";
 import type { Reason } from "@/lib/shelf";
 import { images } from "@/made/images";
+import { AgeAsk } from "./AgeAsk";
 import { Libraries } from "./Libraries";
 import { Box, Button, cheer, Dot, DOT, INK, Pic, Words } from "./look";
 
@@ -77,15 +79,23 @@ export function BookCard({ book, dark, swap, note, children }: { book: Prescribe
   );
 }
 
-const KEEP = { "": "약봉투에 담기", busy: "담는 중이에요...", ready: "약봉투에 담았어요. 보러 가기", full: "약봉투가 가득 찼어요", error: "담지 못했어요. 다시 눌러 주세요" };
+const KEEP = { child: "약봉투는 만 14세부터 쓸 수 있어요", "": "약봉투에 담기", busy: "담는 중이에요...", ready: "약봉투에 담았어요. 보러 가기", full: "약봉투가 가득 찼어요", error: "담지 못했어요. 다시 눌러 주세요" };
 
 function Keep({ isbn }: { isbn: string }) {
   const router = useRouter();
   const [state, setState] = useState<keyof typeof KEEP>("");
   const [ask, setAsk] = useState<"" | "ask" | "on" | "denied">("");
+  const [aging, setAging] = useState(false); // 나이를 묻는 중
   async function press() {
     if (state === "ready") return router.push({ pathname: "/my", params: { tab: "bag" } });
-    if (state === "busy") return;
+    if (state === "busy" || state === "child") return;
+    const age = await readAge();
+    if (age) keep(age);
+    else setAging(true);
+  }
+  async function keep(age: Age) {
+    setAging(false);
+    if (age === "child") return setState("child");
     setState("busy");
     const done = await keepBook(isbn).catch(() => "error" as const);
     setState(done);
@@ -108,6 +118,7 @@ function Keep({ isbn }: { isbn: string }) {
   return (
     <>
       <Button kind="paper" label={KEEP[state]} onPress={press} style={state === "ready" && { backgroundColor: "#ffe7a8" }} />
+      {aging && <AgeAsk done={keep} />}
       {!!ask && (
         <View accessibilityLiveRegion="polite" style={{ padding: 14, gap: 10, borderWidth: 3, borderColor: INK, backgroundColor: "#fff6de" }}>
           {ask === "ask" && (

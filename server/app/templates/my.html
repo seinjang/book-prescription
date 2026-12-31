@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}약봉투와 서재: 책 처방전{% endblock %}
-{% block head %}<script src="{{ url_for('static', path='my.js') }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ url_for('static', path='age.js') }}" defer></script><script src="{{ url_for('static', path='my.js') }}" defer></script>{% endblock %}
 {% block main %} class="rx my" style="--dark:#23405a;--tile:url({{ url_for('static', path='img/tile-warmth.png').path }})"{% endblock %}
 {% block body %}
 <div class="room study" style="--room:url({{ url_for('static', path='img/room-study.png').path }})">

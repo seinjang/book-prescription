@@ -22,6 +22,7 @@
 {% if not gift %}<script src="{{ url_for('static', path='share.js') }}" defer></script>{% endif %}
 <script src="{{ url_for('static', path='gift.js') }}" defer></script>
 {% if finder %}<script src="{{ url_for('static', path='library.js') }}" defer></script>
+<script src="{{ url_for('static', path='age.js') }}" defer></script>
 <script src="{{ url_for('static', path='keep.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block main %} class="rx {{ s.group }}" style="--dark:{{ g.dark }};--tile:url({{ url_for('static', path='img/tile-' ~ s.group ~ '.png').path }})"{% endblock %}

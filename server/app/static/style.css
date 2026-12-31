@@ -282,6 +282,10 @@ button:disabled { opacity: .5; cursor: default; }
 .tabs label:has(:focus-visible) { outline: 3px solid #fff; }
 .tabs input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .my:has(#bag:checked) .in-shelf, .my:has(#shelf:checked) .in-bag { display: none; }
+.age p { font-size: 15px; }
+.age form button:not(.shut) { min-height: 52px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 600 17px/1.4 "IBM Plex Sans KR", sans-serif; cursor: pointer; }
+.letter.young { height: auto; padding-bottom: 18px; }
+.young p { margin: 10px 0 0; }
 .packet { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px; background: #fff6de; box-shadow: var(--box); color: var(--ink); font-size: 15px; }
 .packet b { flex: none; width: 52px; border: 3px solid #b8323f; color: #b8323f; font-size: 26px; line-height: 46px; text-align: center; }
 .tie { margin: 0 4px; padding: 14px; background: var(--paper); box-shadow: var(--box); color: var(--ink); text-align: center; }

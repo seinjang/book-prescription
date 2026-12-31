@@ -32,7 +32,7 @@ def me(ai):
 
 
 def send(client, text=WORRY, **more):
-    return client.post("/v1/prescriptions", json={"text": text, "request_id": str(uuid4()), **more})
+    return client.post("/v1/prescriptions", json={"text": text, "request_id": str(uuid4()), "adult": True, **more})
 
 
 def test_closed_without_keys(monkeypatch):
@@ -73,6 +73,15 @@ def test_only_mine_until_shared(me):
     shared = other.get(url)
     assert "만성 방전" in shared.text and "지친 마음" not in shared.text and "<p>이유</p>" not in shared.text
     assert me.delete(link).status_code == 204 and other.get(url).status_code == 404
+
+
+def test_ai_is_only_for_adults_but_help_is_for_everyone(me, db, monkeypatch):
+    monkeypatch.setattr(engine, "prescribe", lambda *_: pytest.fail("18세 미만의 글을 AI로 보냈다"))
+    body = {"text": WORRY, "request_id": str(uuid4())}
+    answer = me.post("/v1/prescriptions", json=body)
+    assert answer.json() == {"status": "age"} and "set-cookie" not in answer.headers
+    assert send(me, adult=False).json() == {"status": "age"}
+    assert send(me, "요즘 자꾸 죽고 싶다는 생각이 들어요", adult=False).json() == {"status": "crisis"}
 
 
 def test_app_reads_only_my_prescription(me):

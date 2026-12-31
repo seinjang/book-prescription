@@ -39,13 +39,14 @@ export async function readRx(id: string): Promise<Rx | null> {
 // 답을 받기 전에 끊기면 같은 번호로 다시 물어, 이미 만든 처방전을 받는다
 let sent = { text: "", answer: "" as Answer, id: "" };
 
+/** 만 18세 이상이라고 답한 사람만 부른다 */
 export async function prescribe(text: string, answer: Answer): Promise<Result> {
   if (!sent.id || sent.text !== text || sent.answer !== answer) sent = { text, answer, id: uuid() };
   const mine = sent;
   const since = Date.now();
   try {
     for (;;) {
-      const { code, data } = await call("/v1/prescriptions", "POST", { text, answer, request_id: mine.id });
+      const { code, data } = await call("/v1/prescriptions", "POST", { text, answer, request_id: mine.id, adult: true });
       if (data?.status === "busy" && Date.now() - since < 40000) {
         await sleep(2000);
         continue;

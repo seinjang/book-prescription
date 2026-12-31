@@ -3,11 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
+import { forgetAge, readAge, type Age } from "@/lib/age";
 import { groups } from "@/lib/cabinet";
 import { probe } from "@/lib/bell";
 import { goKakao } from "@/lib/kakao";
 import { soon, stillReading, syncAsks, turnOff, turnOn } from "@/lib/reminder";
 import { images } from "@/made/images";
+import { AgeAsk } from "@/parts/AgeAsk";
 import { Cover, coverOf } from "@/parts/BookCard";
 import { Libraries } from "@/parts/Libraries";
 import { Box, Button, cheer, Dot, INK, Pic, Sprite, tap, useStill, Words } from "@/parts/look";
@@ -27,6 +29,7 @@ export default function My() {
   const [open, setOpen] = useState<string | null>(null); // 펼친 책
   const [saving, setSaving] = useState(false);
   const [test, setTest] = useState(""); // 시험용 단추의 결과
+  const [aging, setAging] = useState(false); // 나이를 묻는 중
   const [sure, setSure] = useState(false);
   const [frame, setFrame] = useState(0); // 서재 그림의 움직임
   const still = useStill();
@@ -93,7 +96,7 @@ export default function My() {
     if (!sure) return setSure(true);
     setSure(false);
     const linked = shelf?.linked;
-    if (!(await save(forgetMe().then(() => turnOff(null))))) return;
+    if (!(await save(forgetMe().then(() => Promise.all([turnOff(null), forgetAge()]))))) return;
     setGlad("기록을 모두 지웠어요.");
     if (!linked) return;
     const left = await goKakao().catch(() => false);
@@ -101,7 +104,10 @@ export default function My() {
     setGlad(left ? "기록을 모두 지우고 카카오 연결도 끊었어요." : "기록은 모두 지웠어요. 카카오 연결은 카카오톡 설정의 '연결된 서비스 관리'에서 끊을 수 있어요.");
   }
 
-  async function tie() {
+  async function tie(age: Age | null) {
+    setAging(!age);
+    if (!age) return;
+    if (age === "child") return setMessage("카카오 로그인은 만 14세부터 쓸 수 있어요.");
     let went = false;
     const done = await save(goKakao().then((ok) => (went = ok)), "로그인하지 못했다냥. 다시 눌러 봐라냥");
     if (!done || !went) return;
@@ -197,9 +203,10 @@ export default function My() {
               {shelf.login && !shelf.linked && (
                 <Box style={{ padding: 14, gap: 12, alignItems: "center" }}>
                   <Dot style={{ fontSize: 18, lineHeight: 27, color: INK, textAlign: "center" }}>{shelf.want.length + shelf.done.length ? "책 잃어버리지 않게\n카카오로 묶어 둘까냥?" : "묶어 둔 책이 있으면\n불러오겠다냥"}</Dot>
-                  <Pressable accessibilityRole="button" accessibilityLabel="카카오 로그인" onPress={tie} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="카카오 로그인" onPress={async () => tie(await readAge())} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
                     <Pic name="kakao-login" w={300} h={45} />
                   </Pressable>
+                  {aging && <AgeAsk done={tie} />}
                 </Box>
               )}
             </>

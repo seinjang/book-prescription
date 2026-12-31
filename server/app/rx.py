@@ -73,6 +73,7 @@ class Worry(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=500)]
     answer: Literal["", "warmth", "wisdom", "adventure", "courage", "skip"] = ""
     request_id: UUID
+    adult: bool = False  # 만 18세 이상이라고 답했는지. 저장하지 않는다
 
 
 class Replace(BaseModel):
@@ -94,6 +95,9 @@ def create(request: Request, worry: Worry):
     if has_risk_phrase(worry.text):  # DB가 멈춰도 안내는 나가야 한다
         log.info("rx crisis")
         return {"status": "crisis"}
+    if not worry.adult:  # Gemini API 약관: 18세 미만이 쓰는 서비스에 넣을 수 없다. 위기 확인보다 먼저 막지 않는다
+        log.info("rx age")
+        return {"status": "age"}
     token = session.read(request).owner or secrets.token_urlsafe(32)
     owner = hashed(token)
     try:

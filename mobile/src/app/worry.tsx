@@ -5,8 +5,10 @@ import { AccessibilityInfo, Image, Keyboard, KeyboardAvoidingView, Linking, Plat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { prescribe, SITE, type Answer, type Result, type Rx } from "@/lib/api";
 import { groups, risk, type GroupKey } from "@/lib/cabinet";
+import { readAge, type Age } from "@/lib/age";
 import { hasRisk } from "@/lib/risk";
 import { images } from "@/made/images";
+import { AgeAsk } from "@/parts/AgeAsk";
 import { Brew } from "@/parts/Brew";
 import { AegiCat, KkamiCat, type Kkami } from "@/parts/cats";
 import { Box, Button, Dot, INK, Pic, tap, Words } from "@/parts/look";
@@ -28,6 +30,8 @@ const CHOICES: [GroupKey, string, string][] = [
 ];
 const HELLO = {
   write: ["요즘 어떤\n마음이냥?", "천천히 적어도 괜찮다냥"],
+  age: ["잠깐,\n궁금하다냥", "한 번만 물어본다냥"],
+  young: ["조금만 더\n크면 만나자냥", "물약은 지금도 고를 수 있다냥"],
   agree: ["잠깐,\n확인해 달라냥", "처음 한 번만 물어본다냥"],
   ask: ["지금 뭐가\n더 필요하냥?", "딱 하나만 골라 봐라냥"],
 };
@@ -64,13 +68,21 @@ export default function Worry() {
     else back(result.status);
   }
 
-  function submit() {
+  /** 나이를 확인한 뒤 AI로 보내도 되는지 묻는다 */
+  function next(age: Age) {
+    if (age !== "adult") return setPhase("young");
+    if (!agreed.current) return setPhase("agree");
+    send("");
+  }
+
+  async function submit() {
     Keyboard.dismiss();
     setMessage("");
     if (hasRisk(risk, text)) return router.replace("/help"); // 인터넷이 끊겨도, 보내기에 동의하지 않아도 안내는 나온다
     if (text.trim().length < 10) return back("short");
-    if (!agreed.current) return setPhase("agree");
-    send("");
+    const age = await readAge();
+    if (age) next(age);
+    else setPhase("age");
   }
 
   function agree() {
@@ -92,6 +104,24 @@ export default function Worry() {
   return (
     <Desk key={phase} phase={phase}>
       {phase === "write" && <Letter text={text} setText={setText} message={message} submit={submit} />}
+      {phase === "age" && (
+        <Panel>
+          <AgeAsk done={next} />
+          <Button kind="line" label="돌아가기" onPress={() => setPhase("write")} style={{ marginHorizontal: 4 }} />
+        </Panel>
+      )}
+      {phase === "young" && (
+        <Panel>
+          <Box style={{ padding: 18, gap: 12 }}>
+            <Words accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, fontWeight: "700", color: INK }}>고민 쓰기는 만 18세부터 쓸 수 있어요.</Words>
+            <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>글을 읽는 AI를 18세 미만에게는 쓸 수 없어서예요. 쓴 글은 보내지 않았고 저장하지도 않았어요.</Words>
+            <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>
+              누군가와 이야기하고 싶다면 청소년상담 <Words accessibilityRole="link" onPress={() => void Linking.openURL("sms:1388").catch(() => {})} style={{ fontWeight: "700", color: "#1c5d75", textDecorationLine: "underline" }}>1388</Words>에 언제든 문자를 보낼 수 있어요. 휴대폰으로 전화할 때는 지역번호와 1388을 누르면 돼요.
+            </Words>
+          </Box>
+          <Button label="물약 찬장에서 고르기" onPress={() => router.dismissTo("/")} />
+        </Panel>
+      )}
       {phase === "agree" && (
         <Panel>
           <Box style={{ padding: 18, gap: 12 }}>
@@ -220,7 +250,7 @@ function Letter({ text, setText, message, submit }: { text: string; setText: (te
       <Button label="처방 받기" onPress={submit} />
       {!typing && (
         <>
-          <Words maxFontSizeMultiplier={1.4} style={[small, { paddingHorizontal: 4 }]}>하루 3번까지 받을 수 있어요. 쓴 글은 책을 고르려고 Google AI로 보내고, 저장하지 않아요. 이름이나 연락처는 적지 마세요.</Words>
+          <Words maxFontSizeMultiplier={1.4} style={[small, { paddingHorizontal: 4 }]}>만 18세부터, 하루 3번까지 받을 수 있어요. 쓴 글은 책을 고르려고 Google AI로 보내고, 저장하지 않아요. 이름이나 연락처는 적지 마세요.</Words>
           <Pressable accessibilityRole="button" onPress={() => router.dismissTo("/")} style={{ minHeight: 44, justifyContent: "center" }}>
             <Words style={[small, { textAlign: "center", textDecorationLine: "underline" }]}>물약 찬장에서 고르기</Words>
           </Pressable>

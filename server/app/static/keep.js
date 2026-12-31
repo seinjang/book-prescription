@@ -2,6 +2,9 @@
 document.querySelectorAll(".keep").forEach((button) =>
   button.addEventListener("click", async () => {
     if (button.dataset.kept) return location.assign("/my#bag");
+    const age = await askAge();
+    if (!age) return;
+    if (age === "child") return (button.textContent = "약봉투는 만 14세부터 쓸 수 있어요");
     button.disabled = true;
     const answer = await fetch(`/v1/my/${button.dataset.book}`, { method: "POST" }).catch(() => ({}));
     button.disabled = false;
