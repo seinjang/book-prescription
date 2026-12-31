@@ -4,6 +4,8 @@ import type { Reason } from "@/lib/shelf";
 
 export const SITE = "https://maycausereading.com";
 const API = process.env.EXPO_PUBLIC_API ?? SITE; // 시험할 때만 다른 서버로 바꾼다
+/** 소개와 개인정보 안내. 웹과 같은 글을 앱 안의 창으로 연다 */
+export const ABOUT = `${SITE}/about?app=1`;
 const WAIT_MS = 45000;
 
 export type Item = { id: number; group: GroupKey; reason: string; dose: string; side: string; isbn: string; title: string; author: string; cover: string };

@@ -84,6 +84,14 @@ def test_ai_is_only_for_adults_but_help_is_for_everyone(me, db, monkeypatch):
     assert send(me, "요즘 자꾸 죽고 싶다는 생각이 들어요", adult=False).json() == {"status": "crisis"}
 
 
+def test_privacy_page_names_who_gets_the_data(me):
+    web, phone = me.get("/about").text, me.get("/about?app=1").text
+    for text in (web, phone):
+        assert all(word in text for word in ("Gemini API", "Neon", "만 18세부터", "앱의 알림", "내 기록 모두 지우기", "부터 적용해요"))
+    assert 'href="http://testserver/my"' in web or 'href="/my"' in web
+    assert '/my"' not in phone and "물약 찬장으로 가기" not in phone  # 앱 안의 창에서는 웹의 빈 약봉투로 보내지 않는다
+
+
 def test_app_reads_only_my_prescription(me):
     id = send(me).json()["url"][3:]
     link = f"/v1/prescriptions/{id}"

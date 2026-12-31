@@ -1,8 +1,9 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { openBrowserAsync } from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
+import { ABOUT, changeBook, dropBook, forgetMe, logout, readShelf, type Kept, type Shelf } from "@/lib/api";
 import { forgetAge, readAge, type Age } from "@/lib/age";
 import { groups } from "@/lib/cabinet";
 import { probe } from "@/lib/bell";
@@ -230,6 +231,9 @@ export default function My() {
                 </Pressable>
               </>
             )}
+            <Pressable accessibilityRole="link" onPress={() => void openBrowserAsync(ABOUT).catch(() => {})} style={{ minHeight: 44, justifyContent: "center" }}>
+              <Words style={[white, { textAlign: "center", textDecorationLine: "underline" }]}>책 처방전 소개와 개인정보 안내</Words>
+            </Pressable>
           </View>
         </View>
       </ScrollView>

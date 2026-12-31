@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import { openBrowserAsync } from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { prescribe, SITE, type Answer, type Result, type Rx } from "@/lib/api";
+import { ABOUT, prescribe, type Answer, type Result, type Rx } from "@/lib/api";
 import { groups, risk, type GroupKey } from "@/lib/cabinet";
 import { readAge, type Age } from "@/lib/age";
 import { hasRisk } from "@/lib/risk";
@@ -128,7 +129,7 @@ export default function Worry() {
             <Words accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, fontWeight: "700", color: INK }}>쓴 글을 Google AI로 보내도 될까요?</Words>
             <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>글에 맞는 책을 고르려고 책 처방전 서버를 거쳐 Google의 Gemini API(해외 서버)로 보내요. 쓴 글은 우리 서버에 저장하지 않고, 짧은 요약과 처방받은 책만 1년 동안 보관해요.</Words>
             <Words style={{ fontSize: 16, lineHeight: 26, color: INK }}>이름이나 연락처처럼 누구인지 알 수 있는 내용은 적지 마세요.</Words>
-            <Words accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE}/about#privacy`).catch(() => {})} style={{ fontSize: 15, lineHeight: 30, color: "#1c5d75", textDecorationLine: "underline" }}>개인정보 안내 보기</Words>
+            <Words accessibilityRole="link" onPress={() => void openBrowserAsync(`${ABOUT}#privacy`).catch(() => {})} style={{ fontSize: 15, lineHeight: 30, color: "#1c5d75", textDecorationLine: "underline" }}>개인정보 안내 보기</Words>
           </Box>
           <Button label="동의하고 처방 받기" onPress={agree} />
           <Button kind="line" label="보내지 않고 돌아가기" onPress={() => setPhase("write")} style={{ marginHorizontal: 4 }} />
